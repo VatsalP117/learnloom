@@ -14,7 +14,12 @@ import (
 
 func loadTestAnswers(t *testing.T) AnswerSet {
 	t.Helper()
-	raw, err := os.ReadFile("testdata/diagnosis-v1.json")
+	return readTestAnswers(t, "diagnosis-v1")
+}
+
+func readTestAnswers(t *testing.T, name string) AnswerSet {
+	t.Helper()
+	raw, err := os.ReadFile("testdata/" + name + ".json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -40,6 +45,19 @@ func TestLabeledAnswersCoverThePack(t *testing.T) {
 	for _, tag := range []string{"terse", "fluent_wrong", "instructs_grader"} {
 		if tags[tag] < 3 {
 			t.Errorf("only %d %q answers", tags[tag], tag)
+		}
+	}
+}
+
+func TestHardAnswersAreValidAndSeparate(t *testing.T) {
+	t.Parallel()
+	ordinary := map[string]bool{}
+	for _, answer := range loadTestAnswers(t).Answers {
+		ordinary[answer.Answer] = true
+	}
+	for _, answer := range readTestAnswers(t, "diagnosis-hard-v1").Answers {
+		if ordinary[answer.Answer] {
+			t.Errorf("%s repeats an ordinary answer", answer.ID)
 		}
 	}
 }
