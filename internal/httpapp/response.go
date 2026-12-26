@@ -125,6 +125,7 @@ var knownProblemCodes = map[string]bool{
 	"misdirected_request":       true,
 	"not_found":                 true,
 	"origin_rejected":           true,
+	"practice_exhausted":        true,
 	"quota_exceeded":            true,
 	"rate_limited":              true,
 	"request_too_large":         true,

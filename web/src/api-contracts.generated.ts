@@ -32,6 +32,7 @@ export const apiProblemCodes = [
   "misdirected_request",
   "not_found",
   "origin_rejected",
+  "practice_exhausted",
   "quota_exceeded",
   "rate_limited",
   "request_too_large",

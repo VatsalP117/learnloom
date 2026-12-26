@@ -64,6 +64,10 @@ func (s *Server) handleControl(
 		})
 		return
 	}
+	if len(route) >= 2 && route[1] == "practice" {
+		s.handlePractice(response, request, route[2:])
+		return
+	}
 	if request.URL.Path == "/api/me/notifications" {
 		if request.Method != http.MethodPost {
 			methodNotAllowed(response, http.MethodPost)
