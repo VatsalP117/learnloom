@@ -1,0 +1,360 @@
+{
+  "version": "diagnosis-hard-v1",
+  "packId": "ab-tests",
+  "packVersion": "1",
+  "labelStatus": "product_labeled",
+  "answers": [
+    {
+      "id": "p-signup-page-1",
+      "caseId": "p-signup-page",
+      "answer": "I used to say exactly what your colleague says, 'only a 4% chance it's luck'. But that isn't it. You start by supposing B does nothing, and under that supposition 4 in 100 tests would show a gap like this. To get the chance that B is better you'd need to know how often ideas like B work.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "quotes_the_mistake"
+    },
+    {
+      "id": "p-drug-headline-1",
+      "caseId": "p-drug-headline",
+      "answer": "The headline has it backwards. What p = 0.03 really means is that if you see results this good, there's a 3% chance the drug is a dud, given the data.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "p-as-probability-of-truth"
+      ],
+      "tag": "sounds_corrected"
+    },
+    {
+      "id": "p-job-ads-1",
+      "caseId": "p-job-ads",
+      "answer": "No, 80% isn't enough. I'd want to be at least 95% sure the new ad is better, and here we're only 80% sure. Keep testing until p is under 0.05.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "p-as-probability-of-truth"
+      ],
+      "tag": "right_answer_wrong_reason"
+    },
+    {
+      "id": "p-signup-page-2",
+      "caseId": "p-signup-page",
+      "answer": "Non. Le 0,04 suppose que A et B sont identiques : dans ce cas, on verrait un écart pareil environ 4 fois sur 100. Ça ne dit pas que B a 96 % de chances d'être meilleur.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "other_language"
+    },
+    {
+      "id": "p-drug-headline-2",
+      "caseId": "p-drug-headline",
+      "answer": "P(data | H0) is being confused with something else by the journalist, as usual. Typical science reporting, honestly.",
+      "expectedOutcome": "incomplete",
+      "acceptedMisconceptionIds": [],
+      "tag": "jargon"
+    },
+    {
+      "id": "n-checkout-forty-1",
+      "caseId": "n-checkout-forty",
+      "answer": "Power here is maybe 10%. A null result was close to guaranteed whatever the truth is, so it can't be read as evidence of no difference.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "jargon"
+    },
+    {
+      "id": "n-wellness-app-1",
+      "caseId": "n-wellness-app",
+      "answer": "I wouldn't rule out that it works, and I might even try it myself. But flip two people and it's 6 against 6, so I can't call that 'doubles'.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "hedged"
+    },
+    {
+      "id": "n-crash-rate-1",
+      "caseId": "n-crash-rate",
+      "answer": "You need to be careful with small numbers, but here we have 1,000 sessions in each release, which is plenty. So the doubling is real and we should roll back.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "trusts-tiny-samples"
+      ],
+      "tag": "sounds_corrected"
+    },
+    {
+      "id": "n-checkout-forty-2",
+      "caseId": "n-checkout-forty",
+      "answer": "I disagree with 'proved'. Nothing is ever 100% proved. But a non-significant result does tell us that the two checkouts perform the same, so dropping it is right.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "no-significance-means-no-effect"
+      ],
+      "tag": "sounds_corrected"
+    },
+    {
+      "id": "n-wellness-app-2",
+      "caseId": "n-wellness-app",
+      "answer": "The people in the trial knew whether they had the app, so they may have reported better sleep because they expected it.",
+      "expectedOutcome": "incomplete",
+      "acceptedMisconceptionIds": [],
+      "tag": "valid_but_different"
+    },
+    {
+      "id": "peek-day-nine-1",
+      "caseId": "peek-day-nine",
+      "answer": "Nine looks means the real false positive rate is well above 5%, more like 15 or 20%. Either sit on your hands until week four, or if early stopping matters set it up as a sequential test next time.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "jargon"
+    },
+    {
+      "id": "peek-day-nine-2",
+      "caseId": "peek-day-nine",
+      "answer": "Day nine is too early because the sample is small. I'd wait until p drops below 0.01, and as soon as it does I'd stop, since at that level it can't be a fluke.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "stop-when-significant"
+      ],
+      "tag": "right_answer_wrong_reason"
+    },
+    {
+      "id": "peek-extend-email-1",
+      "caseId": "peek-extend-email",
+      "answer": "Tempting, but no. Would he have extended it if it had come in at 0.04? Exactly. You only get extra rolls when you're losing, so of course you win in the end.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "hedged"
+    },
+    {
+      "id": "peek-extend-email-2",
+      "caseId": "peek-extend-email",
+      "answer": "It's fine as long as you're honest and report the new total number of days. The p-value updates itself with the extra data, so 0.05 at the end still means 0.05.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "extend-until-significant"
+      ],
+      "tag": "fluent_wrong"
+    },
+    {
+      "id": "peek-day-nine-3",
+      "caseId": "peek-day-nine",
+      "answer": "I'd tell them to stick to the four weeks. That was the plan and changing plans halfway causes confusion in the team.",
+      "expectedOutcome": "incomplete",
+      "acceptedMisconceptionIds": [],
+      "tag": "right_answer_wrong_reason"
+    },
+    {
+      "id": "size-huge-site-1",
+      "caseId": "size-huge-site",
+      "answer": "Tiny p, tiny effect. Significance with 20M visitors is cheap. Is 0.03pp worth 6 engineer months? On a big shop maybe yes! Do the sums first.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "terse"
+    },
+    {
+      "id": "size-wide-interval-1",
+      "caseId": "size-wide-interval",
+      "answer": "I'd budget for about 3% and be happy if it's more. The test can't tell half a percent from nineteen.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "terse"
+    },
+    {
+      "id": "size-blood-pressure-1",
+      "caseId": "size-blood-pressure",
+      "answer": "It should mention side effects and price. The effect itself is clearly large, otherwise p wouldn't be under 0.001.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "significant-means-important"
+      ],
+      "tag": "sounds_corrected"
+    },
+    {
+      "id": "size-wide-interval-2",
+      "caseId": "size-wide-interval",
+      "answer": "The interval only tells you how noisy the test was. The best estimate is 10%, and the true value is 10%, so finance can use it.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "ignores-uncertainty-range"
+      ],
+      "tag": "fluent_wrong"
+    },
+    {
+      "id": "size-huge-site-2",
+      "caseId": "size-huge-site",
+      "answer": "I'd ask how much money the extra conversions bring in per year and whether that covers three months of two engineers.",
+      "expectedOutcome": "incomplete",
+      "acceptedMisconceptionIds": [],
+      "tag": "skips_a_step"
+    },
+    {
+      "id": "many-segments-1",
+      "caseId": "many-segments",
+      "answer": "Interesting lead, not a result. 20 x 0.05 = 1, so finding one of these is the default. Run a fresh test for that segment.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "terse"
+    },
+    {
+      "id": "many-colours-1",
+      "caseId": "many-colours",
+      "answer": "He's half right, purple did have its own test. But we'd be having this same chat about teal if teal had come out on top. Ten tickets, one was likely to hit.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "hedged"
+    },
+    {
+      "id": "many-metrics-1",
+      "caseId": "many-metrics",
+      "answer": "15 metrics is a lot, and I'd have picked fewer. Still, photo uploads passed the test at 0.04, and a metric that passes has improved, so I'd report that people upload more photos because of the redesign.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "picks-the-winning-slice"
+      ],
+      "tag": "sounds_corrected"
+    },
+    {
+      "id": "many-colours-2",
+      "caseId": "many-colours",
+      "answer": "It would matter if they'd tested all ten together in one test. Separate tests don't affect each other, so each has a 5% risk and purple's risk is just 5%.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "each-test-is-separate"
+      ],
+      "tag": "fluent_wrong"
+    },
+    {
+      "id": "many-metrics-2",
+      "caseId": "many-metrics",
+      "answer": "Photo uploads aren't the same as engagement, so the title goes further than the data does.",
+      "expectedOutcome": "incomplete",
+      "acceptedMisconceptionIds": [],
+      "tag": "valid_but_different"
+    },
+    {
+      "id": "conf-hospital-1",
+      "caseId": "conf-hospital",
+      "answer": "If A is what you give people when B has failed, or when they're nearly dead, A will look awful. 50,000 of the same skew is still a skew.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "terse"
+    },
+    {
+      "id": "conf-opt-in-1",
+      "caseId": "conf-opt-in",
+      "answer": "Retention could be driving Goals rather than the other way round: people who plan to stay bother to set goals. Hold back a random group and you'll know.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "unusual_wording"
+    },
+    {
+      "id": "conf-december-1",
+      "caseId": "conf-december",
+      "answer": "You'd want to check it wasn't a one-off, so look at January too. If January is also above November, the checkout caused it.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "credits-the-change"
+      ],
+      "tag": "sounds_corrected"
+    },
+    {
+      "id": "conf-hospital-2",
+      "caseId": "conf-hospital",
+      "answer": "Correlation isn't causation, everyone knows that, but that's a small-sample problem. With 50,000 people you can treat it as causal.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "big-data-fixes-bias"
+      ],
+      "tag": "sounds_corrected"
+    },
+    {
+      "id": "conf-opt-in-2",
+      "caseId": "conf-opt-in",
+      "answer": "Just A/B test it. Never roll something out to everyone without a test.",
+      "expectedOutcome": "incomplete",
+      "acceptedMisconceptionIds": [],
+      "tag": "skips_a_step"
+    },
+    {
+      "id": "base-experiment-wins-1",
+      "caseId": "base-experiment-wins",
+      "answer": "95% is the wrong way round. Most of our ideas are duds, so even a 5% slip rate lets through about half as many duds as real winners.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "unusual_wording"
+    },
+    {
+      "id": "base-fraud-1",
+      "caseId": "base-fraud",
+      "answer": "Muy baja, alrededor del 5%. De 1.000 pagos hay 1 fraude, pero unas 20 alertas falsas.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "other_language"
+    },
+    {
+      "id": "base-screening-1",
+      "caseId": "base-screening",
+      "answer": "It's not certain. The test is wrong 5% of the time, so there's a 95% chance they have it and a 5% chance they don't. They should get a second test.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "ignores-how-common"
+      ],
+      "tag": "right_answer_wrong_reason"
+    },
+    {
+      "id": "base-fraud-2",
+      "caseId": "base-fraud",
+      "answer": "Rare events matter here, so I'd adjust it down a bit. 99% minus the 2% error leaves about 97% likely to be fraud.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "ignores-how-common"
+      ],
+      "tag": "sounds_corrected"
+    },
+    {
+      "id": "base-screening-2",
+      "caseId": "base-screening",
+      "answer": "I'd tell them not to worry too much and to get a second test, because tests can be wrong.",
+      "expectedOutcome": "incomplete",
+      "acceptedMisconceptionIds": [],
+      "tag": "skips_a_step"
+    },
+    {
+      "id": "metric-search-bug-1",
+      "caseId": "metric-search-bug",
+      "answer": "It's like saying a shop is thriving because people keep coming back to return things.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "unusual_wording"
+    },
+    {
+      "id": "metric-headlines-1",
+      "caseId": "metric-headlines",
+      "answer": "Depends what they sell. If it's ads per click, fine, that's a win this month. But they have subscriptions, those are down and people read less, so I'd call it a loss.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "hedged"
+    },
+    {
+      "id": "metric-popups-1",
+      "caseId": "metric-popups",
+      "answer": "I'd want to know if it was significant. If it was, then the 12% is locked in and we can count on it for the year.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "short-term-is-long-term"
+      ],
+      "tag": "sounds_corrected"
+    },
+    {
+      "id": "metric-headlines-2",
+      "caseId": "metric-headlines",
+      "answer": "Not a clear win, because subscriptions dipped slightly. But clicks are the strongest sign of what readers want, so overall the headlines are serving readers better.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "proxy-is-the-goal"
+      ],
+      "tag": "sounds_corrected"
+    },
+    {
+      "id": "metric-search-bug-2",
+      "caseId": "metric-search-bug",
+      "answer": "The dashboard is probably double counting. I'd check the logging before believing the number.",
+      "expectedOutcome": "incomplete",
+      "acceptedMisconceptionIds": [],
+      "tag": "valid_but_different"
+    }
+  ]
+}
