@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Learnloom in Geist</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2460;--ink2:#5a6090;--cloth:#eef1f4;--sheet:#fbfcfd;--line:#cfd5e1;--madder:#c8323c;--weld:#f2b705}
+*{box-sizing:border-box;margin:0}body{background:#fff;font-family:Geist,sans-serif;color:var(--ink);font-size:18px;line-height:1.55}
+.s{width:1280px;height:800px;background:var(--cloth);position:relative;overflow:hidden;margin-bottom:40px;padding:0 72px}
+.phone{width:390px;height:844px;padding:0 24px}
+.bar{display:flex;justify-content:space-between;align-items:center;height:88px;font-size:16px;color:var(--ink2)}
+.bar nav{display:flex;gap:30px}.bar b{color:var(--ink);font-weight:500}.logo{font-size:19px;font-weight:600;color:var(--ink);letter-spacing:-.03em}
+h1{font-weight:400;font-size:82px;line-height:1;letter-spacing:-.05em}
+h2{font-weight:400;font-size:52px;line-height:1.08;letter-spacing:-.042em}
+.q{color:var(--ink2)}.btn{display:inline-block;background:var(--ink);color:#fff;border-radius:7px;padding:13px 22px;font-size:17px;font-weight:500;white-space:nowrap}
+.mono{font-family:"Geist Mono",monospace;font-size:14.5px;color:var(--ink2)}
+.brk{color:var(--madder);text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.14em}
+.mend{font-weight:500;border-bottom:3px dashed var(--weld)}
+canvas{display:block;width:100%}.bottom{position:absolute;left:0;right:0;bottom:0}
+.hero{display:grid;grid-template-columns:1fr 500px;gap:64px;margin-top:52px;align-items:start}
+.hero .sub{font-size:21px;line-height:1.5;color:var(--ink2);margin-top:28px;max-width:26em}
+.ask{background:var(--sheet);border-radius:10px;padding:30px}.ask .t{font-size:23px;line-height:1.38;letter-spacing:-.02em}
+.field{border-bottom:2px solid var(--ink);margin:34px 0 24px;padding-bottom:12px;color:#737aa3;font-size:19px;display:flex;gap:7px}.field i{width:2px;background:var(--ink)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.said{font-size:58px;line-height:1.14;letter-spacing:-.045em;max-width:19em;margin-top:12px}
+.fix{display:grid;grid-template-columns:1fr 1fr;gap:72px;border-top:1px solid var(--line);margin-top:52px;padding-top:32px}
+h3{font-size:19px;font-weight:600;letter-spacing:-.015em;margin-bottom:8px}.fix p{font-size:21px;line-height:1.5}.fix .mono{font-size:14.5px;margin-top:14px}
+.panel{background:var(--sheet);border-radius:10px;padding:24px 28px;margin-top:40px}
+.lab{display:grid;grid-template-columns:repeat(6,1fr);font-size:16px;margin-bottom:12px}
+.key{display:flex;gap:28px;font-size:15px;color:var(--ink2);margin-top:18px}.key span{display:flex;gap:9px;align-items:center}.key canvas{width:22px}
+.two{display:grid;grid-template-columns:1fr 1fr;margin-top:48px}.two>div{padding-right:48px}.two>div+div{padding:0 0 0 48px;border-left:1px solid var(--line)}
+.two .w{font-size:29px;line-height:1.38;letter-spacing:-.025em;margin-top:14px}
+.sum{display:flex;gap:56px;border-top:1px solid var(--line);margin-top:44px;padding-top:26px;font-size:18px;color:var(--ink2)}.sum b{color:var(--ink);font-weight:500}
+</style></head><body>
+<div class="s" id="landing"><div class="bar"><span class="logo">Learnloom</span><nav><span>How it works</span><span>The evidence</span><b>Sign in</b></nav></div>
+<div class="hero"><div><h1>Everything got faster. Except learning.</h1><p class="sub">Learnloom finds the one thing you have wrong, fixes only that, and checks that you still know it a month later.</p></div>
+<div class="ask"><p class="t">Version B of your page got 8% more signups, p&nbsp;=&nbsp;0.04. A colleague says there’s a 96% chance B is better. Do you ship it?</p><div class="field"><i></i>Answer in your own words</div><div class="row"><span class="q" style="font-size:16px">Or pick your own topic</span><span class="btn">Check my thinking</span></div></div></div>
+<div class="bottom"><canvas data-c="hero" data-h="190"></canvas></div></div>
+
+<div class="s" id="session"><div class="bar"><b style="font-size:19px">A/B test results</b><span class="mono">You were 80% sure</span></div>
+<div style="margin-top:44px"><p class="q">You said</p><p class="said">Yes, ship it. p is 0.04, so <span class="brk">there’s only a 4% chance this is luck</span>, and 8% is a big win.</p>
+<div class="fix"><div><h3>The break</h3><p>You read 0.04 as the chance that the result is luck. The test never measures that.</p></div><div><h3>The mend</h3><p><span class="mend">If B did nothing at all</span>, a gap at least this big would still show up in about 4 of 100 tests.</p><p class="mono">ASA statement on p-values, 2016</p></div></div>
+<div class="row" style="margin-top:40px"><span class="q">No more reading. Next is a case you haven’t seen.</span><span class="btn">Try a medical trial</span></div></div></div>
+
+<div class="s" id="home"><div class="bar"><span class="logo">Learnloom</span><nav><b>Today</b><span>Skills</span><span>Reading</span></nav></div>
+<div class="row" style="align-items:flex-end;margin-top:22px"><h2 style="max-width:12.5em">Can you still spot a misleading <span style="white-space:nowrap">p-value?</span></h2><div style="text-align:right"><p class="q" style="margin-bottom:14px">Last seen 7 days ago. About 4 minutes.</p><span class="btn">Answer from memory</span></div></div>
+<div class="panel"><div class="lab"><span>p-values</span><span>Sample size</span><span>Peeking</span><span>Effect size</span><span>Base rates</span><span>Confounds</span></div><canvas data-c="home" data-h="308"></canvas>
+<div class="key"><span><canvas data-k="3" data-h="22"></canvas>Solved with no help</span><span><canvas data-k="2" data-h="22"></canvas>Solved with a hint</span><span><canvas data-k="1" data-h="22"></canvas>Missed</span><span><canvas data-k="4" data-h="22"></canvas>Missed, then mended</span><span><canvas data-k="0" data-h="22"></canvas>Not tested yet</span></div></div></div>
+
+<div class="s" id="receipt"><div style="padding-top:72px"><h2 style="font-size:68px;max-width:11em">You couldn’t do this in March. Now you can.</h2>
+<div class="two"><div><p class="mono">3 March, 80% sure</p><p class="w">“p is 0.04, so <span class="brk">there’s only a 4% chance this is luck</span>.”</p></div><div><p class="mono">2 April, new question, no help</p><p class="w">“Not yet. That number <span class="mend">assumes the two ads are equal</span>. And they checked it every day until it looked good.”</p></div></div>
+<div class="sum"><span><b>41 minutes</b> of study in total</span><span><b>5 of 6</b> skills held</span><span><b>Base rates</b> slipped, back tomorrow</span></div></div>
+<div class="bottom"><canvas data-c="strip" data-h="104"></canvas></div></div>
+
+<div class="s phone" id="phone"><div class="bar" style="height:76px"><span class="logo">Learnloom</span><b>Today</b></div>
+<h2 style="font-size:42px;margin-top:30px">Can you still spot a misleading <span style="white-space:nowrap">p-value?</span></h2><p class="q" style="margin:18px 0 26px">Last seen 7 days ago. About 4 minutes.</p><span class="btn" style="display:block;text-align:center">Answer from memory</span>
+<p style="margin-top:44px;font-size:20px;line-height:1.5;letter-spacing:-.01em" class="q">You hold <b style="color:var(--ink);font-weight:500">five of six</b> skills in A/B testing. <b style="color:var(--ink);font-weight:500">Base rates</b> slipped last time.</p>
+<div class="bottom"><canvas data-c="home" data-h="270"></canvas></div></div>
+<script>
+const INK='#1d2460',PALE='#c3cadd',WARP='#aab2cc',WELD='#f2b705';let sd=7;const r=()=>(sd=sd*16807%2147483647)/2147483647,E=[...Array(400)].map(r);
+function weave(cv,f,k){const w=cv.clientWidth,h=+cv.dataset.h,d=2;cv.width=w*d;cv.height=h*d;cv.style.height=h+'px';const c=cv.getContext('2d');c.scale(d,d);const nx=Math.ceil(w/k),ny=Math.ceil(h/k),g=k*.16;c.fillStyle=WARP;for(let x=0;x<nx;x++)c.fillRect(x*k+k*.36,0,k*.28,h);
+for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const s=f(x/nx,y/ny,x,y),X=x*k,Y=y*k;if(s>2){if((x+y)%4<3){c.fillStyle=INK;c.fillRect(X-.3,Y+g/2,k+.6,k-g)}else{c.fillStyle=PALE;c.fillRect(X+g/2,Y-.3,k-g,k+.6)}}else if(s==2){if((x+y)%2){c.fillStyle='#6d76ae';c.fillRect(X-.3,Y+k*.24,k+.6,k*.52)}}else if(s==1&&(x*5+y*3)%7<2){c.fillStyle='#c8323c';c.fillRect(X+k*.1,Y+k*.36,k*.8,k*.28)}}
+for(let y=0;y<ny;y+=2)for(let x=0;x<nx;x++)if(f(x/nx,y/ny,x,y)==4&&x%3!=2){c.fillStyle=WELD;c.fillRect(x*k,y*k+k*.2,k+.4,k*.6)}}
+const H=[[1,2,0,0,0,0],[4,2,1,0,0,0],[2,3,4,2,0,0],[3,3,2,2,1,0],[3,3,3,3,4,2],[3,3,3,3,1,3],[0,0,0,0,0,0]];
+document.fonts.ready.then(()=>{document.querySelectorAll('[data-c]').forEach(v=>{const c=v.dataset.c;
+if(c=='home')weave(v,(a,b)=>H[Math.min(6,b*7|0)][Math.min(5,a*6|0)],v.clientWidth>600?8:6.5);
+if(c=='strip')weave(v,a=>a<.2?4:a>.7&&a<.84?1:3,9);
+if(c=='hero')weave(v,(a,b,x)=>b<.2+(E[x>>2]-.5)*.12?0:a>.24&&a<.32&&b>.4&&b<.72?4:a>.68&&a<.74&&b>.55&&b<.82?1:3,9)});
+document.querySelectorAll('[data-k]').forEach(v=>weave(v,()=>+v.dataset.k,5.5));document.title='ready'});
+</script></body></html>
