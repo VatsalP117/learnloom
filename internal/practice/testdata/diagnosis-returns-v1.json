@@ -630,6 +630,38 @@
         "short-term-is-long-term"
       ],
       "tag": "ordinary"
+    },
+    {
+      "id": "n-reading-method-3",
+      "caseId": "n-reading-method",
+      "answer": "I'm not sure I'd agree. It feels like they are giving up on it too quickly.",
+      "expectedOutcome": "incomplete",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "size-price-change-3",
+      "caseId": "size-price-change",
+      "answer": "I'd want to look at the numbers more carefully before saying yes.",
+      "expectedOutcome": "incomplete",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "base-copied-essays-3",
+      "caseId": "base-copied-essays",
+      "answer": "I don't think you can say almost certainly. The teacher should talk to the student first.",
+      "expectedOutcome": "incomplete",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "metric-support-3",
+      "caseId": "metric-support",
+      "answer": "I'm not convinced. Something about that doesn't sound right to me.",
+      "expectedOutcome": "incomplete",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
     }
   ]
 }
