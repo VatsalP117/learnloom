@@ -11,6 +11,7 @@ import type {
 const defaultPreferences: NotificationPreferences = {
   weeklyRecap: false,
   reentryReminder: true,
+  practiceReminder: true,
   timeZone: "UTC",
 };
 
@@ -21,6 +22,12 @@ function seededPreferences(initial?: NotificationPreferences): NotificationPrefe
         ...defaultPreferences,
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
       };
+}
+
+/** The API rejects unknown fields, so leave out the ones only it sets. */
+export function notificationUpdate(preferences: NotificationPreferences) {
+  const { weeklyRecap, reentryReminder, practiceReminder = true, timeZone } = preferences;
+  return { weeklyRecap, reentryReminder, practiceReminder, timeZone };
 }
 
 export default function SettingsPage({
@@ -87,7 +94,7 @@ export default function SettingsPage({
     try {
       const response = await apiJSON<{ notifications: NotificationPreferences }>(
         "/api/me/notifications",
-        { method: "POST", body: preferences },
+        { method: "POST", body: notificationUpdate(preferences) },
       );
       setPreferences(response.notifications);
       onNotificationsUpdate?.(response.notifications);
@@ -250,6 +257,21 @@ export default function SettingsPage({
                 onChange={(event) => setPreferences({
                   ...preferences,
                   weeklyRecap: event.target.checked,
+                })}
+              />
+            </label>
+            <label className="settings-toggle">
+              <span><Mail size={18} /></span>
+              <span>
+                <strong>Practice returns</strong>
+                <small>An email with one new question when a skill you practised is due again. Never more than one a day.</small>
+              </span>
+              <input
+                type="checkbox"
+                checked={preferences.practiceReminder ?? true}
+                onChange={(event) => setPreferences({
+                  ...preferences,
+                  practiceReminder: event.target.checked,
                 })}
               />
             </label>
