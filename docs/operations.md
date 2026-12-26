@@ -49,6 +49,16 @@ new generation Claim starts. In-flight Claims may finish. Import
 `infra/monitoring/learnloom-dashboard.json` into the operational monitoring
 stack, and keep their alert routing private.
 
+Practice answers are read inside the web request, so the web role also needs
+`MODEL_API_KEY`. Without it, answers are saved and shown a full answer, but not
+checked. `PRACTICE_DAILY_MODEL_BUDGET_MICRO_USD` caps that spend for each UTC
+day, separately from generation. The log line "practice answer was not checked"
+gives the cause and never contains the answer.
+
+Learners can disagree with a result. List open disagreements with
+`psql "$DATABASE_URL" -X -f scripts/practice-disputes.sql`. The file explains how
+to record a decision.
+
 ## Backup and restore
 
 - Enable continuous Postgres backups and point-in-time recovery.

@@ -39,7 +39,7 @@ well, so it waits until we know what good looks like.
 | Phase | Outcome | Status |
 | --- | --- | --- |
 | [1. Trustworthy diagnosis](#phase-1-trustworthy-diagnosis) | We can find the break in a written answer, and measure how often we are right | Built and measured, awaiting human review |
-| [2. The first session](#phase-2-the-first-session) | A signed-in learner completes attempt, mend and new case | Not started |
+| [2. The first session](#phase-2-the-first-session) | A signed-in learner completes attempt, mend and new case | Built, awaiting five people |
 | [3. The return](#phase-3-the-return) | Days 2, 7 and 30 work, ending in a receipt | Not started |
 | [4. The new face](#phase-4-the-new-face) | New landing page and app; the free beta opens | Not started |
 | [5. Proof](#phase-5-proof) | A randomized test of whether the loop works | Not started |
@@ -91,19 +91,27 @@ screens. The thresholds do not move to fit the result.
 
 Goal: one complete 15-minute session in the new design.
 
-- [ ] Tables for enrolments, attempts, diagnoses and skill state. Every query is
-      scoped to the account. Attempts are append-only.
-- [ ] Record help level, confidence, whether the visit was cold, and active
+- [x] Tables for enrolments, sessions, attempts, diagnoses and disagreements.
+      Every query is scoped to the account. Attempts are append-only.
+- [x] Record help level, confidence, whether the visit was cold, and active
       seconds from the first attempt. The headline number needs all of them.
-- [ ] API: start a session, submit an attempt, ask for a hint, dispute a
+- [x] API: start a session, submit an attempt, ask for a hint, dispute a
       diagnosis. Submissions are idempotent and rate limited per account.
-- [ ] Design foundations: Geist, color tokens, the cloth component with a text
+- [x] Design foundations: Geist, color tokens, the cloth component with a text
       alternative.
-- [ ] Session screens: attempt, diagnosis, mend, new case, close.
-- [ ] "I have no idea" leads to a worked example, not a failure.
-- [ ] "I disagree" is always available and is stored for review.
-- [ ] Clear handling for a slow or failed model. The learner's answer is saved
+- [x] Session screens: attempt, diagnosis, mend, new case, close.
+- [x] "I have no idea" leads to a worked example, not a failure.
+- [x] "I disagree" is available on every judgement and is stored for review.
+- [x] Clear handling for a slow or failed model. The learner's answer is saved
       before we call the model.
+- [ ] Watch five people use it (the exit gate).
+
+Skill state is read from finished sessions instead of being stored twice. Phase 3
+adds a table when it has something new to store, which is the next due date.
+
+The session is at `/practice` in the signed-in app. The code is in
+`internal/practice` and `web/src/practice`. Demo mode (`npm run demo`) has one
+example skill with a scripted reading, not a model.
 
 Exit gate: five people finish a session without help, and none reports a
 diagnosis they consider unfair that we cannot explain.
