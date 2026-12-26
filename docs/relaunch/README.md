@@ -25,7 +25,9 @@ Read with:
 5. The first subject is judging A/B test results, with eight skills. Any-topic
    learning comes after the loop works on one subject.
 6. The beta is free.
-7. We do not claim to make learning faster until our own experiment shows it.
+7. There are no real users until the relaunch is done, so old screens can be
+   replaced outright.
+8. We do not claim to make learning faster until our own experiment shows it.
 
 ## Order of work
 
@@ -36,7 +38,7 @@ well, so it waits until we know what good looks like.
 
 | Phase | Outcome | Status |
 | --- | --- | --- |
-| [1. Trustworthy diagnosis](#phase-1-trustworthy-diagnosis) | We can find the break in a written answer, and measure how often we are right | In progress |
+| [1. Trustworthy diagnosis](#phase-1-trustworthy-diagnosis) | We can find the break in a written answer, and measure how often we are right | Built and measured, awaiting human review |
 | [2. The first session](#phase-2-the-first-session) | A signed-in learner completes attempt, mend and new case | Not started |
 | [3. The return](#phase-3-the-return) | Days 2, 7 and 30 work, ending in a receipt | Not started |
 | [4. The new face](#phase-4-the-new-face) | New landing page and app; the free beta opens | Not started |
@@ -53,18 +55,21 @@ Goal: given a question and a free-text answer, name the one thing that is wrong,
 quote the learner's words where it goes wrong, and say "not sure" when we are
 not.
 
-- [ ] ADR for interactive practice as its own module, separate from the lesson
+- [x] ADR for interactive practice as its own module, separate from the lesson
       worker.
-- [ ] A skill pack format: skills, known misconceptions, repairs with sources,
+- [x] A skill pack format: skills, known misconceptions, repairs with sources,
       and several cases per skill, each with its own rubric.
-- [ ] The first pack: eight skills for judging A/B test results.
-- [ ] A diagnosis engine with two independent gradings, a verified quote from
-      the learner's answer, and an "unsure" outcome when they disagree.
-- [ ] Protection against answers that try to instruct the grader.
-- [ ] A labeled set of realistic answers, and a report on accuracy, wrongful
+- [x] The first pack: eight skills for judging A/B test results.
+- [x] A diagnosis engine with two independent gradings, a verified quote from
+      the learner's answer, a deciding check when they conflict, and an "unsure"
+      outcome when that does not settle it.
+- [x] Protection against answers that try to instruct the grader.
+- [x] A labeled set of realistic answers, and a report on accuracy, wrongful
       failures, wrongful passes, unsure rate and response time.
-- [ ] Remove the hard-coded "Learning rhythm" chart from the review page.
-- [ ] Run the report against the production model and record the result.
+- [x] Remove the hard-coded "Learning rhythm" chart from the review page.
+- [x] Run the report against the production model and record the result
+      ([26 December 2026](../release-evidence/2026-12-26-diagnosis-accuracy.md),
+      all measured gates passed).
 - [ ] A person reviews the pack and the labels.
 
 Exit gate, measured on the labeled set with the production model:
@@ -76,6 +81,8 @@ Exit gate, measured on the labeled set with the production model:
 - The right misconception is named in at least 80% of diagnosed answers.
 - At most 15% of answers end as "unsure".
 - Half of diagnoses finish within 5 seconds, and 95% within 12.
+
+How to run it: [diagnosis evaluation](../lesson-evaluation/diagnosis.md).
 
 If a gate fails, we change prompts, rubrics or model before starting Phase 2
 screens. The thresholds do not move to fit the result.
@@ -107,12 +114,13 @@ Goal: the learner comes back and faces a question they have not seen.
 
 - [ ] Scheduling from observed, unaided results. Self-rating never moves the
       schedule.
+- [ ] At least five cases per skill, so every visit has a new one (the first
+      pack has three).
 - [ ] A new case on each return. A case is never repeated for one learner.
 - [ ] Return email that contains the question itself.
 - [ ] A missed return leads to a smaller repair and an earlier next visit.
 - [ ] The new home: one thing to do, then the cloth.
 - [ ] The day 30 receipt, private by default, with an explicit share action.
-- [ ] A written plan for existing learners, streams and review items.
 
 Exit gate: a learner can go from first attempt to receipt in a time-shifted
 test, and the receipt numbers match the stored attempts.

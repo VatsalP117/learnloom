@@ -45,19 +45,21 @@ jobs:
           jq empty docs/research/interview-corpus-v1.template.json
       - name: Start S3-compatible integration service
         run: |
-          docker run -d --name learnloom-minio-ci \
+          # MinIO no longer publishes public images. Each top-level directory
+          # is a bucket for the POSIX backend.
+          mkdir -p "$RUNNER_TEMP/s3/learnloom-test"
+          docker run -d --name learnloom-s3-ci \
             -p 127.0.0.1:9000:9000 \
-            -e MINIO_ROOT_USER=minioadmin \
-            -e MINIO_ROOT_PASSWORD=minioadmin \
-            minio/minio:RELEASE.2025-09-07T16-13-09Z server /data
+            -e ROOT_ACCESS_KEY=learnloom-ci \
+            -e ROOT_SECRET_KEY=learnloom-ci-secret \
+            -v "$RUNNER_TEMP/s3:/data" \
+            versity/versitygw:v1.11.0 --port :9000 --health /health posix /data
           for attempt in {1..30}; do
-            curl -fsS http://127.0.0.1:9000/minio/health/live && break
+            curl -fsS http://127.0.0.1:9000/health && exit 0
             sleep 1
           done
-          docker run --rm --network host --entrypoint /bin/sh \
-            minio/mc:RELEASE.2025-08-13T08-35-41Z -ec \
-            'mc alias set ci http://127.0.0.1:9000 minioadmin minioadmin &&
-             mc mb --ignore-existing ci/learnloom-test'
+          docker logs learnloom-s3-ci
+          exit 1
       - run: test -z "$(gofmt -l cmd internal)"
       - run: go vet ./cmd/... ./internal/...
       - run: go run honnef.co/go/tools/cmd/staticcheck@v0.7.0 ./cmd/... ./internal/...
@@ -66,8 +68,8 @@ jobs:
           TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/learnloom_test?sslmode=disable
           TEST_S3_ENDPOINT: http://127.0.0.1:9000
           TEST_S3_BUCKET: learnloom-test
-          TEST_S3_ACCESS_KEY_ID: minioadmin
-          TEST_S3_SECRET_ACCESS_KEY: minioadmin
+          TEST_S3_ACCESS_KEY_ID: learnloom-ci
+          TEST_S3_SECRET_ACCESS_KEY: learnloom-ci-secret
       - name: Execute aggregate evidence reports
         env:
           DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/learnloom_test?sslmode=disable

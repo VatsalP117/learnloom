@@ -178,8 +178,7 @@ func TestBillingCheckoutCreationRateLimitPreservesPendingReuse(t *testing.T) {
 	var providerCalls atomic.Int64
 	var providerHealthy atomic.Bool
 	providerHealthy.Store(true)
-	var provider *httptest.Server
-	provider = httptest.NewTLSServer(http.HandlerFunc(func(response http.ResponseWriter, request *http.Request) {
+	provider := httptest.NewTLSServer(http.HandlerFunc(func(response http.ResponseWriter, request *http.Request) {
 		providerCalls.Add(1)
 		if !providerHealthy.Load() {
 			http.Error(response, "provider outage", http.StatusServiceUnavailable)
@@ -253,7 +252,7 @@ func TestBillingCheckoutCreationRateLimitPreservesPendingReuse(t *testing.T) {
 	}
 	providerHealthy.Store(true)
 	reused := post("pro")
-	if reused.Code != http.StatusOK || !strings.Contains(reused.Body.String(), "/checkout?_ptxn="+seededID) {
+	if reused.Code != http.StatusOK || !strings.Contains(reused.Body.String(), "https://test.checkout.dodopayments.com/session/"+seededID) {
 		t.Fatalf("reused checkout status=%d body=%s", reused.Code, reused.Body.String())
 	}
 	// A plan without a pending checkout stays limited once the provider is
