@@ -6,6 +6,7 @@ import {
   LibraryBig,
   LogOut,
   Menu,
+  PencilLine,
   Plus,
   Settings,
   Sparkles,
@@ -25,6 +26,7 @@ const SessionActionsContext = createContext<(() => Promise<void>) | null>(null);
 
 const navigation = [
   { href: "/", label: "Today", icon: CalendarDays, key: "today" },
+  { href: "/practice", label: "Practice", icon: PencilLine, key: "practice" },
   { href: "/streams", label: "Streams", icon: Sparkles, key: "streams" },
   { href: "/library", label: "Library", icon: LibraryBig, key: "library" },
   { href: "/review", label: "Review", icon: BrainCircuit, key: "review" },

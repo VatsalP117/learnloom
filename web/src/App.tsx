@@ -1,11 +1,13 @@
 import { lazy, Suspense } from "react";
 import CalmLoader from "./CalmLoader";
+import { isPracticePath } from "./practice/path";
 import type { NotificationPreferences, Site } from "./types";
 
 // The authenticated app graph lives in its own chunk (AppGraph) so signed-out
 // visitors on /sign-in and /sign-up never download it; HostedApp lazy-loads
 // this wrapper and starts the fetch in parallel with /api/me.
 const AppGraph = lazy(() => import("./AppGraph"));
+const PracticeApp = lazy(() => import("./practice/PracticeApp"));
 
 interface AppProps {
   capabilities?: { sourceDiscovery?: boolean };
@@ -22,6 +24,9 @@ export default function App({
   initialNotifications,
   onNotificationsUpdate,
 }: AppProps) {
+  if (isPracticePath(window.location.pathname)) {
+    return <Suspense fallback={null}><PracticeApp /></Suspense>;
+  }
   return (
     <Suspense fallback={<CalmLoader label="Preparing your workspace…" />}>
       <AppGraph

@@ -76,6 +76,10 @@ export async function apiJSON<T = unknown>(
   options: APIRequestOptions = {},
 ): Promise<T> {
   if (demoMode) {
+    if (path.startsWith("/api/practice")) {
+      const { practiceDemo } = await import("./practice/demo");
+      return await practiceDemo(path, options.body as Record<string, unknown>, options.method) as T;
+    }
     const { demoResponse } = await import("./demoData");
     return demoResponse(path, options) as T;
   }

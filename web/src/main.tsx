@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import productBackdropDesktop from "./assets/learning-landscape-1920.avif?url";
 import productBackdropMobile from "./assets/learning-landscape-960.avif?url";
 import CalmLoader from "./CalmLoader";
+import { isPracticePath } from "./practice/path";
 import "./entry.css";
 
 const CanonicalDossier = lazy(() => import("./CanonicalDossier"));
@@ -43,7 +44,9 @@ function warmBackdrop(sources: BackdropSources, priority: "high" | "low") {
   document.head.append(preload);
 }
 
-if (!isLegalPage) {
+if (isPracticePath(window.location.pathname)) {
+  document.documentElement.dataset.design = "loom";
+} else if (!isLegalPage) {
   warmBackdrop({ desktop: productBackdropDesktop, mobile: productBackdropMobile }, "low");
 }
 

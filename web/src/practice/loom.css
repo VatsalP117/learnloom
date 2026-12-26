@@ -1,0 +1,191 @@
+.loom {
+  --ink: #1d2460;
+  --ink-soft: #5a6090;
+  --cloth: #eef1f4;
+  --sheet: #fbfcfd;
+  --line: #cfd5e1;
+  --madder: #c8323c;
+  --weld: #f2b705;
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 0 clamp(20px, 5vw, 72px) 72px;
+  background: var(--cloth);
+  color: var(--ink);
+  font: 400 18px/1.5 "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+.loom *, .loom *::before, .loom *::after { box-sizing: border-box; }
+:where(.loom) :where(h1, h2, p, ul, figure, fieldset) { margin: 0; padding: 0; }
+.loom a { color: inherit; }
+.loom b { color: var(--ink); font-weight: 500; }
+.loom button, .loom textarea { color: inherit; font: inherit; letter-spacing: inherit; }
+.loom :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+.loom main:focus { outline: none; }
+
+.loom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  max-width: 1200px;
+  min-height: 92px;
+  margin: 0 auto;
+  font-size: 17px;
+}
+.loom-bar a { color: var(--ink-soft); text-decoration: none; padding: 10px 0; }
+.loom-bar a:hover, .loom-bar a[aria-current] { color: var(--ink); }
+.loom-bar a[aria-current] { font-weight: 500; }
+.loom-bar .loom-logo { color: var(--ink); font-size: 21px; font-weight: 600; letter-spacing: -0.04em; }
+.loom-bar nav { display: flex; gap: 28px; }
+
+.loom-main { max-width: 1200px; margin: 0 auto; }
+.loom-session { padding-top: clamp(12px, 4vh, 44px); }
+.loom h1 { font-size: clamp(38px, 5.4vw, 68px); font-weight: 400; line-height: 1.03; letter-spacing: -0.045em; text-wrap: balance; }
+.loom h2 { font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -0.015em; }
+
+.loom-quiet, .loom-soft, .loom-lede { color: var(--ink-soft); }
+.loom-lede { max-width: 34em; margin-top: 20px; font-size: 21px; line-height: 1.45; }
+.loom-small { margin-top: 8px; font-size: 18px; }
+.loom-note { max-width: 44em; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 16px; }
+.loom-mono { font-family: "Geist Mono Variable", ui-monospace, monospace; font-size: 14px; letter-spacing: 0; }
+.loom-error { margin: 0 0 20px; font-weight: 500; }
+.loom-problem p { margin: 16px 0 28px; color: var(--ink-soft); }
+
+.loom-button {
+  min-height: 52px;
+  padding: 13px 24px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ink);
+  cursor: pointer;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.loom .loom-button { color: var(--sheet); }
+.loom-button:hover { background: #2b3580; }
+.loom button:disabled { cursor: default; opacity: 0.55; }
+.loom-link {
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.loom-link:hover { text-decoration-color: var(--ink); }
+.loom-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 28px; }
+.loom-actions-end { margin-top: 40px; }
+
+/* Home */
+.loom-next {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px 64px;
+  margin: clamp(12px, 5vh, 56px) 0 clamp(56px, 9vh, 96px);
+}
+.loom-next h1 { max-width: 12em; }
+.loom-cloth { margin-top: 24px; padding: 24px 28px; border-radius: 10px; background: var(--sheet); }
+.loom-canvas { display: block; width: 100%; }
+.loom-cloth-skills { display: grid; margin-bottom: 12px; font-size: 15px; line-height: 1.25; }
+.loom-cloth-skills span { align-self: end; padding-right: 12px; }
+.loom-key { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 18px 0; list-style: none; color: var(--ink-soft); font-size: 15px; }
+.loom-key li { display: flex; align-items: center; gap: 9px; }
+.loom-key .loom-canvas { width: 22px; }
+.loom summary { width: fit-content; padding: 8px 0; cursor: pointer; color: var(--ink-soft); font-size: 16px; }
+.loom summary:hover { color: var(--ink); }
+.loom-table { overflow-x: auto; }
+.loom-table table { border-collapse: collapse; font-size: 15px; }
+.loom-table th, .loom-table td { padding: 9px 28px 9px 0; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.loom-table th { font-weight: 500; }
+
+/* Session */
+.loom .loom-question { max-width: 22em; font-size: clamp(27px, 3.3vw, 42px); line-height: 1.18; letter-spacing: -0.035em; text-wrap: pretty; }
+.loom .loom-quiet + .loom-question { margin-top: 12px; }
+.loom-answer textarea, .loom-disagree textarea {
+  display: block;
+  width: 100%;
+  margin-top: 32px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-bottom: 2px solid var(--ink);
+  border-radius: 10px 10px 0 0;
+  background: var(--sheet);
+  font-size: clamp(20px, 2vw, 25px);
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  resize: vertical;
+  field-sizing: content;
+}
+.loom-answer textarea { min-height: 170px; }
+.loom textarea::placeholder { color: #737aa3; opacity: 1; }
+.loom textarea:focus-visible { outline-offset: 2px; border-radius: 10px; }
+.loom .loom-hint { max-width: 44em; margin-top: 12px; font-size: 16px; }
+.loom-sure { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; border: 0; }
+.loom-sure legend { float: left; margin-right: 16px; padding: 0; }
+.loom-sure label { position: relative; cursor: pointer; }
+.loom-sure input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.loom-sure span { display: block; padding: 9px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--sheet); font-size: 16px; }
+.loom-sure label:hover span { border-color: var(--ink-soft); }
+.loom-sure input:checked + span { border-color: var(--ink); background: var(--ink); color: var(--sheet); }
+.loom-sure input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; }
+.loom-answer > .loom-error { margin: 20px 0 0; }
+
+.loom-spread { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; }
+.loom .loom-said {
+  max-width: 21em;
+  margin: 10px 0 clamp(32px, 6vh, 52px);
+  font-size: clamp(30px, 4.6vw, 58px);
+  line-height: 1.14;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+/* A long answer steps down in size instead of filling several screens. */
+.loom .loom-said-long { max-width: 32em; font-size: clamp(23px, 2.6vw, 32px); line-height: 1.32; letter-spacing: -0.025em; }
+.loom mark { background: none; color: inherit; text-decoration: underline wavy var(--madder) 0.055em; text-decoration-skip-ink: none; text-underline-offset: 0.16em; }
+.loom-fix { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 72px; padding-top: 32px; border-top: 1px solid var(--line); font-size: 21px; line-height: 1.48; }
+.loom-fix h2 { margin-bottom: 8px; }
+.loom-fix p + p { margin-top: 14px; }
+.loom-fix-one { grid-template-columns: minmax(0, 34em); margin-top: 40px; }
+.loom-fix-one h2 { margin-top: 28px; }
+.loom-mend { width: fit-content; box-shadow: inset 0 -0.34em 0 var(--weld); }
+.loom-more { max-width: 42em; margin-top: 20px; }
+.loom-more p { padding: 4px 0 8px; font-size: 19px; }
+.loom-disagree { max-width: 40em; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+.loom-disagree textarea { margin: 12px 0; font-size: 18px; }
+.loom-disagree .loom-quiet { font-size: 16px; }
+
+.loom-reading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding-top: 28px; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 21px; }
+.loom-shuttle { flex-basis: 100%; height: 3px; margin-top: -30px; background: linear-gradient(90deg, var(--ink), var(--ink)) no-repeat 0 0 / 18% 100%; animation: loom-shuttle 1.6s ease-in-out infinite alternate; }
+@keyframes loom-shuttle { to { background-position: 100% 0; } }
+
+.loom .loom-closing { max-width: 11em; }
+.loom-cases { display: grid; gap: 40px 0; margin: 52px 0 44px; }
+.loom-cases .loom-soft { margin-top: 6px; font-size: 16px; }
+.loom .loom-words { margin-top: 18px; font-size: clamp(22px, 2.3vw, 29px); line-height: 1.36; letter-spacing: -0.025em; overflow-wrap: anywhere; white-space: pre-line; }
+.loom-cases + .loom-canvas + .loom-lede { margin-top: 28px; }
+
+@media (min-width: 821px) {
+  .loom-cases-two { grid-template-columns: 1fr 1fr; }
+  .loom-cases-two section { padding-right: 48px; }
+  .loom-cases-two section + section { padding: 0 0 0 48px; border-left: 1px solid var(--line); }
+}
+@media (max-width: 820px) {
+  .loom-bar { min-height: 72px; }
+  .loom-next { flex-direction: column; align-items: stretch; }
+  .loom-fix { grid-template-columns: 1fr; font-size: 19px; }
+  .loom-lede { font-size: 19px; }
+  .loom-cloth { padding: 18px 16px; }
+  .loom-cloth-skills span { justify-self: center; padding: 0; font-size: 13px; writing-mode: vertical-rl; transform: rotate(180deg); }
+  .loom-actions > .loom-button { flex-basis: 100%; }
+  .loom-sure legend { float: none; flex-basis: 100%; margin-bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loom-shuttle { animation: none; background-size: 100% 100%; }
+}
