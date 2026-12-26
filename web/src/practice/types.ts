@@ -34,6 +34,8 @@ export interface SummaryCase {
 
 export interface Summary {
   result: Result;
+  nextDueAt: string | null;
+  held: boolean;
   objective: string;
   activeSeconds: number;
   cases: SummaryCase[];
@@ -44,6 +46,7 @@ export interface PracticeSession {
   subject: string;
   skill: Skill;
   step: "answer" | "checking" | "feedback" | "done";
+  stage: number;
   position: number;
   case: { setting: string; prompt: string };
   hint: string;
@@ -61,10 +64,43 @@ export interface SessionResult {
   completedAt: string;
 }
 
+export interface PracticeNext {
+  sessionId: string;
+  skill: Skill;
+  stage: number;
+  lastSeenAt: string | null;
+}
+
+export interface SkillReturn {
+  skillId: string;
+  stage: number;
+  dueAt: string | null;
+}
+
 export interface PracticeOverview {
   subject: string;
   reviewed: boolean;
   skills: Skill[];
   results: SessionResult[];
-  next: { sessionId: string; skill: Skill } | null;
+  next: PracticeNext | null;
+  returns: SkillReturn[];
 }
+
+export interface ReceiptSide extends SummaryCase {
+  confidence: number | null;
+  answeredAt: string;
+}
+
+export interface Receipt {
+  subject: string;
+  skill: Skill;
+  objective: string;
+  first: ReceiptSide;
+  last: ReceiptSide;
+  activeSeconds: number;
+  sessions: number;
+  results: SessionResult[];
+}
+
+/** The stage of a skill that was solved with no help at day 30. */
+export const heldStage = 4;

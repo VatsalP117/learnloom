@@ -60,6 +60,7 @@ describe("primary app routes", () => {
   });
 
   it("renders the App wrapper fallback while the app graph chunk loads", () => {
+    window.location.pathname = "/reading";
     const markup = renderToStaticMarkup(<App />);
 
     // The wrapper carries only the lazy import boundary, so server rendering

@@ -89,7 +89,7 @@ export default function FirstLessonWelcome({ newsletterId }) {
         { method: "POST" },
       ).catch(() => {});
     }
-    window.location.assign("/");
+    window.location.assign("/reading");
   }
 
   if (!snapshot && !error) {

@@ -195,6 +195,7 @@ function Topbar({ onMenu }: { onMenu: (event: MouseEvent<HTMLButtonElement>) => 
       </a>
       <nav>
         <a href="/">Today</a>
+        <a href="/reading">Reading</a>
         <a href="/streams">Learning streams</a>
       </nav>
       <a className="primary-button" href="/newsletters/new">

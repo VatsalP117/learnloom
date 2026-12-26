@@ -104,6 +104,15 @@
 .loom-table th, .loom-table td { padding: 9px 28px 9px 0; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
 .loom-table th { font-weight: 500; }
 
+.loom .loom-returns-title { margin-top: 40px; }
+.loom .loom-returns { list-style: none; max-width: 44em; margin-top: 10px; }
+.loom-returns li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.loom-returns .loom-mono { color: var(--ink-soft); }
+.loom a.loom-button { display: inline-block; text-decoration: none; text-align: center; }
+.loom-share { max-width: 40em; margin-top: 44px; padding-top: 26px; border-top: 1px solid var(--line); }
+.loom-share label { display: flex; align-items: center; gap: 10px; margin: 18px 0; cursor: pointer; }
+.loom-share input { width: 20px; height: 20px; accent-color: var(--ink); }
+
 /* Session */
 .loom .loom-question { max-width: 22em; font-size: clamp(27px, 3.3vw, 42px); line-height: 1.18; letter-spacing: -0.035em; text-wrap: pretty; }
 .loom .loom-quiet + .loom-question { margin-top: 12px; }

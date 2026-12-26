@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { APIError, apiJSON } from "../api";
 import { ClothCanvas } from "./Cloth";
-import { formatMinutes, splitQuote } from "./clothData";
+import { confidenceWord, formatMinutes, formatWhen, splitQuote } from "./clothData";
 import { Bar, Problem } from "./PracticeApp";
 import type { Feedback, PracticeSession, Summary } from "./types";
 import { useActiveSeconds } from "./useActiveSeconds";
@@ -12,6 +12,13 @@ const confidences = [
   { value: 80, label: "Fairly sure" },
   { value: 95, label: "Certain" },
 ];
+
+export function openSession(skillId = "") {
+  return apiJSON<PracticeSession>("/api/practice/sessions", {
+    method: "POST",
+    body: { skillId, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC" },
+  });
+}
 
 type Send = (action: string, body?: Record<string, unknown>) => Promise<boolean>;
 
@@ -80,17 +87,18 @@ export default function SessionPage({
   const startNext = async () => {
     setBusy("next");
     try {
-      const next = await apiJSON<PracticeSession>("/api/practice/sessions", { method: "POST", body: {} });
+      const next = await openSession();
       go(`/practice/${next.id}`);
     } catch {
-      go("/practice");
+      // Nothing is due, or we could not start. Home explains both.
+      go("/");
     }
   };
 
   return (
     <>
       <Bar>
-        {session?.step === "done" ? null : <a href="/practice">Save and leave</a>}
+        {session?.step === "done" ? null : <a href="/">Save and leave</a>}
       </Bar>
       <main className="loom-main loom-session" ref={mainRef} tabIndex={-1}>
         {loadError ? (
@@ -231,6 +239,7 @@ function AnswerStep({
         </>
       ) : (
         <>
+          {session.stage > 0 ? <p className="loom-quiet">From memory. {session.skill.name}.</p> : null}
           {session.position > 1 ? <p className="loom-quiet">The same idea in a new place. {session.case.setting}.</p> : null}
           <h1 className="loom-question" id="question">{session.case.prompt}</h1>
         </>
@@ -335,7 +344,7 @@ function FeedbackStep({
   onContinue: () => void;
 }) {
   const [disagreeing, setDisagreeing] = useState(false);
-  const sure = confidences.find(({ value }) => value === feedback.confidence);
+  const sure = confidenceWord(feedback.confidence);
   const judged = ["solved", "missed", "incomplete"].includes(feedback.outcome);
   return (
     <article>
@@ -345,7 +354,7 @@ function FeedbackStep({
         <>
           <p className="loom-quiet loom-spread">
             <span>You said</span>
-            {sure ? <span className="loom-mono">You were {sure.label === "Leaning" ? "leaning" : sure.label.toLowerCase()}</span> : null}
+            {sure ? <span className="loom-mono">You were {sure}</span> : null}
           </p>
           <Said answer={session.answer} quote={feedback.outcome === "missed" ? feedback.quote : ""} />
         </>
@@ -468,13 +477,32 @@ function Disagree({
   );
 }
 
-const closings: Record<Summary["result"], { title: string; text: string }> = {
+type Closing = { title: string; text: string };
+
+const firstClosings: Record<Summary["result"], Closing> = {
   unaided: { title: "You already had this one.", text: "You solved it with no help, so we skipped the lesson." },
   helped: { title: "You can do this with a little help.", text: "The next step is doing it with none." },
   mended: { title: "You missed it, then you mended it.", text: "The second problem was new to you and you solved it." },
   missed: { title: "This one still has a gap.", text: "Now you know exactly where it is, which most study never tells you." },
   unjudged: { title: "We could not judge this one fairly.", text: "Your answers are saved and nothing was marked against you." },
 };
+
+const returnClosings: Record<Summary["result"], Closing> = {
+  ...firstClosings,
+  unaided: { title: "You still have it.", text: "That was a new problem, from memory, with no help." },
+  helped: { title: "Nearly there.", text: "You needed a little help, so it comes back before the gap gets longer." },
+  missed: { title: "This one slipped.", text: "That is normal, and finding out is the point. It comes back soon with a new problem." },
+};
+
+/** What happens to this skill next, in one sentence. */
+function whatNext(session: PracticeSession, summary: Summary) {
+  if (summary.held) return <>You passed the <b>one-month test</b> with no help. We will not ask again.</>;
+  if (!summary.nextDueAt) return <>You have seen <b>every problem we have</b> for this skill, so it will not come back for now.</>;
+  const when = <b>{formatWhen(summary.nextDueAt)}</b>;
+  return session.stage === 0
+    ? <>Getting it right today is not the same as keeping it. It comes back {when} with a problem you have not seen.</>
+    : <>It comes back {when} with another new problem.</>;
+}
 
 function SummaryStep({
   session,
@@ -487,7 +515,7 @@ function SummaryStep({
   busy: string;
   onNext: () => void;
 }) {
-  const closing = closings[summary.result];
+  const closing = (session.stage > 0 ? returnClosings : firstClosings)[summary.result];
   return (
     <article>
       <h1 className="loom-closing">{closing.title}</h1>
@@ -508,12 +536,12 @@ function SummaryStep({
       </div>
       <ClothCanvas rows={[[summary.result === "unjudged" ? "bare" : summary.result]]} height={72} />
       <p className="loom-lede loom-small">
-        <b>{formatMinutes(summary.activeSeconds)}</b> of work on <b>{session.skill.name}</b>.
-        Getting it right today is not the same as keeping it. Only a new problem <b>after a gap</b> can show that.
+        <b>{formatMinutes(summary.activeSeconds)}</b> of work on <b>{session.skill.name}</b>. {whatNext(session, summary)}
       </p>
       <div className="loom-actions">
-        <button className="loom-button" type="button" disabled={Boolean(busy)} onClick={onNext}>Next skill</button>
-        <a className="loom-link" href="/practice">See your cloth</a>
+        {summary.held ? <a className="loom-button" href={`/practice/receipt/${session.skill.id}`}>See your receipt</a> : null}
+        <button className={summary.held ? "loom-link" : "loom-button"} type="button" disabled={Boolean(busy)} onClick={onNext}>What’s next</button>
+        <a className="loom-link" href="/">See your cloth</a>
       </div>
     </article>
   );
