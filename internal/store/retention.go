@@ -150,7 +150,7 @@ func (s *Store) GetRetentionState(
 		&issueID, &state.ReentryNewsletterID, &state.ReentryNewsletterName,
 	)
 	if err == nil {
-		state.ActionLabel = "Open one worthwhile lesson"
+		state.ActionLabel = "Open a lesson"
 		state.ActionURL = "/issues/" + issueID
 		return state, nil
 	}
@@ -167,7 +167,7 @@ func (s *Store) GetRetentionState(
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return RetentionState{}, err
 	}
-	state.ActionLabel = "Choose a gentler rhythm"
-	state.ActionURL = "/streams"
+	state.ActionLabel = "Change how often lessons arrive"
+	state.ActionURL = "/reading"
 	return state, nil
 }

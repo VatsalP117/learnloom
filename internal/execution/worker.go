@@ -342,24 +342,24 @@ func (w *Worker) processPublicFollowDelivery(
 	renewed := make(chan error, 1)
 	go w.renewPublicFollowDeliveryClaim(ctx, claim, cancel, renewed)
 	appOrigin := strings.TrimRight(w.cfg.AppOrigin, "/")
-	subject := "Confirm your Learnloom path follow"
+	subject := "Confirm that you want these lessons"
 	var htmlBody, textBody string
 	if claim.Kind == "update" {
 		dossierURL := "https://" + claim.SiteUsername + "." + w.cfg.RootDomain + "/d/" +
 			claim.IssuePublicID + "/" + claim.IssuePublicSlug
 		unsubscribeURL := appOrigin + "/public-follow/unsubscribe?token=" + claim.Token
 		subject = claim.IssueTitle
-		htmlBody = `<p>A new Dossier was published in <strong>` + html.EscapeString(claim.NewsletterName) + `</strong>.</p>` +
+		htmlBody = `<p>There is a new lesson in <strong>` + html.EscapeString(claim.NewsletterName) + `</strong>.</p>` +
 			`<p><a href="` + html.EscapeString(dossierURL) + `">` + html.EscapeString(claim.IssueTitle) + `</a></p>` +
-			`<p><a href="` + html.EscapeString(unsubscribeURL) + `">Unsubscribe from this path</a></p>`
-		textBody = "A new Dossier was published in " + claim.NewsletterName + ":\n\n" +
-			claim.IssueTitle + "\n" + dossierURL + "\n\nUnsubscribe: " + unsubscribeURL + "\n"
+			`<p><a href="` + html.EscapeString(unsubscribeURL) + `">Stop these emails</a></p>`
+		textBody = "There is a new lesson in " + claim.NewsletterName + ":\n\n" +
+			claim.IssueTitle + "\n" + dossierURL + "\n\nStop these emails: " + unsubscribeURL + "\n"
 	} else {
 		confirmationURL := appOrigin + "/public-follow/confirm?token=" + claim.Token
-		htmlBody = `<p>Confirm that you want to follow <strong>` + html.EscapeString(claim.NewsletterName) + `</strong>.</p>` +
-			`<p><a href="` + html.EscapeString(confirmationURL) + `">Confirm this follow</a></p>` +
+		htmlBody = `<p>You asked for an email when a new lesson is published in <strong>` + html.EscapeString(claim.NewsletterName) + `</strong>.</p>` +
+			`<p><a href="` + html.EscapeString(confirmationURL) + `">Yes, send me new lessons</a></p>` +
 			`<p>If you did not request this, ignore this email.</p>`
-		textBody = "Confirm that you want to follow " + claim.NewsletterName + ":\n\n" + confirmationURL +
+		textBody = "You asked for an email when a new lesson is published in " + claim.NewsletterName + ". Confirm here:\n\n" + confirmationURL +
 			"\n\nIf you did not request this, ignore this email.\n"
 	}
 	externalID, err := w.mailer.Deliver(ctx, delivery.Message{
@@ -485,7 +485,7 @@ func (w *Worker) processWeeklyRecap(
 	externalID, err := w.mailer.Deliver(ctx, delivery.Message{
 		IdempotencyKey: "recap/" + claim.ID + "/" + claim.WeekStart,
 		To:             claim.PrimaryEmail,
-		Subject:        "Your weekly learning recap",
+		Subject:        "Your week",
 		HTML:           recapHTML,
 		Text:           recapText,
 	})
@@ -587,11 +587,11 @@ func renderWeeklyRecap(
 	capabilities := payload.Capabilities
 	if len(capabilities) == 0 {
 		for _, concept := range payload.Concepts {
-			capabilities = append(capabilities, "Can explain the core idea behind "+concept)
+			capabilities = append(capabilities, "You read about "+concept)
 		}
 	}
 	if len(capabilities) == 0 {
-		capabilities = []string{"Your recent learning thread is ready to reconnect"}
+		capabilities = []string{"Your lessons are where you left them"}
 	}
 	var htmlBody strings.Builder
 	var textBody strings.Builder
@@ -601,13 +601,13 @@ func renderWeeklyRecap(
 	}
 	fmt.Fprintf(
 		&htmlBody,
-		"<h1>Your week in learning</h1><p>You completed %d lesson%s.</p><h2>Capabilities gained</h2><ul>",
+		"<h1>Your week</h1><p>You finished %d lesson%s.</p><h2>What you worked on</h2><ul>",
 		payload.LessonsCompleted,
 		map[bool]string{true: "", false: "s"}[payload.LessonsCompleted == 1],
 	)
 	fmt.Fprintf(
 		&textBody,
-		"Your week in learning\n\nYou completed %d lesson(s).\n\nCapabilities gained:\n",
+		"Your week\n\nYou finished %d lesson(s).\n\nWhat you worked on:\n",
 		payload.LessonsCompleted,
 	)
 	for _, capability := range capabilities {
@@ -616,17 +616,17 @@ func renderWeeklyRecap(
 	}
 	fmt.Fprintf(
 		&htmlBody,
-		"</ul><h2>One useful connection</h2><p>%s</p>",
+		"</ul><h2>Something to think about</h2><p>%s</p>",
 		html.EscapeString(payload.Connection),
 	)
-	fmt.Fprintf(&textBody, "\nOne useful connection:\n%s\n", payload.Connection)
+	fmt.Fprintf(&textBody, "\nSomething to think about:\n%s\n", payload.Connection)
 	if payload.ReviewPrompt != "" {
 		fmt.Fprintf(
 			&htmlBody,
-			"<h2>Try one retrieval</h2><p>%s</p>",
+			"<h2>Answer this from memory</h2><p>%s</p>",
 			html.EscapeString(payload.ReviewPrompt),
 		)
-		fmt.Fprintf(&textBody, "\nTry one retrieval:\n%s\n", payload.ReviewPrompt)
+		fmt.Fprintf(&textBody, "\nAnswer this from memory:\n%s\n", payload.ReviewPrompt)
 	}
 	fmt.Fprintf(
 		&htmlBody,

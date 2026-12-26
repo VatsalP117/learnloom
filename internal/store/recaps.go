@@ -268,11 +268,11 @@ func (s *Store) buildWeeklyRecap(
 			return WeeklyRecapPayload{}, false, err
 		}
 		payload.Concepts = append(payload.Concepts, concept)
-		capability := "Can explain the core idea behind " + concept
+		capability := "You read about " + concept
 		if reviewAttempts > 0 && confidence >= 75 {
-			capability = "Can recall and explain " + concept
+			capability = "You answered from memory on " + concept
 		} else if reviewAttempts > 0 {
-			capability = "Can retrieve " + concept + " with some support"
+			capability = "You tried " + concept + " from memory and it needs another look"
 		}
 		payload.Capabilities = append(payload.Capabilities, capability)
 	}
@@ -298,12 +298,12 @@ func (s *Store) buildWeeklyRecap(
 			switch {
 			case len(payload.Concepts) >= 2:
 				payload.Connection = fmt.Sprintf(
-					"Connect %s with %s: where does one explain or constrain the other?",
+					"How does %s affect %s?",
 					payload.Concepts[0], payload.Concepts[1],
 				)
 			case len(payload.Concepts) == 1 && len(history.SuggestedNextConcepts) > 0:
 				payload.Connection = fmt.Sprintf(
-					"Connect %s with the next direction, %s.",
+					"After %s, the next thing to read about is %s.",
 					payload.Concepts[0], history.SuggestedNextConcepts[0],
 				)
 			}
@@ -312,7 +312,7 @@ func (s *Store) buildWeeklyRecap(
 		return WeeklyRecapPayload{}, false, err
 	}
 	if payload.Connection == "" {
-		payload.Connection = "Connect one recent idea to a question you care about."
+		payload.Connection = "Where would you use one thing you read this week?"
 	}
 
 	err = s.pool.QueryRow(ctx, `
@@ -329,7 +329,7 @@ func (s *Store) buildWeeklyRecap(
 		return WeeklyRecapPayload{}, false, err
 	}
 	if payload.ReviewPrompt != "" {
-		payload.ActionLabel = "Review what is due"
+		payload.ActionLabel = "Answer what is due"
 		payload.ActionURL = "/review"
 		return payload, true, nil
 	}
@@ -357,11 +357,11 @@ func (s *Store) buildWeeklyRecap(
 		return WeeklyRecapPayload{}, false, err
 	}
 	if issueID != "" {
-		payload.ActionLabel = "Continue your next lesson"
+		payload.ActionLabel = "Open your next lesson"
 		payload.ActionURL = "/issues/" + issueID
 	} else {
-		payload.ActionLabel = "Tune your learning rhythm"
-		payload.ActionURL = "/streams"
+		payload.ActionLabel = "Change how often lessons arrive"
+		payload.ActionURL = "/reading"
 	}
 	return payload, true, nil
 }

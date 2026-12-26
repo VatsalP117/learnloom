@@ -85,7 +85,7 @@ func (r *Resend) Deliver(ctx context.Context, message Message) (string, error) {
 	}
 	subject := strings.TrimSpace(message.Subject)
 	if subject == "" {
-		subject = "Daily Dossier"
+		subject = "Your lesson"
 	}
 	payload := struct {
 		From    string   `json:"from"`
@@ -95,7 +95,7 @@ func (r *Resend) Deliver(ctx context.Context, message Message) (string, error) {
 		Text    string   `json:"text"`
 	}{
 		From: r.cfg.From, To: []string{message.To},
-		Subject: safeSubject(r.cfg.SubjectPrefix + " — " + subject),
+		Subject: safeSubject(r.cfg.SubjectPrefix + ": " + subject),
 		HTML:    message.HTML, Text: message.Text,
 	}
 	body, err := json.Marshal(payload)
