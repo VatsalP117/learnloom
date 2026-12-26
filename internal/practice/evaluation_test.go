@@ -62,6 +62,23 @@ func TestHardAnswersAreValidAndSeparate(t *testing.T) {
 	}
 }
 
+func TestReturnAnswersCoverEveryNewCase(t *testing.T) {
+	t.Parallel()
+	covered := map[string]bool{}
+	for _, name := range []string{"diagnosis-v1", "diagnosis-hard-v1", "diagnosis-returns-v1"} {
+		for _, answer := range readTestAnswers(t, name).Answers {
+			covered[answer.CaseID] = true
+		}
+	}
+	for _, skill := range loadTestPack(t).Skills {
+		for _, item := range skill.Cases {
+			if !covered[item.ID] {
+				t.Errorf("no labeled answer for %s", item.ID)
+			}
+		}
+	}
+}
+
 func TestParseAnswerSetRejectsBadLabels(t *testing.T) {
 	t.Parallel()
 	pack := loadTestPack(t)

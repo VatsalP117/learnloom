@@ -40,7 +40,7 @@ well, so it waits until we know what good looks like.
 | --- | --- | --- |
 | [1. Trustworthy diagnosis](#phase-1-trustworthy-diagnosis) | We can find the break in a written answer, and measure how often we are right | Built and measured, awaiting human review |
 | [2. The first session](#phase-2-the-first-session) | A signed-in learner completes attempt, mend and new case | Built, awaiting five people |
-| [3. The return](#phase-3-the-return) | Days 2, 7 and 30 work, ending in a receipt | Not started |
+| [3. The return](#phase-3-the-return) | Days 2, 7 and 30 work, ending in a receipt | Built, exit gate passed in tests |
 | [4. The new face](#phase-4-the-new-face) | New landing page and app; the free beta opens | Not started |
 | [5. Proof](#phase-5-proof) | A randomized test of whether the loop works | Not started |
 | [6. Any topic](#phase-6-any-topic) | Learners bring their own subject | Not started |
@@ -120,15 +120,33 @@ diagnosis they consider unfair that we cannot explain.
 
 Goal: the learner comes back and faces a question they have not seen.
 
-- [ ] Scheduling from observed, unaided results. Self-rating never moves the
+- [x] Scheduling from observed, unaided results. Self-rating never moves the
       schedule.
-- [ ] At least five cases per skill, so every visit has a new one (the first
-      pack has three).
-- [ ] A new case on each return. A case is never repeated for one learner.
-- [ ] Return email that contains the question itself.
-- [ ] A missed return leads to a smaller repair and an earlier next visit.
-- [ ] The new home: one thing to do, then the cloth.
-- [ ] The day 30 receipt, private by default, with an explicit share action.
+- [x] Seven cases per skill, enough for the first session, three returns and two
+      extra visits.
+- [x] A new case on each return. A case is never repeated for one learner.
+- [x] Return email that contains the question itself.
+- [x] A missed return leads to a smaller repair and an earlier next visit.
+- [x] The new home: one thing to do, then the cloth.
+- [x] The day 30 receipt, private by default, with an explicit share action.
+
+How the schedule works:
+
+| What happened | Next visit |
+| --- | --- |
+| First session, any result | 2 days later |
+| Return solved with no help | The next gap: 5 days, then 23 days |
+| Return solved with a hint or follow-up | 3 days later, same stage |
+| Return missed or not judged | The next day, same stage |
+| Day 30 solved with no help | Finished, with a receipt |
+| No unseen case left | Stops, and says so |
+
+A due return comes before anything else on the home page. Emails go out between
+8:00 and 20:00 in the learner's time zone, at most one a day and one for each due
+date, and can be turned off in settings. Sharing a receipt saves an image that is
+drawn on the learner's device; there is no public page.
+
+The new home is at `/`. The old Today page moved to `/reading` until Phase 4.
 
 Exit gate: a learner can go from first attempt to receipt in a time-shifted
 test, and the receipt numbers match the stored attempts.

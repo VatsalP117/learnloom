@@ -55,6 +55,10 @@ checked. `PRACTICE_DAILY_MODEL_BUDGET_MICRO_USD` caps that spend for each UTC
 day, separately from generation. The log line "practice answer was not checked"
 gives the cause and never contains the answer.
 
+The worker emails a learner when a practised skill is due, using the same Resend
+settings as other mail. A failed send is tried again after 10 minutes, up to
+`WORKER_MAX_DELIVERY_ATTEMPTS`, with the same idempotency key.
+
 Learners can disagree with a result. List open disagreements with
 `psql "$DATABASE_URL" -X -f scripts/practice-disputes.sql`. The file explains how
 to record a decision.
