@@ -406,15 +406,15 @@ export function demoResponse(path: string, options: APIRequestOptions = {}) {
       missingRoles: [],
       researchPlan: {
         initialConcepts: [
-          `Foundations and boundaries of ${topic}`,
-          "Core mechanisms and causal relationships",
-          "Evidence quality and counterarguments",
+          "What it is and what it is not",
+          "How it works",
+          "How good the evidence is, and who disagrees",
           requestBody?.learnerGoal
-            ? `Apply the model to: ${requestBody.learnerGoal}`
-            : "Practical applications and failure modes",
+            ? `Using it to: ${requestBody.learnerGoal}`
+            : "Where it is useful and where it fails",
         ],
-        likelyFirstLesson: `Build a working model of ${topic}`,
-        objective: "Explain the core mechanisms, test the evidence, and recognize important limitations.",
+        likelyFirstLesson: `${topic.charAt(0).toUpperCase()}${topic.slice(1)}`,
+        objective: "Explain how it works, check the evidence, and know its limits.",
         minimumPreparationMinutes: 5,
         maximumPreparationMinutes: 15,
       },

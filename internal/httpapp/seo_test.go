@@ -11,34 +11,22 @@ import (
 	"testing/fstest"
 )
 
-func TestSEOPageCatalogHasUniqueIndexablePages(t *testing.T) {
+func TestRetiredPagesLeadToLivePages(t *testing.T) {
 	t.Parallel()
-
-	seen := map[string]bool{}
-	for _, page := range seoPages {
-		if page.Path == "" || page.Title == "" || page.Description == "" ||
-			len(page.Body) < 2 || len(page.Steps) < 3 || len(page.Benefits) < 3 {
-			t.Fatalf("SEO page is incomplete: %#v", page)
+	server := &Server{cfg: Config{ApexOrigin: "https://learnloom.blog"}}
+	for path, target := range retiredPages {
+		if _, ok := authorityPageForPath(path); ok {
+			t.Fatalf("%s is both live and retired", path)
 		}
-		if seen[page.Path] {
-			t.Fatalf("duplicate SEO path %q", page.Path)
+		if _, ok := authorityPageForPath(target); !ok && target != "/" {
+			t.Fatalf("%s leads to %s, which does not exist", path, target)
 		}
-		seen[page.Path] = true
-
-		document := renderSEODocument(
-			page,
-			"https://learnloom.blog"+page.Path,
-			"https://app.learnloom.blog",
-		)
-		for _, expected := range []string{
-			`<html lang="en">`,
-			`<h1>` + page.Title + `</h1>`,
-			`rel="canonical" href="https://learnloom.blog` + page.Path + `"`,
-			`type="application/ld+json"`,
-			`href="https://app.learnloom.blog/sign-up"`,
-		} {
-			if !strings.Contains(document, expected) {
-				t.Fatalf("%s missing %q", page.Path, expected)
+		for _, address := range []string{path, path + "/"} {
+			response := httptest.NewRecorder()
+			server.handleApex(response, httptest.NewRequest(http.MethodGet, "https://learnloom.blog"+address, nil))
+			if response.Code != http.StatusPermanentRedirect ||
+				response.Header().Get("Location") != "https://learnloom.blog"+target {
+				t.Fatalf("%s: status %d, location %q", address, response.Code, response.Header().Get("Location"))
 			}
 		}
 	}
@@ -63,10 +51,8 @@ func TestApexRobotsAndSitemapAdvertiseCanonicalPages(t *testing.T) {
 	server.renderApexSitemap(sitemapResponse, sitemapRequest)
 	for _, expected := range []string{
 		"<loc>https://learnloom.blog/</loc>",
-		"<loc>https://learnloom.blog/solutions/remember-what-you-read</loc>",
-		"<loc>https://learnloom.blog/product/ai-learning-assistant</loc>",
+		"<loc>https://learnloom.blog/evidence</loc>",
 		"<loc>https://learnloom.blog/guides/how-to-remember-what-you-read</loc>",
-		"<loc>https://learnloom.blog/how-learnloom-works</loc>",
 	} {
 		if !strings.Contains(sitemapResponse.Body.String(), expected) {
 			t.Fatalf("sitemap missing %q: %s", expected, sitemapResponse.Body.String())
@@ -111,15 +97,15 @@ func TestMarketingIndexGetsCanonicalMetadata(t *testing.T) {
 			output = string(decorateMarketingIndex([]byte(output), "https://learnloom.blog"))
 
 			for _, expected := range []string{
-				`<title>Learnloom | Stay current. Build understanding that compounds.</title>`,
-				`<meta name="description" content="For professionals in fast-moving fields, Learnloom turns credible current sources into connected lessons, active recall, and a learning path that compounds.">`,
+				`<title>Learnloom | Everything got faster. Except learning.</title>`,
+				`<meta name="description" content="Learnloom finds the one thing you have wrong, fixes only that, and checks that you still know it a month later. Try a question without an account.">`,
 				`rel="canonical" href="https://learnloom.blog/"`,
-				`property="og:title" content="Learnloom | Stay current. Build understanding that compounds."`,
-				`property="og:description" content="For professionals in fast-moving fields, Learnloom turns credible current sources into connected lessons, active recall, and a learning path that compounds."`,
+				`property="og:title" content="Learnloom | Everything got faster. Except learning."`,
+				`property="og:description" content="Learnloom finds the one thing you have wrong, fixes only that, and checks that you still know it a month later. Try a question without an account."`,
 				`property="og:url" content="https://learnloom.blog/"`,
 				`property="og:image" content="https://learnloom.blog/social-preview.png"`,
 				`name="twitter:card" content="summary_large_image"`,
-				`name="twitter:title" content="Learnloom | Stay current. Build understanding that compounds."`,
+				`name="twitter:title" content="Learnloom | Everything got faster. Except learning."`,
 				`name="twitter:image" content="https://learnloom.blog/social-preview.png"`,
 			} {
 				if !strings.Contains(output, expected) {
@@ -153,7 +139,7 @@ func TestMarketingHomepageUsesDedicatedFrontendDocument(t *testing.T) {
 	t.Parallel()
 	static := fstest.MapFS{
 		"index.html":     &fstest.MapFile{Data: []byte(`<!doctype html><title>Product app</title><div id="app-entry"></div>`)},
-		"marketing.html": &fstest.MapFile{Data: []byte(`<!doctype html><html><head><title>Learnloom | Stay current. Build understanding that compounds.</title></head><body><div id="marketing-entry"></div></body></html>`)},
+		"marketing.html": &fstest.MapFile{Data: []byte(`<!doctype html><html><head><title>Learnloom | Everything got faster. Except learning.</title></head><body><div id="marketing-entry"></div></body></html>`)},
 	}
 	server := &Server{cfg: Config{
 		Static:     fs.FS(static),
@@ -191,27 +177,6 @@ func TestAppIndexIsNoIndex(t *testing.T) {
 	}
 	if got := response.Header().Get("Cloudflare-CDN-Cache-Control"); got != "public, max-age=300, stale-while-revalidate=60" {
 		t.Fatalf("Cloudflare-CDN-Cache-Control = %q", got)
-	}
-}
-
-func TestApexSEOPageTrailingSlashRedirectsToCanonicalURL(t *testing.T) {
-	t.Parallel()
-	server := &Server{cfg: Config{ApexOrigin: "https://learnloom.blog"}}
-	request := httptest.NewRequest(
-		http.MethodGet,
-		"https://learnloom.blog/solutions/remember-what-you-read/",
-		nil,
-	)
-	response := httptest.NewRecorder()
-
-	server.handleApex(response, request)
-
-	if response.Code != http.StatusPermanentRedirect {
-		t.Fatalf("status = %d", response.Code)
-	}
-	if location := response.Header().Get("Location"); location !=
-		"https://learnloom.blog/solutions/remember-what-you-read" {
-		t.Fatalf("Location = %q", location)
 	}
 }
 
@@ -337,13 +302,13 @@ func TestLegalPagesGetCrawlMetadataWithNoindex(t *testing.T) {
 		{
 			path:        "/privacy",
 			title:       "Privacy Policy | Learnloom",
-			description: "Learn how Learnloom handles account, learning, source, publishing, delivery, and technical information, and the choices available to you.",
+			description: "Learn how Learnloom handles your account, the answers you write, your reading and technical information, and the choices available to you.",
 			h1:          "Privacy Policy",
 		},
 		{
 			path:        "/terms",
 			title:       "Terms of Service | Learnloom",
-			description: "Read the terms governing Learnloom accounts, source-grounded learning, publishing, subscriptions, acceptable use, and service availability.",
+			description: "Read the terms governing Learnloom accounts, practice, reading, publishing, the free beta, acceptable use, and service availability.",
 			h1:          "Terms of Service",
 		},
 	} {
@@ -400,7 +365,7 @@ func TestLegalPagesGetCrawlMetadataWithNoindex(t *testing.T) {
 func TestMarketingHomepageCachePolicy(t *testing.T) {
 	t.Parallel()
 	static := fstest.MapFS{
-		"marketing.html": &fstest.MapFile{Data: []byte(`<!doctype html><html><head><title>Learnloom | Stay current. Build understanding that compounds.</title></head><body><div id="root"></div></body></html>`)},
+		"marketing.html": &fstest.MapFile{Data: []byte(`<!doctype html><html><head><title>Learnloom | Everything got faster. Except learning.</title></head><body><div id="root"></div></body></html>`)},
 	}
 	server := &Server{cfg: Config{
 		Static:     fs.FS(static),

@@ -5,36 +5,21 @@ import (
 	"testing"
 )
 
-func TestMarketingNavAlwaysProvidesExplicitHomeRoute(t *testing.T) {
+func TestPublicPagesShareNavigation(t *testing.T) {
 	t.Parallel()
 
-	document := renderMarketingNav("https://app.learnloom.blog", "/solutions/remember-what-you-read")
+	document := renderPublicStart("<title>Page</title>", "https://app.learnloom.blog/", "/guides/one") + renderPublicEnd()
 	for _, expected := range []string{
-		`aria-label="Learnloom home"`,
-		`href="/">Home</a>`,
-		`href="/solutions" aria-current="page"`,
+		`<a class="logo" href="/">Learnloom</a>`,
+		`href="/guides" aria-current="page"`,
 		`href="https://app.learnloom.blog/sign-in"`,
-		`href="https://app.learnloom.blog/sign-up"`,
-	} {
-		if !strings.Contains(document, expected) {
-			t.Fatalf("marketing navigation missing %q", expected)
-		}
-	}
-}
-
-func TestMarketingFooterUsesSharedPublicNavigation(t *testing.T) {
-	t.Parallel()
-
-	document := renderMarketingFooter("https://app.learnloom.blog/")
-	for _, expected := range []string{
-		`class="seo-footer"`,
-		`href="/" aria-label="Learnloom home"`,
-		`href="/how-learnloom-works"`,
+		`href="/evidence"`,
 		`href="/editorial-principles"`,
 		`href="/privacy"`,
+		`</body></html>`,
 	} {
 		if !strings.Contains(document, expected) {
-			t.Fatalf("marketing footer missing %q", expected)
+			t.Fatalf("public page is missing %q", expected)
 		}
 	}
 }

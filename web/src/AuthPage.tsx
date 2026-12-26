@@ -1,4 +1,3 @@
-import { ArrowLeft, Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useSignIn, useSignUp } from "@clerk/react";
 import "@fontsource-variable/geist/index.css";
@@ -93,7 +92,6 @@ export default function AuthPage({
 function AuthStatus({ message, detail, kind }) {
   return (
     <div className={`auth-status auth-status-${kind}`} role={kind === "error" ? "alert" : "status"}>
-      {kind === "loading" && <LoaderCircle className="auth-spin" size={24} />}
       <strong>{message}</strong>
       <p>{detail}</p>
     </div>
@@ -518,7 +516,7 @@ function AuthForm({
   return (
     <div className="auth-subflow">
       <button className="auth-back" type="button" onClick={onBack}>
-        <ArrowLeft size={15} /> Back
+        Back
       </button>
       <div className="auth-subflow-heading">
         <h1>{title}</h1>
@@ -577,7 +575,7 @@ function PasswordField({
           onClick={() => setVisible((current) => !current)}
           aria-label={visible ? "Hide password" : "Show password"}
         >
-          {visible ? <EyeOff size={17} /> : <Eye size={17} />}
+          {visible ? "Hide" : "Show"}
         </button>
       </span>
       {hint && <small>{hint}</small>}
@@ -594,7 +592,6 @@ function SubmitButton({ busy, children }) {
   return (
     <button className="auth-submit" type="submit" disabled={busy}>
       <span>{busy ? "Just a moment…" : children}</span>
-      {busy ? <LoaderCircle className="auth-spin" size={17} /> : null}
     </button>
   );
 }

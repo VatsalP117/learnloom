@@ -333,15 +333,6 @@ func (s *Server) handleApex(response http.ResponseWriter, request *http.Request)
 			)
 			return
 		}
-		if page, ok := seoPageForPath(trimmed); ok {
-			http.Redirect(
-				response,
-				request,
-				strings.TrimRight(s.cfg.ApexOrigin, "/")+page.Path,
-				http.StatusPermanentRedirect,
-			)
-			return
-		}
 		if page, ok := authorityPageForPath(trimmed); ok {
 			http.Redirect(
 				response,
@@ -352,8 +343,8 @@ func (s *Server) handleApex(response http.ResponseWriter, request *http.Request)
 			return
 		}
 	}
-	if page, ok := seoPageForPath(request.URL.Path); ok {
-		s.renderSEOPage(response, request, page)
+	if target, ok := retiredPages[strings.TrimSuffix(request.URL.Path, "/")]; ok {
+		http.Redirect(response, request, strings.TrimRight(s.cfg.ApexOrigin, "/")+target, http.StatusPermanentRedirect)
 		return
 	}
 	if page, ok := authorityPageForPath(request.URL.Path); ok {
@@ -461,11 +452,11 @@ func (s *Server) handlePublicFollowLifecycle(
 	token := strings.TrimSpace(request.URL.Query().Get("token"))
 	var err error
 	title := "You have been unsubscribed."
-	description := "You will no longer receive new Dossiers from this path."
+	description := "You will not get any more emails about this subject."
 	if confirm {
 		err = s.store.ConfirmPublicPathFollow(request.Context(), token, time.Now().UTC())
-		title = "This path is now in your inbox."
-		description = "You will receive an email when the next public Dossier is published."
+		title = "You are following this subject."
+		description = "You will get an email when the next lesson is published."
 	} else {
 		err = s.store.UnsubscribePublicPathFollow(request.Context(), token, time.Now().UTC())
 	}
@@ -475,9 +466,9 @@ func (s *Server) handlePublicFollowLifecycle(
 	}
 	body := `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
 		`<title>` + html.EscapeString(title) + ` · Learnloom</title><style>` + readingCSS + `</style></head><body>` +
-		`<main class="not-found"><img class="leaf-mark" src="/favicon.svg" alt="" aria-hidden="true"><p class="eyebrow">Learnloom</p>` +
-		`<h1>` + html.EscapeString(title) + `</h1><p>` + html.EscapeString(description) + `</p>` +
-		`<a class="button" href="` + html.EscapeString(s.cfg.ApexOrigin) + `">Explore Learnloom <span>↗</span></a></main></body></html>`
+		`<main class="not-found">` +
+		`<h1>` + html.EscapeString(title) + `</h1><p class="lead">` + html.EscapeString(description) + `</p>` +
+		`<a class="button" href="` + html.EscapeString(s.cfg.ApexOrigin) + `">Go to Learnloom</a></main></body></html>`
 	s.applyReadingHeaders(response, false)
 	response.Header().Set("Content-Type", "text/html; charset=utf-8")
 	response.Header().Set("Cache-Control", "private, no-store")
@@ -639,7 +630,7 @@ func (s *Server) serveStatic(
 ) {
 	clean := path.Clean(name)
 	if clean != name ||
-		(clean != "favicon.svg" && clean != "favicon-leaf.svg" &&
+		(clean != "favicon.svg" &&
 			clean != strings.TrimPrefix(socialImagePath, "/") &&
 			!strings.HasPrefix(clean, "assets/")) {
 		writeProblem(response, http.StatusNotFound, "not_found", "Asset not found.")
@@ -667,7 +658,7 @@ func (s *Server) serveStatic(
 }
 
 func isFaviconPath(requestPath string) bool {
-	return requestPath == "/favicon.svg" || requestPath == "/favicon-leaf.svg"
+	return requestPath == "/favicon.svg"
 }
 
 func (s *Server) applyAppCSP(response http.ResponseWriter) {

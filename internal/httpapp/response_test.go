@@ -24,7 +24,7 @@ func TestAppCSPAllowsClerkRuntimeWorkers(t *testing.T) {
 	}
 }
 
-func TestAppCSPAllowsFontshareSatoshiAssets(t *testing.T) {
+func TestAppCSPKeepsFontsAndStylesOnOurOwnHost(t *testing.T) {
 	t.Parallel()
 	server := &Server{}
 	response := httptest.NewRecorder()
@@ -32,11 +32,13 @@ func TestAppCSPAllowsFontshareSatoshiAssets(t *testing.T) {
 	server.applyAppCSP(response)
 
 	policy := response.Header().Get("Content-Security-Policy")
-	if !strings.Contains(policy, "style-src 'self' 'unsafe-inline' https://api.fontshare.com") {
-		t.Fatalf("CSP does not allow Fontshare stylesheets: %q", policy)
+	for _, expected := range []string{"style-src 'self' 'unsafe-inline';", "font-src 'self';"} {
+		if !strings.Contains(policy, expected) {
+			t.Fatalf("CSP is missing %q: %q", expected, policy)
+		}
 	}
-	if !strings.Contains(policy, "font-src 'self' https://cdn.fontshare.com") {
-		t.Fatalf("CSP does not allow Fontshare fonts: %q", policy)
+	if strings.Contains(policy, "fontshare") {
+		t.Fatalf("CSP still allows a font host we do not use: %q", policy)
 	}
 }
 

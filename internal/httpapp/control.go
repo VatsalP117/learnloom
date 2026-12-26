@@ -619,7 +619,7 @@ func (s *Server) issueExport(
 		return
 	}
 	if issue.Status != domain.IssueGenerated || issue.ArtifactKey == "" {
-		writeProblem(response, http.StatusConflict, "issue_not_generated", "The Issue has no generated Dossier.")
+		writeProblem(response, http.StatusConflict, "issue_not_generated", "This lesson has not been written yet.")
 		return
 	}
 	artifactValue, err := s.artifacts.Get(request.Context(), issue.ArtifactKey)
@@ -1856,7 +1856,7 @@ func (s *Server) issuePreview(
 		return
 	}
 	if issue.Status != domain.IssueGenerated || issue.ArtifactKey == "" {
-		writeProblem(response, http.StatusConflict, "issue_not_generated", "The Issue has no generated Dossier.")
+		writeProblem(response, http.StatusConflict, "issue_not_generated", "This lesson has not been written yet.")
 		return
 	}
 	artifactValue, err := s.artifacts.Get(request.Context(), issue.ArtifactKey)
@@ -1895,7 +1895,7 @@ func (s *Server) issueDetail(
 		return
 	}
 	if issue.Status != domain.IssueGenerated || issue.ArtifactKey == "" {
-		writeProblem(response, http.StatusConflict, "issue_not_generated", "The Issue has no generated Dossier.")
+		writeProblem(response, http.StatusConflict, "issue_not_generated", "This lesson has not been written yet.")
 		return
 	}
 	feedback, err := s.store.GetLessonFeedback(

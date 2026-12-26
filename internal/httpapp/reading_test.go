@@ -5,9 +5,11 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"testing/fstest"
 	"time"
 
 	"github.com/VatsalP117/learnloom/internal/domain"
+	"github.com/VatsalP117/learnloom/internal/dossier"
 	"github.com/VatsalP117/learnloom/internal/store"
 )
 
@@ -28,17 +30,17 @@ func TestDecoratePublicGrowthShowsPathRelatedSharingAndAttributedCTA(t *testing.
 		}},
 	)
 	for _, expected := range []string{
-		"A path maintained by Alan",
 		"Make better evaluation decisions.",
 		"The next lesson",
-		"Share this Dossier",
-		"Follow this path",
+		"Share this lesson",
+		"Get the next lesson by email",
+		"each time Alan publishes",
 		`method="post" action="/follow/dossier-1"`,
-		"Double opt-in",
+		"We send a link to confirm first",
 		"/go/dossier-1/start",
 		"/go/dossier-1/linkedin",
-		"Start a path like this",
-		"private, personalized path",
+		"Start this subject",
+		"private subject",
 	} {
 		if !strings.Contains(document, expected) {
 			t.Fatalf("public growth surface missing %q", expected)
@@ -172,7 +174,7 @@ func TestReadingNotFoundUsesBrandedResponsiveDocument(t *testing.T) {
 	for _, expected := range []string{
 		`name="viewport"`,
 		`class="not-found"`,
-		`This page has wandered off the path.`,
+		`There is no page here.`,
 		`https://learnloom.blog`,
 	} {
 		if !strings.Contains(response.Body.String(), expected) {
@@ -253,14 +255,9 @@ func TestRenderHomeHeroShowsEscapedIdentityAndPublicCounts(t *testing.T) {
 	}, 3, 12)
 
 	for _, expected := range []string{
-		`class="reading-hero home-hero"`,
 		`<h1>Maya &amp; Co</h1>`,
 		`Cities, &lt;systems&gt;, and evidence.`,
-		`A public learning archive`,
-		`<dt>Streams</dt><dd>3</dd>`,
-		`<dt>Dossiers</dt><dd>12</dd>`,
-		`href="/#topics"`,
-		`aria-hidden="true"`,
+		`3 subjects, 12 lessons`,
 	} {
 		if !strings.Contains(output, expected) {
 			t.Fatalf("renderHomeHero() missing %q in %s", expected, output)
@@ -275,7 +272,7 @@ func TestRenderHomeHeroFallsBackToDescriptionWhenAbsent(t *testing.T) {
 	t.Parallel()
 
 	output := renderHomeHero(domain.PersonalSite{DisplayName: "Maya"}, 0, 0)
-	if !strings.Contains(output, "A durable personal learning archive.") {
+	if !strings.Contains(output, "Lessons Maya is reading.") {
 		t.Fatalf("renderHomeHero() description fallback missing: %s", output)
 	}
 }
@@ -286,12 +283,10 @@ func TestRenderReadingHeaderAndFooterEscapeSiteFields(t *testing.T) {
 	header := renderReadingHeader(domain.PersonalSite{DisplayName: `Ada <Lovelace> & Co`}, "home")
 	for _, expected := range []string{
 		`class="skip-link" href="#main-content"`,
-		`aria-label="Ada &lt;Lovelace&gt; &amp; Co home"`,
-		`<strong>Ada &lt;Lovelace&gt; &amp; Co</strong>`,
+		`<a class="logo" href="/">Ada &lt;Lovelace&gt; &amp; Co</a>`,
 		`href="/#topics"`,
 		`href="/#latest"`,
-		`href="/#about"`,
-		`aria-label="Personal site navigation"`,
+		`<nav aria-label="Site">`,
 	} {
 		if !strings.Contains(header, expected) {
 			t.Fatalf("renderReadingHeader() missing %q in %s", expected, header)
@@ -300,142 +295,58 @@ func TestRenderReadingHeaderAndFooterEscapeSiteFields(t *testing.T) {
 
 	footer := renderReadingFooter(domain.PersonalSite{
 		DisplayName: `Ada <Lovelace>`,
-		Description: `Notes & <observations> from the field.`,
 	})
 	for _, expected := range []string{
-		`<footer class="site-footer" id="about">`,
 		`Ada &lt;Lovelace&gt;`,
-		`Notes &amp; &lt;observations&gt; from the field.`,
-		`Published with`,
-		`A personal learning archive`,
+		`Made with Learnloom`,
 	} {
 		if !strings.Contains(footer, expected) {
 			t.Fatalf("renderReadingFooter() missing %q in %s", expected, footer)
 		}
 	}
-	if strings.Contains(footer, "<observations>") {
-		t.Fatal("renderReadingFooter() rendered unescaped description")
+	if strings.Contains(footer, "<Lovelace>") {
+		t.Fatal("renderReadingFooter() rendered an unescaped name")
 	}
 }
 
-func TestReadingSheetsRemainImageLightAndAssetFree(t *testing.T) {
+func TestReadingSheetsLoadOnlyOurOwnFont(t *testing.T) {
 	t.Parallel()
 
 	for name, sheet := range map[string]string{
 		"readingCSS":        readingCSS,
 		"readingArticleCSS": readingArticleCSS,
 	} {
-		for _, forbidden := range []string{
-			"backdrop-filter",
-			"url(",
-			"data:image",
-			"@import",
-			"@font-face",
-			"javascript:",
-		} {
+		if strings.Count(sheet, "url(") != 1 || !strings.Contains(sheet, `url("`+fontPath+`")`) {
+			t.Fatalf("%s loads something other than %s", name, fontPath)
+		}
+		for _, forbidden := range []string{"@import", "http:", "https:", "javascript:"} {
 			if strings.Contains(sheet, forbidden) {
-				t.Fatalf("%s reintroduced %q", name, forbidden)
+				t.Fatalf("%s contains %q", name, forbidden)
 			}
 		}
 	}
 }
 
-func TestReadingSheetsUseOnlyNeutralPalette(t *testing.T) {
+func TestPersonalSiteServesItsFont(t *testing.T) {
 	t.Parallel()
 
-	for name, sheet := range map[string]string{
-		"readingCSS":        readingCSS,
-		"readingArticleCSS": readingArticleCSS,
-	} {
-		for _, oldToken := range []string{
-			"#047857", "#f0c36a", "#fff8e8", "#9a5b13", "#7c5a2d",
-			"#496b4c", "#56634b", "#9c4e2c", "#315b44", "#172319", "#17241a",
-			"#262e20", "#1d2c22", "#f6f3ea", "#fdfbf4", "#efe9db",
-			"gradient", "999px", "moss", "rust",
-		} {
-			// readingArticleCSS may mention legacy inline values only inside
-			// [style*="..."] attribute selectors that neutralize stored artifacts.
-			if (strings.HasPrefix(oldToken, "#") || oldToken == "999px") && strings.Contains(sheet, `style*="`) {
-				rest := sheet
-				mentioned := false
-				for {
-					index := strings.Index(rest, oldToken)
-					if index == -1 {
-						break
-					}
-					mentioned = true
-					selectorStart := strings.LastIndex(rest[:index], `style*="`)
-					quoteEnd := strings.Index(rest[index+len(oldToken):], `"`)
-					if selectorStart == -1 || quoteEnd == -1 {
-						t.Fatalf("%s uses old palette token %q outside a legacy override selector", name, oldToken)
-					}
-					rest = rest[index+len(oldToken):]
-				}
-				if mentioned {
-					continue
-				}
-			}
-			if strings.Contains(sheet, oldToken) {
-				t.Fatalf("%s still carries the old palette token %q", name, oldToken)
-			}
-		}
+	server := &Server{cfg: Config{Static: fstest.MapFS{
+		strings.TrimPrefix(fontPath, "/"): &fstest.MapFile{Data: []byte("font")},
+	}}}
+	request := httptest.NewRequest(http.MethodGet, "https://maya.learnloom.blog"+fontPath, nil)
+	response := httptest.NewRecorder()
+	server.handleReading(response, request, RequestHost{Hostname: "maya.learnloom.blog", Username: "maya"})
+	if response.Code != http.StatusOK || response.Body.String() != "font" {
+		t.Fatalf("font response = %d %q", response.Code, response.Body.String())
 	}
 }
 
-func TestReadingSheetsNeverReturnSerifOrCustomDisplayFonts(t *testing.T) {
+func TestStoredLessonsOfEveryAgeGetTheSiteStyles(t *testing.T) {
 	t.Parallel()
 
-	for name, sheet := range map[string]string{
-		"readingCSS":        readingCSS,
-		"readingArticleCSS": readingArticleCSS,
-	} {
-		for _, forbidden := range []string{
-			"Iowan", "Palatino", "Georgia", "Manrope", "Avenir", "ui-sans-serif",
-		} {
-			if strings.Contains(sheet, forbidden) {
-				t.Fatalf("%s reintroduced the font %q", name, forbidden)
-			}
-		}
-		if !strings.Contains(sheet, `-apple-system,system-ui,"Segoe UI",sans-serif`) {
-			t.Fatalf("%s dropped the native render stack", name)
-		}
-	}
-}
-
-func TestReadingSheetsPinNativeReadingMetrics(t *testing.T) {
-	t.Parallel()
-
-	for name, sheet := range map[string]string{
-		"readingCSS":        readingCSS,
-		"readingArticleCSS": readingArticleCSS,
-	} {
-		for _, expected := range []string{
-			// White page, body text and 16px/1.65 base from the app artifact.
-			`background:#fff`, `#2e3238`, `16px/1.65`,
-		} {
-			if !strings.Contains(sheet, expected) {
-				t.Fatalf("%s lost the native reading metric %q", name, expected)
-			}
-		}
-	}
-
-	// The Dossier override must preserve the artifact's 760px outer main
-	// (20px horizontal padding inside a border-box) instead of re-typing it.
-	for _, expected := range []string{
-		`max-width:760px!important`,
-		`padding:32px 20px 96px!important`,
-	} {
-		if !strings.Contains(readingArticleCSS, expected) {
-			t.Fatalf("readingArticleCSS lost the article metric %q", expected)
-		}
-	}
-	// Heading metrics must not be overridden away from artifact defaults
-	// (30px/36px/700 h1, 18.72px bold h3 in plain document flow).
-	for _, forbidden := range []string{
-		`h1{font-size`, `>div>h1{`, `h3{font-size`, `h4{font-size`, `font-weight:400`,
-	} {
-		if strings.Contains(readingArticleCSS, forbidden) {
-			t.Fatalf("readingArticleCSS re-typed heading metrics (%q)", forbidden)
-		}
+	current := dossier.RenderHTML(domain.Dossier{Title: "A lesson"}, "")
+	output := decoratePublicDossier(current, domain.PersonalSite{DisplayName: "Maya"}, store.PublicIssue{})
+	if !strings.Contains(output, `<body class="public-dossier">`) || strings.Contains(output, dossier.HTMLBodyTag) {
+		t.Fatalf("a newly written lesson kept its email body: %s", output[:400])
 	}
 }

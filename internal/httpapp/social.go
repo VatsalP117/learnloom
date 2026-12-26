@@ -7,7 +7,7 @@ import (
 
 const (
 	socialImagePath = "/social-preview.png"
-	socialImageAlt  = "Learnloom — give us a topic, and we’ll build the learning path."
+	socialImageAlt  = "Everything got faster. Except learning. Learnloom finds the one thing you have wrong and fixes only that."
 )
 
 func socialImageURL(apexOrigin string) string {

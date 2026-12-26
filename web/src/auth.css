@@ -24,8 +24,8 @@
 .auth-field small { color: var(--ink-soft); font-size: 15px; }
 .auth-code-field input { font-family: "Geist Mono Variable", ui-monospace, monospace; font-size: 24px; letter-spacing: 0.2em; }
 .auth-password-wrap { position: relative; display: block; }
-.auth-password-wrap input { padding-right: 56px; }
-.auth-password-wrap button { position: absolute; inset: 0 0 0 auto; width: 52px; display: grid; place-items: center; border: 0; background: none; cursor: pointer; color: var(--ink-soft); }
+.auth-password-wrap input { padding-right: 76px; }
+.auth-password-wrap button { position: absolute; inset: 0 0 0 auto; width: 72px; display: grid; place-items: center; border: 0; background: none; cursor: pointer; color: var(--ink-soft); }
 .auth-field-label button, .auth-back { padding: 0; border: 0; background: none; cursor: pointer; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 4px; }
 .auth-back { min-height: 44px; display: flex; align-items: center; gap: 6px; margin-bottom: 12px; text-decoration: none; }
 .auth-google, .auth-submit { min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 12px; border-radius: 8px; cursor: pointer; font-weight: 500; }
@@ -41,6 +41,3 @@
 .auth-switch { margin: 32px 0 0; padding-top: 24px; border-top: 1px solid var(--line); color: var(--ink-soft); }
 .auth-switch a { color: var(--ink); font-weight: 500; }
 .auth-status { display: grid; gap: 4px; font-size: 21px; }
-.auth-spin { animation: auth-spin 0.9s linear infinite; }
-@keyframes auth-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .auth-spin { animation: none; } }

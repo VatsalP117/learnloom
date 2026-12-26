@@ -1,57 +1,29 @@
-import { ArrowLeft, ArrowRight, Mail } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
-import "@fontsource/manrope/latin-400.css";
-import "@fontsource/manrope/latin-500.css";
-import "@fontsource/manrope/latin-600.css";
-import "@fontsource/manrope/latin-700.css";
-import "@fontsource/bricolage-grotesque/latin-500.css";
-import "@fontsource/bricolage-grotesque/latin-600.css";
-import BrandMark from "./BrandMark";
+import "@fontsource-variable/geist/index.css";
 import { appOrigin } from "./config";
+import "./practice/loom.css";
 import "./legal.css";
 
-const EFFECTIVE_DATE = "August 12, 2026";
+const EFFECTIVE_DATE = "December 26, 2026";
 
 export default function LegalPage() {
   const isTerms = window.location.pathname === "/terms";
 
   useEffect(() => {
-    document.title = `${isTerms ? "Terms of Service" : "Privacy Policy"} · Learnloom`;
+    document.title = `${isTerms ? "Terms of Service" : "Privacy Policy"} | Learnloom`;
   }, [isTerms]);
 
   return (
-    <div className="legal-page">
-      <header className="legal-nav">
-        <a className="legal-brand" href="/" aria-label="Learnloom home">
-          <span><BrandMark /></span>
-          <strong>Learnloom</strong>
-        </a>
-        <nav aria-label="Legal navigation">
-          <a className={!isTerms ? "current" : ""} href="/privacy">Privacy</a>
-          <a className={isTerms ? "current" : ""} href="/terms">Terms</a>
-          <a className="legal-sign-in" href={`${appOrigin}/sign-in`}>
-            Sign in <ArrowRight size={14} />
-          </a>
+    <div className="loom">
+      <header className="loom-bar">
+        <a className="loom-logo" href="/">Learnloom</a>
+        <nav aria-label="Main">
+          <a href="/privacy" aria-current={isTerms ? undefined : "page"}>Privacy</a>
+          <a href="/terms" aria-current={isTerms ? "page" : undefined}>Terms</a>
+          <a href={`${appOrigin}/sign-in`}>Sign in</a>
         </nav>
       </header>
-
-      <main>
-        <a className="legal-back" href="/">
-          <ArrowLeft size={15} /> Back to Learnloom
-        </a>
-        {isTerms ? <TermsContent /> : <PrivacyContent />}
-      </main>
-
-      <footer className="legal-footer">
-        <div>
-          <span><BrandMark /></span>
-          <strong>Learnloom</strong>
-        </div>
-        <p>Understanding, built one lesson at a time.</p>
-        <a href="mailto:support@learnloom.blog">
-          <Mail size={14} /> support@learnloom.blog
-        </a>
-      </footer>
+      <main className="loom-main">{isTerms ? <TermsContent /> : <PrivacyContent />}</main>
     </div>
   );
 }
@@ -60,7 +32,6 @@ function PrivacyContent() {
   return (
     <article className="legal-document">
       <header className="legal-heading">
-        <p>Trust and privacy</p>
         <h1>Privacy Policy</h1>
         <span>Effective {EFFECTIVE_DATE}</span>
         <p>
@@ -72,34 +43,37 @@ function PrivacyContent() {
       <LegalSection title="1. Information we collect">
         <p>We collect information in the following categories:</p>
         <ul>
-          <li><strong>Account and opt-in information:</strong> your name, email address, authentication identifiers, and account status supplied through Clerk; or an email address you submit to follow a public learning path.</li>
-          <li><strong>Learning information:</strong> topics, questions, source URLs, learning preferences, schedules, lesson progress, retrieval responses, and publishing choices.</li>
-          <li><strong>Content:</strong> generated Dossiers, personal-site information, and messages you send to support.</li>
+          <li><strong>Account and opt-in information:</strong> your name, email address, authentication identifiers, and account status supplied through Clerk; or an email address you submit to follow a public subject.</li>
+          <li><strong>Practice answers:</strong> what you write, how sure you say you are, how long you spend, and our check of your reasoning.</li>
+          <li><strong>Answers from the front page:</strong> if you answer the question there before signing up, the answer and our check of it, with no name or email address attached.</li>
+          <li><strong>Reading information:</strong> topics, questions, source URLs, learning preferences, schedules, lesson progress, retrieval responses, and publishing choices.</li>
+          <li><strong>Content:</strong> generated lessons, public-site information, and messages you send to support.</li>
           <li><strong>Technical information:</strong> IP address, browser and device information, request logs, security events, and service-performance data.</li>
           <li><strong>Delivery information:</strong> email-delivery status and related diagnostics when you choose email delivery.</li>
         </ul>
       </LegalSection>
 
       <LegalSection title="2. How we use information">
-        <p>We use this information to provide and personalize Learnloom, create source-grounded lessons, maintain your Learning History, deliver requested emails, publish content you deliberately make public, protect the service, respond to support requests, and meet legal obligations.</p>
-        <p>We do not sell personal information, and Learnloom does not use your learning activity for third-party advertising.</p>
+        <p>We use this information to provide and personalize Learnloom, create source-grounded lessons, check your answers, decide when a skill should come back, keep your learning history, deliver requested emails, publish content you deliberately make public, protect the service, respond to support requests, and meet legal obligations.</p>
+        <p>We do not sell personal information, and Learnloom does not use your learning activity for third-party advertising. The answers you write in Practice are never published, never put in an email, and never sent to analytics tools.</p>
       </LegalSection>
 
       <LegalSection title="3. AI processing and source retrieval">
-        <p>Learnloom sends relevant learning instructions, source material, and prior-learning context to configured AI model providers to generate Dossiers. When you use Practice, the answers you write are sent to them so we can check your reasoning. If you tell us you disagree with a result, a person at Learnloom reads that answer and your note. Source URLs may also be requested from third-party websites or search services. Do not submit confidential information that you do not want processed for these purposes.</p>
+        <p>Learnloom sends relevant learning instructions, source material, and prior-learning context to configured AI model providers to generate lessons. When you use Practice, or answer the question on our front page, the answers you write are sent to them so we can check your reasoning. If you tell us you disagree with a result, a person at Learnloom reads that answer and your note. Source URLs may also be requested from third-party websites or search services. Do not submit confidential information that you do not want processed for these purposes.</p>
         <p>Learnloom may retrieve publicly accessible pages when a site does not publish a robots.txt file. We do not bypass authentication, paywalls, CAPTCHA challenges, or other technical access controls. Public availability does not give Learnloom ownership of source material or permission to republish it without limit.</p>
         <p>Generated material can be incomplete or incorrect. You should review important claims and follow the attached sources.</p>
       </LegalSection>
 
       <LegalSection title="4. Service providers">
-        <p>We use trusted service providers to operate Learnloom, including Clerk for identity, hosting and database providers, object storage, AI model providers, source-discovery services, Resend for transactional, learning, and confirmed public-path email delivery, and Dodo Payments as merchant of record for payments, subscription management, invoices, tax calculation and remittance, and fraud prevention. They process information under their own contractual and security obligations.</p>
+        <p>We use trusted service providers to operate Learnloom, including Clerk for identity, hosting and database providers, object storage, AI model providers, source-discovery services, and Resend for email delivery. If you paid for a plan before the free beta, Dodo Payments handled that payment and keeps its own records of it. They process information under their own contractual and security obligations.</p>
       </LegalSection>
 
       <LegalSection title="5. Public publishing">
-        <p>Your account and learning streams are private by default. If you make your personal site, a stream, or a Dossier public, the selected content can be viewed by anyone and may be indexed, copied, or shared outside Learnloom. You can change future visibility, but copies already made by others may remain.</p>
+        <p>Your account, practice and reading are private by default. If you make your public site, a subject, or a lesson public, the selected content can be viewed by anyone and may be indexed, copied, or shared outside Learnloom. You can change future visibility, but copies already made by others may remain.</p>
       </LegalSection>
 
       <LegalSection title="6. Retention and deletion">
+        <p>If you answer the question on our front page and do not make an account, we delete that answer after 7 days. We keep it under a one-way code, and only the link in your browser can move it into an account. To stop abuse we also count recent answers by a one-way code made from your IP address. That count is not stored with your answer.</p>
         <p>We retain account information and learning content while your account is active. After a verified deletion, Learnloom disables access immediately, removes stored lesson files, and erases active database learning content. We retain a one-way identity tombstone to prevent stale identity events from recreating the account and a minimal erasure receipt for up to 400 days. Provider backups, security logs, or records required by law may persist for their limited retention periods before expiring.</p>
       </LegalSection>
 
@@ -131,7 +105,6 @@ function TermsContent() {
   return (
     <article className="legal-document">
       <header className="legal-heading">
-        <p>Using Learnloom</p>
         <h1>Terms of Service</h1>
         <span>Effective {EFFECTIVE_DATE}</span>
         <p>
@@ -158,7 +131,7 @@ function TermsContent() {
       </LegalSection>
 
       <LegalSection title="5. Generated content">
-        <p>AI-generated Dossiers may contain errors, omissions, or outdated information. They are learning aids, not professional medical, legal, financial, or other regulated advice. Review important claims, consult the cited sources, and use qualified professionals when appropriate.</p>
+        <p>AI-generated lessons, and our checks of your answers, may contain errors, omissions, or outdated information. They are learning aids, not professional medical, legal, financial, or other regulated advice. Review important claims, consult the cited sources, and use qualified professionals when appropriate.</p>
       </LegalSection>
 
       <LegalSection title="6. Third-party services and sources">
@@ -174,9 +147,9 @@ function TermsContent() {
         <p>You may stop using Learnloom or request account deletion at any time. We may restrict or terminate access when reasonably necessary to protect users or the service, respond to legal requirements, address material violations, or discontinue the service. Where practical, we will provide notice.</p>
       </LegalSection>
 
-      <LegalSection title="9. Plans, billing, taxes, and refunds">
-        <p>Learnloom has paid monthly plans and no permanent free plan. Current stream limits, prices, any trial terms, and renewal timing are shown before purchase. Paid subscriptions renew automatically until canceled. Dodo Payments acts as merchant of record: checkout shows the applicable price, currency, and taxes before you pay, and Dodo Payments provides invoices and payment support through its hosted portal.</p>
-        <p>You can cancel through the billing portal. Cancellation normally takes effect at the end of the paid period; existing learning content remains readable, while new streams and lesson generation stop when paid access ends. Payment failure may create a limited grace period before generation pauses. Refunds are handled according to applicable law and the policy presented at checkout; contact <a href="mailto:support@learnloom.blog">support@learnloom.blog</a> if a purchase is incorrect or the service was not delivered as described.</p>
+      <LegalSection title="9. Free beta">
+        <p>Learnloom is free while it is in beta, and we do not ask for a card. There are limits on how much one account can use, and we may change them. If we ever charge for something, we will say so first, and nothing you already have will start costing money without your agreement.</p>
+        <p>If you had a paid plan before the beta and think you were charged by mistake, write to <a href="mailto:support@learnloom.blog">support@learnloom.blog</a>.</p>
       </LegalSection>
 
       <LegalSection title="10. Service availability and disclaimers">

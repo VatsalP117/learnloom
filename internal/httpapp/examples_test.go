@@ -38,7 +38,7 @@ func TestRenderExamplesDocumentUsesOnlyProvidedCuratedEntries(t *testing.T) {
 	)
 
 	for _, expected := range []string{
-		`<h2>Maya &amp; Co</h2>`,
+		`<a href="https://maya.learnloom.blog">Maya &amp; Co</a>`,
 		`https://maya.learnloom.blog/d/dossier-123/city-rivers`,
 		`Why cities remember rivers`,
 		`rel="canonical" href="https://learnloom.blog/examples"`,
