@@ -16,6 +16,8 @@ Editable mock-ups: [mockups.html](mockups.html). All data in them is an example.
 
 <img src="images/phone.png" alt="Home on a phone" width="260">
 
+What we built from them: ![The landing page](images/built-landing.png)
+
 ## Principles
 
 1. **The learner's words are the largest thing on the session screen.** Ours are

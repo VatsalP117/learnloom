@@ -20,6 +20,10 @@ and the system must be able to say it is not sure.
   Postgres.
 - Diagnosis runs inside the request in the web role, with a short deadline. HTTP
   handlers call the practice module and never call a model directly.
+- One question works without an account. `POST /api/try` is the only write on the
+  apex host. It accepts the apex origin only, sets no cookie, and has a limit per
+  address and one for everyone. The browser holds a random code and we store its
+  hash, so only that browser can move the answer into an account.
 - Two graders look at each answer separately. One checks it against the case's
   short list of essentials. The other looks for known misconceptions. A third
   call happens only when the two conflict.

@@ -55,6 +55,13 @@ checked. `PRACTICE_DAILY_MODEL_BUDGET_MICRO_USD` caps that spend for each UTC
 day, separately from generation. The log line "practice answer was not checked"
 gives the cause and never contains the answer.
 
+The landing page has one question that works without an account. `POST /api/try`
+is the only write on the apex host. It accepts requests from the apex origin
+only, 20 an hour from one address and 2,000 a day in total, and it spends from the
+same practice budget. Unclaimed answers are kept in `practice_trials` for 7 days
+and then deleted by the worker. The address limit reads `CF-Connecting-IP`, so
+keep the origin server reachable only through Cloudflare.
+
 The worker emails a learner when a practised skill is due, using the same Resend
 settings as other mail. A failed send is tried again after 10 minutes, up to
 `WORKER_MAX_DELIVERY_ATTEMPTS`, with the same idempotency key.
@@ -150,9 +157,9 @@ evidence minimum; otherwise the Issue fails without calling the model.
 The web role accepts `FEATURED_SITE_USERNAMES` as a comma-separated allowlist
 for the apex `/examples` gallery. A configured site is still excluded unless
 its owner has made it public, explicitly enabled search indexing, and published
-at least one Dossier.
+at least one lesson.
 
-Review the site and recent Dossiers before adding a username. Treat owner
+Review the site and recent lessons before adding a username. Treat owner
 consent as revocable: disabling search indexing or making the site private
 removes it without an operator change. Remove unsafe, low-quality, stale, or
 disputed entries from the allowlist and redeploy the web role.

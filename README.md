@@ -1,7 +1,9 @@
 # Learnloom
 
-Learnloom is a hosted learning service that turns trusted web sources into
-durable Knowledge Dossiers. This repository is SaaS-only: it has no local CLI,
+Learnloom is a hosted learning service. It asks a question, finds the one thing
+the learner has wrong, repairs only that, and checks a month later that the repair
+held. It also writes lessons from trusted web sources. In the code a lesson is
+called a Dossier and a subject is called a Newsletter. This repository is SaaS-only: it has no local CLI,
 filesystem state mode, offline demo, or Command Code integration.
 
 ## Runtime
