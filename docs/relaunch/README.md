@@ -1,0 +1,205 @@
+# Learnloom relaunch roadmap
+
+Status: active. Started 26 December 2026.
+
+This is the plan for turning Learnloom from a service that writes lessons into
+one that finds what a learner has wrong, repairs only that, and checks a month
+later that the repair held. It takes priority over
+[the earlier product roadmap](../product-and-technical-roadmap.md) wherever the
+two disagree.
+
+Read with:
+
+- [Product and evidence](product.md): positioning, the learning loop, the
+  research behind it, and what we will not build.
+- [Design direction](design.md): the cloth, type, color and screens.
+
+## Decisions already made
+
+1. Positioning: "Everything got faster. Except learning."
+2. The core loop is **attempt, find the break, mend, new case, return cold**.
+3. The number we own is **durable skills per hour**: skills missed at first,
+   then solved unaided on an unseen case about 30 days later, divided by all
+   active study time.
+4. Light theme, Geist and Geist Mono, and the cloth as the visual record.
+5. The first subject is judging A/B test results, with eight skills. Any-topic
+   learning comes after the loop works on one subject.
+6. The beta is free.
+7. We do not claim to make learning faster until our own experiment shows it.
+
+## Order of work
+
+The order follows risk. A wrong diagnosis destroys trust, so diagnosis is tested
+before any screen depends on it. The return visit carries the promise, so it
+comes before the marketing site. Any-topic generation is the hardest to grade
+well, so it waits until we know what good looks like.
+
+| Phase | Outcome | Status |
+| --- | --- | --- |
+| [1. Trustworthy diagnosis](#phase-1-trustworthy-diagnosis) | We can find the break in a written answer, and measure how often we are right | In progress |
+| [2. The first session](#phase-2-the-first-session) | A signed-in learner completes attempt, mend and new case | Not started |
+| [3. The return](#phase-3-the-return) | Days 2, 7 and 30 work, ending in a receipt | Not started |
+| [4. The new face](#phase-4-the-new-face) | New landing page and app; the free beta opens | Not started |
+| [5. Proof](#phase-5-proof) | A randomized test of whether the loop works | Not started |
+| [6. Any topic](#phase-6-any-topic) | Learners bring their own subject | Not started |
+| [7. Signature experiences](#phase-7-signature-experiences) | Wrong Twin, Read Only the Gap, Sabotaged Expert | Not started |
+| [8. Long bets](#phase-8-long-bets) | The Long Case, competing explanations | Not started |
+
+Update the status column and the checklists in the same change as the work.
+
+## Phase 1: Trustworthy diagnosis
+
+Goal: given a question and a free-text answer, name the one thing that is wrong,
+quote the learner's words where it goes wrong, and say "not sure" when we are
+not.
+
+- [ ] ADR for interactive practice as its own module, separate from the lesson
+      worker.
+- [ ] A skill pack format: skills, known misconceptions, repairs with sources,
+      and several cases per skill, each with its own rubric.
+- [ ] The first pack: eight skills for judging A/B test results.
+- [ ] A diagnosis engine with two independent gradings, a verified quote from
+      the learner's answer, and an "unsure" outcome when they disagree.
+- [ ] Protection against answers that try to instruct the grader.
+- [ ] A labeled set of realistic answers, and a report on accuracy, wrongful
+      failures, wrongful passes, unsure rate and response time.
+- [ ] Remove the hard-coded "Learning rhythm" chart from the review page.
+- [ ] Run the report against the production model and record the result.
+- [ ] A person reviews the pack and the labels.
+
+Exit gate, measured on the labeled set with the production model:
+
+- At least 90% of decided verdicts match the label.
+- At most 5% of correct answers are marked wrong. This is the most damaging
+  error.
+- At most 10% of wrong answers are marked correct.
+- The right misconception is named in at least 80% of diagnosed answers.
+- At most 15% of answers end as "unsure".
+- Half of diagnoses finish within 5 seconds, and 95% within 12.
+
+If a gate fails, we change prompts, rubrics or model before starting Phase 2
+screens. The thresholds do not move to fit the result.
+
+## Phase 2: The first session
+
+Goal: one complete 15-minute session in the new design.
+
+- [ ] Tables for enrolments, attempts, diagnoses and skill state. Every query is
+      scoped to the account. Attempts are append-only.
+- [ ] Record help level, confidence, whether the visit was cold, and active
+      seconds from the first attempt. The headline number needs all of them.
+- [ ] API: start a session, submit an attempt, ask for a hint, dispute a
+      diagnosis. Submissions are idempotent and rate limited per account.
+- [ ] Design foundations: Geist, color tokens, the cloth component with a text
+      alternative.
+- [ ] Session screens: attempt, diagnosis, mend, new case, close.
+- [ ] "I have no idea" leads to a worked example, not a failure.
+- [ ] "I disagree" is always available and is stored for review.
+- [ ] Clear handling for a slow or failed model. The learner's answer is saved
+      before we call the model.
+
+Exit gate: five people finish a session without help, and none reports a
+diagnosis they consider unfair that we cannot explain.
+
+## Phase 3: The return
+
+Goal: the learner comes back and faces a question they have not seen.
+
+- [ ] Scheduling from observed, unaided results. Self-rating never moves the
+      schedule.
+- [ ] A new case on each return. A case is never repeated for one learner.
+- [ ] Return email that contains the question itself.
+- [ ] A missed return leads to a smaller repair and an earlier next visit.
+- [ ] The new home: one thing to do, then the cloth.
+- [ ] The day 30 receipt, private by default, with an explicit share action.
+- [ ] A written plan for existing learners, streams and review items.
+
+Exit gate: a learner can go from first attempt to receipt in a time-shifted
+test, and the receipt numbers match the stored attempts.
+
+## Phase 4: The new face
+
+Goal: everything a visitor or learner sees tells the same story.
+
+- [ ] Landing page with a real question that works before sign-up, with strict
+      rate limits. An answer carries over into the new account.
+- [ ] Navigation reduced to Today, Skills and Reading.
+- [ ] Lessons become reference reading, offered after an attempt.
+- [ ] Personal sites and publishing move into settings.
+- [ ] Remove the mountains, the 3D artwork, "Dossier", "Stream" and "Digital
+      atelier" from the interface.
+- [ ] A page that explains the evidence, including its limits.
+- [ ] Free beta: billing hidden, usage limits per person, clear privacy text for
+      stored answers.
+- [ ] Accessibility and phone review of every new screen.
+
+Exit gate: open the beta to a small invited group, then publicly.
+
+## Phase 5: Proof
+
+Goal: find out whether the loop beats a good lesson for the same time.
+
+- [ ] Write down the plan before collecting data.
+- [ ] Each learner's missed skills are split at random between the new loop and
+      a cited lesson with ordinary review, with equal active time.
+- [ ] Day 30 test on unseen cases, no help. People grade a sample without
+      knowing which method was used.
+- [ ] Plan for about 90 people finishing, and count dropouts as misses.
+- [ ] Publish the result either way.
+
+What would prove us wrong: no difference at day 30, a gain only on questions
+that look like the practice, or a gain only among those who stayed while more
+people left.
+
+This needs three reviewed subjects, so two more packs are written alongside
+Phase 4.
+
+## Phase 6: Any topic
+
+Goal: a learner types a subject and gets a pack good enough to trust.
+
+- [ ] Generate packs from the existing source pipeline: skills, misconceptions,
+      cases and rubrics, with citations.
+- [ ] An independent check solves each case without seeing the rubric. Cases
+      where it disagrees are dropped.
+- [ ] Show learners when a pack is generated and has not been reviewed.
+- [ ] Real wrong answers improve the misconception list, with consent.
+
+Exit gate: generated packs meet the Phase 1 thresholds on a new labeled set.
+
+## Phase 7: Signature experiences
+
+- [ ] **Your Wrong Twin:** a week later, a character argues the learner's own
+      old mistake in a new setting. Always ends with the correction.
+- [ ] **Read Only the Gap:** paste a paper or chapter, answer five questions,
+      and see it folded down to what is new. Folds stay visible.
+- [ ] **Sabotaged Expert:** find the one planted flaw in a polished analysis. A
+      second check confirms there is only one.
+
+Ship one at a time. Keep it only if day 30 results or return visits improve.
+
+## Phase 8: Long bets
+
+- [ ] **The Long Case:** one evolving situation over 30 days, with its state in
+      Postgres rather than in a prompt.
+- [ ] **Competing explanations:** several repairs per mistake, keeping the one
+      that helps people pass the next unseen case. Needs many learners first.
+
+## Rules for every phase
+
+- Small commits, each one passing its tests. One branch per phase.
+- Grading errors become new labeled cases. Old cases are never edited to make a
+  model pass.
+- No invented numbers in the interface.
+- Learner answers are private. They never go to analytics or logs.
+- A learner can always disagree with a diagnosis.
+
+## Open risks
+
+| Risk | What we do |
+| --- | --- |
+| The model misjudges a correct answer | Two gradings, "unsure", dispute, Phase 1 gate |
+| Answers take too long | Direct calls outside the lesson worker, measured in Phase 1 |
+| Learners do not return | Phase 3 before marketing; return rate reported with every result |
+| Free use is abused | Limits per account and per address, and the daily model budget |
+| One subject is too narrow to attract people | Two more reviewed packs during Phase 4 |

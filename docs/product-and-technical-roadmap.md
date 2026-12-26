@@ -1,5 +1,8 @@
 # Learnloom product and technical roadmap
 
+> The [relaunch roadmap](relaunch/README.md) now sets priorities. This document
+> remains as the record of the lesson-based product.
+
 This is the execution roadmap for moving Learnloom from a reliable recurring
 lesson generator into an adaptive learning system. Work is ordered by data
 dependency, not by visual surface. A later phase must not simulate a capability

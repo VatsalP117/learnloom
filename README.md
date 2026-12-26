@@ -18,6 +18,8 @@ One Go binary exposes three explicit roles:
 Postgres is the system of record. S3-compatible object storage owns immutable
 Dossier artifacts. Clerk owns identity, and Resend is the email boundary.
 
+Current work follows the [relaunch roadmap](docs/relaunch/README.md).
+
 See [architecture](docs/architecture.md), [architecture decisions](docs/adr),
 the [production runbook](docs/operations.md), and the
 [Dokploy deployment guide](docs/dokploy-deployment.md). Production metrics,
