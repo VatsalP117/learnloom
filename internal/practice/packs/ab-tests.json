@@ -1,0 +1,662 @@
+{
+  "id": "ab-tests",
+  "version": "1",
+  "name": "Judging A/B test results",
+  "reviewStatus": "unreviewed",
+  "sources": [
+    {
+      "id": "asa-2016",
+      "title": "The ASA Statement on p-Values: Context, Process, and Purpose (2016)",
+      "url": "https://doi.org/10.1080/00031305.2016.1154108"
+    },
+    {
+      "id": "greenland-2016",
+      "title": "Statistical tests, P values, confidence intervals, and power: a guide to misinterpretations (2016)",
+      "url": "https://doi.org/10.1007/s10654-016-0149-3"
+    },
+    {
+      "id": "altman-1995",
+      "title": "Absence of evidence is not evidence of absence (1995)",
+      "url": "https://doi.org/10.1136/bmj.311.7003.485"
+    },
+    {
+      "id": "miller-peeking",
+      "title": "How Not To Run an A/B Test, Evan Miller",
+      "url": "https://www.evanmiller.org/how-not-to-run-an-ab-test.html"
+    },
+    {
+      "id": "johari-2017",
+      "title": "Peeking at A/B Tests (2017)",
+      "url": "https://doi.org/10.1145/3097983.3097992"
+    },
+    {
+      "id": "bland-1995",
+      "title": "Multiple significance tests: the Bonferroni method (1995)",
+      "url": "https://doi.org/10.1136/bmj.310.6973.170"
+    },
+    {
+      "id": "kohavi-2008",
+      "title": "Controlled experiments on the web: survey and practical guide (2008)",
+      "url": "https://doi.org/10.1007/s10618-008-0114-1"
+    },
+    {
+      "id": "kohavi-2012",
+      "title": "Trustworthy online controlled experiments: five puzzling outcomes explained (2012)",
+      "url": "https://doi.org/10.1145/2339530.2339653"
+    },
+    {
+      "id": "kohavi-2022",
+      "title": "A/B Testing Intuition Busters (2022)",
+      "url": "https://doi.org/10.1145/3534678.3539160"
+    },
+    {
+      "id": "altman-1994",
+      "title": "Diagnostic tests 2: predictive values (1994)",
+      "url": "https://doi.org/10.1136/bmj.309.6947.102"
+    },
+    {
+      "id": "hohnhold-2015",
+      "title": "Focusing on the Long-term: It's Good for Users and Business (2015)",
+      "url": "https://doi.org/10.1145/2783258.2788583"
+    },
+    {
+      "id": "ioannidis",
+      "title": "Why Most Published Research Findings Are False (2005)",
+      "url": "https://doi.org/10.1371/journal.pmed.0020124"
+    }
+  ],
+  "skills": [
+    {
+      "id": "p-values",
+      "name": "p-values",
+      "objective": "Say what a p-value does and does not tell you.",
+      "misconceptions": [
+        {
+          "id": "p-as-probability-of-truth",
+          "description": "Reads the p-value, or one minus it, as the probability that the result is luck, that there is no effect, or that the change works.",
+          "break": "You read the p-value as the chance that the result is luck or that the change works. The test never measures that.",
+          "mend": "Start from the other end. If the change did nothing at all, the p-value says how often you would still see a gap at least this big. It describes the data in a world with no effect. It does not say how likely that world is.",
+          "sourceIds": [
+            "asa-2016",
+            "greenland-2016"
+          ]
+        },
+        {
+          "id": "threshold-as-proof",
+          "description": "Treats crossing the 0.05 line as proof that the effect is real, or missing it as proof that there is none.",
+          "break": "You treated 0.05 as the line between true and false.",
+          "mend": "A result of 0.049 and one of 0.051 are nearly the same evidence. A small p-value makes 'no effect' a worse fit for the data. It does not settle the question by itself.",
+          "sourceIds": [
+            "asa-2016"
+          ]
+        }
+      ],
+      "cases": [
+        {
+          "id": "p-signup-page",
+          "setting": "Website",
+          "prompt": "Version B of your page got 8% more signups than version A, with p = 0.04. A colleague says there is a 96% chance that B is better. Is that right? Explain what the 0.04 tells you.",
+          "hint": "Ask what the test assumes is true before it calculates 0.04.",
+          "essentials": [
+            {
+              "id": "rejects-claim",
+              "description": "Says the 96% claim is wrong, or does not follow from the p-value.",
+              "followUp": "Is your colleague's 96% right?"
+            },
+            {
+              "id": "assumes-no-effect",
+              "description": "Says the p-value is about how often a result like this would appear if there were no real difference.",
+              "followUp": "What does the test assume about A and B before it works out 0.04?"
+            }
+          ],
+          "referenceAnswer": "No. The 0.04 assumes A and B are really the same, and says a gap this big or bigger would still appear about 4% of the time. It does not give the chance that B is better."
+        },
+        {
+          "id": "p-drug-headline",
+          "setting": "Medicine",
+          "prompt": "A trial finds that patients on a new drug recover faster, with p = 0.03. A headline says: 'Only a 3% chance the drug doesn't work.' What is wrong with the headline?",
+          "hint": "The 3% was calculated while imagining a particular kind of drug. Which kind?",
+          "essentials": [
+            {
+              "id": "assumes-no-effect",
+              "description": "Says the 3% is how often such results would appear if the drug did nothing, rather than the chance that the drug does nothing.",
+              "followUp": "What has to be imagined about the drug to calculate that 3%?"
+            }
+          ],
+          "referenceAnswer": "The 3% is calculated by assuming the drug does nothing. It says results at least this good would turn up 3% of the time for a useless drug. It is not the chance that the drug is useless."
+        },
+        {
+          "id": "p-job-ads",
+          "setting": "Hiring",
+          "prompt": "You compare two job ads. The new one gets a few more applicants, with p = 0.20. A recruiter says: 'So there's an 80% chance the new ad is better. Good enough for me.' How would you answer?",
+          "hint": "Try turning 0.20 into a sentence that starts with 'If the two ads were equally good...'",
+          "essentials": [
+            {
+              "id": "rejects-claim",
+              "description": "Says the 80% claim does not follow from p = 0.20.",
+              "followUp": "Does p = 0.20 mean an 80% chance the new ad is better?"
+            },
+            {
+              "id": "assumes-no-effect",
+              "description": "Says such a gap would appear fairly often, about one time in five, even if the ads were equally good.",
+              "followUp": "If the ads were equally good, how often would you see a gap like this?"
+            }
+          ],
+          "referenceAnswer": "The 0.20 doesn't mean 80% likely to be better. It means that if the ads were equally good, a gap this big would still appear about one time in five, so this is weak evidence."
+        }
+      ]
+    },
+    {
+      "id": "sample-size",
+      "name": "Sample size",
+      "objective": "Tell 'no effect' apart from 'not enough data'.",
+      "misconceptions": [
+        {
+          "id": "no-significance-means-no-effect",
+          "description": "Concludes that there is no effect because a small or unclear test did not reach significance.",
+          "break": "You took 'we did not detect a difference' to mean 'there is no difference'.",
+          "mend": "A small test can miss a real effect, the way a quick glance can miss a small crack. Before concluding that nothing is there, ask whether the test was big enough to see an effect you would care about.",
+          "sourceIds": [
+            "altman-1995",
+            "greenland-2016"
+          ]
+        },
+        {
+          "id": "trusts-tiny-samples",
+          "description": "Takes a large percentage gap from a handful of events at face value.",
+          "break": "You trusted a big percentage that rests on very few events.",
+          "mend": "With few events, one or two people can swing the percentage a long way. Look at the raw counts first, and ask how the result would change if two people had acted differently.",
+          "sourceIds": [
+            "kohavi-2008",
+            "altman-1995"
+          ]
+        }
+      ],
+      "cases": [
+        {
+          "id": "n-checkout-forty",
+          "setting": "Shop",
+          "prompt": "A test shows a new checkout to 40 people and the old one to another 40. Five buy with the new one and three with the old. The result is not significant. Your manager says: 'We've proved the new checkout makes no difference. Drop it.' Do you agree?",
+          "hint": "How many buyers would have to change their minds to flip the result?",
+          "essentials": [
+            {
+              "id": "too-little-data",
+              "description": "Says the test is too small to detect a real difference, so it cannot show there is none.",
+              "followUp": "Could a test with eight buyers have noticed a real improvement?"
+            }
+          ],
+          "referenceAnswer": "No. With so few buyers the test could easily miss a real improvement. It shows we don't have enough data, not that there is no difference. Run it with more people."
+        },
+        {
+          "id": "n-wellness-app",
+          "setting": "Health",
+          "prompt": "In a trial of a sleep app, 8 of 12 app users slept better, against 4 of 12 people without it. The company says: 'Our app doubles your chance of better sleep.' What do you make of the claim?",
+          "hint": "Imagine two of the twelve app users had answered differently.",
+          "essentials": [
+            {
+              "id": "small-counts-swing",
+              "description": "Says the groups are too small for the claim, because a few people or chance could produce the gap.",
+              "followUp": "What could produce a gap like this besides the app?"
+            }
+          ],
+          "referenceAnswer": "The groups are tiny. If two people had answered differently the gap would nearly vanish, so chance could easily explain it. It's a reason for a bigger trial, not evidence for 'doubles'."
+        },
+        {
+          "id": "n-crash-rate",
+          "setting": "Software",
+          "prompt": "Your last release had 1 crash in 1,000 sessions. The new one has 2 crashes in 1,000 sessions. A teammate says: 'The new release doubled our crash rate. Roll it back.' How do you respond?",
+          "hint": "Is the important number here the 1,000 sessions, or the crashes?",
+          "essentials": [
+            {
+              "id": "few-events",
+              "description": "Says one extra crash is too little to show that the rate changed.",
+              "followUp": "How surprising is one extra crash if nothing really changed?"
+            }
+          ],
+          "referenceAnswer": "One extra crash isn't enough to tell. Even with the same underlying rate you would often see 1 and then 2. Collect more sessions before deciding, unless the crash itself is severe."
+        }
+      ]
+    },
+    {
+      "id": "peeking",
+      "name": "Peeking",
+      "objective": "Explain why stopping a test when it looks good misleads you.",
+      "misconceptions": [
+        {
+          "id": "stop-when-significant",
+          "description": "Thinks it is fine to stop as soon as the result becomes significant.",
+          "break": "You treated the first significant day as the finish line.",
+          "mend": "Results wander while data comes in. If you check every day and stop at the first good-looking one, you give luck many chances to win. Fix the length before you start, or use a method built for repeated looks.",
+          "sourceIds": [
+            "miller-peeking",
+            "johari-2017"
+          ]
+        },
+        {
+          "id": "extend-until-significant",
+          "description": "Thinks it is fine to keep extending a test until it becomes significant.",
+          "break": "You kept the test going until it gave the answer you wanted.",
+          "mend": "Adding data only when the result disappoints gives luck extra tries, and none of them count against you. Decide the length first. If the result is unclear, run a new test with a planned size.",
+          "sourceIds": [
+            "miller-peeking",
+            "johari-2017"
+          ]
+        }
+      ],
+      "cases": [
+        {
+          "id": "peek-day-nine",
+          "setting": "Website",
+          "prompt": "You planned a four-week test. You check it every morning. On day nine it shows p = 0.04, so a teammate wants to stop and ship. What is the problem, and what would you do instead?",
+          "hint": "How many chances has the test had to look good so far?",
+          "essentials": [
+            {
+              "id": "looks-raise-false-wins",
+              "description": "Says that checking repeatedly and stopping on a good result makes a false win more likely.",
+              "followUp": "What do nine separate checks do to the chance of being fooled?"
+            },
+            {
+              "id": "sound-alternative",
+              "description": "Suggests finishing the planned test, or using a method designed for repeated looks.",
+              "followUp": "What should the team do instead of stopping today?"
+            }
+          ],
+          "referenceAnswer": "Checking daily and stopping at the first good result gives chance many opportunities, so false wins are far more common than 5%. Run the planned four weeks, or use a method designed for early stopping."
+        },
+        {
+          "id": "peek-extend-email",
+          "setting": "Email",
+          "prompt": "Your two-week email test ends at p = 0.08. A colleague says: 'It's nearly there. Let's run it a few more days until it drops below 0.05.' Is that a good idea? Why?",
+          "hint": "Would your colleague have extended it if it had ended at 0.04?",
+          "essentials": [
+            {
+              "id": "extra-tries-for-luck",
+              "description": "Says that extending until it is significant gives chance extra opportunities, so the result can no longer be taken at face value.",
+              "followUp": "What does 'until it drops below 0.05' do to the odds of a false win?"
+            }
+          ],
+          "referenceAnswer": "No. Extending only because the result was disappointing, and stopping once it crosses the line, gives luck extra tries. The 0.05 no longer means a 5% false alarm rate. Plan a new, larger test."
+        },
+        {
+          "id": "peek-coin-friend",
+          "setting": "Everyday",
+          "prompt": "A friend claims their coin favours heads. They flip it, checking after every flip, and stop when heads is clearly ahead. 'See? Significant.' Why is this weak evidence?",
+          "hint": "What would a fair coin do at some point in a long run of flips?",
+          "essentials": [
+            {
+              "id": "stopping-rule-bias",
+              "description": "Says a fair coin would also be ahead at some moment, so choosing when to stop creates the result.",
+              "followUp": "Would a fair coin ever be clearly ahead for a while?"
+            }
+          ],
+          "referenceAnswer": "A fair coin will drift ahead at some point. By choosing to stop exactly then, they were almost bound to find a lead. They should decide the number of flips beforehand."
+        }
+      ]
+    },
+    {
+      "id": "effect-size",
+      "name": "Effect size",
+      "objective": "Separate 'probably real' from 'big enough to matter'.",
+      "misconceptions": [
+        {
+          "id": "significant-means-important",
+          "description": "Treats a small p-value as showing that the effect is large or worth acting on.",
+          "break": "You took a small p-value to mean a big effect.",
+          "mend": "With enough people, even a trivial difference gets a tiny p-value. Look at the size of the change and what it costs, then ask whether it is worth having.",
+          "sourceIds": [
+            "asa-2016",
+            "greenland-2016"
+          ]
+        },
+        {
+          "id": "ignores-uncertainty-range",
+          "description": "Treats the measured effect as the exact true effect and ignores the range around it.",
+          "break": "You used the middle of the range as if it were the exact answer.",
+          "mend": "The measured lift is one estimate. The interval shows other values that fit the data about as well. Make the decision hold up at the low end too.",
+          "sourceIds": [
+            "greenland-2016"
+          ]
+        }
+      ],
+      "cases": [
+        {
+          "id": "size-huge-site",
+          "setting": "Website",
+          "prompt": "On a site with 20 million visitors, a redesign raises conversion from 5.00% to 5.03%, with p = 0.002. It would take two engineers three months to roll out. A teammate says: 'p is tiny, so this is a huge win.' What do you say?",
+          "hint": "What does 0.002 say about the size of the change?",
+          "essentials": [
+            {
+              "id": "p-is-not-size",
+              "description": "Says a tiny p-value does not mean a big effect, or that the effect is small even though it is significant.",
+              "followUp": "Does the 0.002 tell you the gain is large?"
+            },
+            {
+              "id": "weigh-value",
+              "description": "Says the decision depends on whether the gain is worth the cost.",
+              "followUp": "How would you decide whether to spend the three months?"
+            }
+          ],
+          "referenceAnswer": "The low p-value says the difference is probably not zero. The gain itself is 0.03 points. Whether that's worth six engineer-months depends on what those extra sales are worth, not on the p-value."
+        },
+        {
+          "id": "size-wide-interval",
+          "setting": "Finance",
+          "prompt": "A test measured a 10% sales lift, with a 95% interval from 0.5% to 19.5%. Finance adds exactly 10% to next year's forecast. What would you tell them?",
+          "hint": "Which other lifts fit this data?",
+          "essentials": [
+            {
+              "id": "range-is-wide",
+              "description": "Says the true lift could plausibly be much lower, or higher, than 10%.",
+              "followUp": "What other values are compatible with this result?"
+            }
+          ],
+          "referenceAnswer": "The lift could plausibly be close to zero or almost 20%. Forecast with a range, and check that the plan still works near the low end."
+        },
+        {
+          "id": "size-blood-pressure",
+          "setting": "Medicine",
+          "prompt": "A study of 60,000 people finds that a supplement lowers blood pressure by 0.4 points, with p < 0.001. An advert says 'Clinically proven to work.' What is the advert leaving out?",
+          "hint": "Would a patient notice?",
+          "essentials": [
+            {
+              "id": "effect-is-tiny",
+              "description": "Says the effect is too small to matter much, even though it is statistically clear.",
+              "followUp": "How much would 0.4 points matter to a patient?"
+            }
+          ],
+          "referenceAnswer": "It leaves out how small the effect is. With 60,000 people even a 0.4 point drop is statistically clear, but it's far too small to make much difference to a person's health."
+        }
+      ]
+    },
+    {
+      "id": "many-comparisons",
+      "name": "Many comparisons",
+      "objective": "Spot a win that came from looking in many places.",
+      "misconceptions": [
+        {
+          "id": "picks-the-winning-slice",
+          "description": "Accepts the one significant segment, metric or variant without accounting for how many were tried.",
+          "break": "You looked only at the winner and not at how many things were tried.",
+          "mend": "At a 5% false alarm rate, about one in twenty useless comparisons looks like a win. A surprise found by searching is an idea to test again on new data.",
+          "sourceIds": [
+            "bland-1995",
+            "kohavi-2008"
+          ]
+        },
+        {
+          "id": "each-test-is-separate",
+          "description": "Argues that the number of other comparisons does not matter, because each one has its own 5% error rate.",
+          "break": "You judged this result as if it were the only one checked.",
+          "mend": "Each check does have its own 5% risk, and those risks add up across the set. With twenty checks and no real effects, you would find at least one false win about 64% of the time.",
+          "sourceIds": [
+            "bland-1995"
+          ]
+        }
+      ],
+      "cases": [
+        {
+          "id": "many-segments",
+          "setting": "App",
+          "prompt": "A new onboarding shows no overall effect. An analyst then checks 20 user segments and finds that Android users in Canada improved, with p = 0.03. They suggest launching it to that group. What do you think?",
+          "hint": "If the onboarding did nothing for anyone, how many of the 20 segments would still look good?",
+          "essentials": [
+            {
+              "id": "chance-win-expected",
+              "description": "Says that with so many segments checked, one looking significant by chance is to be expected.",
+              "followUp": "How many of 20 segments would look significant if nothing worked?"
+            }
+          ],
+          "referenceAnswer": "With 20 segments you'd expect about one to look significant by luck. This is probably that one. Test it again on new Canadian Android users before launching."
+        },
+        {
+          "id": "many-metrics",
+          "setting": "Product",
+          "prompt": "A team tracked 15 metrics in a test. Fourteen didn't move. One, 'profile photo uploads', rose with p = 0.04. Their report is titled 'Redesign boosts engagement'. What is the problem?",
+          "hint": "Which metric did they say they cared about before the test?",
+          "essentials": [
+            {
+              "id": "chance-win-expected",
+              "description": "Says that among 15 metrics, one significant result could easily be chance, or that they picked it out after seeing the results.",
+              "followUp": "How likely is one hit out of 15 if the redesign did nothing?"
+            }
+          ],
+          "referenceAnswer": "With 15 metrics, one reaching 0.04 by chance is quite likely. They picked the winner afterwards and ignored fourteen that didn't move. They should name the main metric beforehand and retest."
+        },
+        {
+          "id": "many-colours",
+          "setting": "Design",
+          "prompt": "You test ten button colours against the current one. Purple wins, with p = 0.04. A designer says: 'The other nine don't matter. Purple had its own test and it passed.' How do you reply?",
+          "hint": "Suppose all ten colours were equally good. Would you expect a 'winner'?",
+          "essentials": [
+            {
+              "id": "number-of-tries-matters",
+              "description": "Says that trying ten colours makes it much more likely that at least one wins by chance.",
+              "followUp": "What happens to the chance of a false winner when you try ten?"
+            }
+          ],
+          "referenceAnswer": "They do matter. Trying ten gives ten chances for a false win, roughly a 40% chance of at least one if none is better. Rerun purple on its own."
+        }
+      ]
+    },
+    {
+      "id": "confounding",
+      "name": "Confounds",
+      "objective": "Notice when something other than the change explains the difference.",
+      "misconceptions": [
+        {
+          "id": "credits-the-change",
+          "description": "Credits the difference to the feature or treatment, although the groups differed in other ways.",
+          "break": "You credited the change, but the two groups were already different.",
+          "mend": "Ask who ended up in each group and why. If people chose for themselves, or the groups come from different times, those differences could explain the gap. Random assignment is what removes them.",
+          "sourceIds": [
+            "kohavi-2008"
+          ]
+        },
+        {
+          "id": "big-data-fixes-bias",
+          "description": "Thinks that a very large sample makes a biased comparison trustworthy.",
+          "break": "You relied on the size of the data to fix an unfair comparison.",
+          "mend": "More data gives you a more precise answer to the same question. If the comparison is unfair, you get the wrong answer with more confidence.",
+          "sourceIds": [
+            "kohavi-2008"
+          ]
+        }
+      ],
+      "cases": [
+        {
+          "id": "conf-opt-in",
+          "setting": "App",
+          "prompt": "People who turned on your new 'Goals' feature stay twice as long as people who didn't. The product lead wants to turn it on for everyone, to double retention. What would you say?",
+          "hint": "What kind of person turns on a goals feature?",
+          "essentials": [
+            {
+              "id": "groups-differ",
+              "description": "Says the people who turned it on may already have been different, for example more motivated.",
+              "followUp": "How might the people who turned it on differ from the rest?"
+            },
+            {
+              "id": "fair-comparison",
+              "description": "Suggests random assignment or a controlled experiment to find out.",
+              "followUp": "How could you find out whether the feature itself helps?"
+            }
+          ],
+          "referenceAnswer": "People who chose to turn it on were probably keener already, so they'd have stayed longer anyway. Assign the feature at random and compare."
+        },
+        {
+          "id": "conf-december",
+          "setting": "Shop",
+          "prompt": "You launched a new checkout on 1 December. December sales were 20% higher than November's. The team credits the checkout. What is missing?",
+          "hint": "What else changes between November and December?",
+          "essentials": [
+            {
+              "id": "other-cause",
+              "description": "Names another plausible cause, such as the season or holidays, or says something else changed at the same time.",
+              "followUp": "What else could have raised sales in December?"
+            }
+          ],
+          "referenceAnswer": "December has holiday shopping, so sales might have risen without the new checkout. You'd need to show both checkouts at the same time to randomly chosen shoppers."
+        },
+        {
+          "id": "conf-hospital",
+          "setting": "Medicine",
+          "prompt": "Records for 50,000 patients show that those given treatment A died more often than those given treatment B. Someone says: 'With 50,000 patients, this can't be a mistake. A is dangerous.' How do you respond?",
+          "hint": "How do doctors choose who gets A?",
+          "essentials": [
+            {
+              "id": "groups-differ",
+              "description": "Says the patients given A may have been sicker, or otherwise different to begin with.",
+              "followUp": "Who might doctors choose to give treatment A to?"
+            },
+            {
+              "id": "size-does-not-fix",
+              "description": "Says the large number of patients does not remove that problem.",
+              "followUp": "Does having 50,000 records solve this?"
+            }
+          ],
+          "referenceAnswer": "Doctors may give A to sicker patients, which would explain the deaths. A large number of records doesn't fix that. You need groups that were alike to start with, ideally by random assignment."
+        }
+      ]
+    },
+    {
+      "id": "base-rates",
+      "name": "Base rates",
+      "objective": "Use how common something is before trusting a positive result.",
+      "misconceptions": [
+        {
+          "id": "ignores-how-common",
+          "description": "Reads the accuracy or error rate of a test as the chance that a positive result is true, ignoring how rare the thing is.",
+          "break": "You used the accuracy of the test and left out how rare the thing is.",
+          "mend": "Count people instead of percentages. Take 1,000 cases, work out how many are real, how many of those get flagged, and how many of the rest are flagged by mistake. When something is rare, the mistakes can outnumber the real ones.",
+          "sourceIds": [
+            "altman-1994",
+            "ioannidis"
+          ]
+        },
+        {
+          "id": "rare-means-useless",
+          "description": "Concludes that a positive result means nothing at all because the condition is rare.",
+          "break": "You threw the result away because the thing is rare.",
+          "mend": "A positive result still raises the chance a lot, even if it stays below half. It is a reason to check further.",
+          "sourceIds": [
+            "altman-1994"
+          ]
+        }
+      ],
+      "cases": [
+        {
+          "id": "base-experiment-wins",
+          "setting": "Product",
+          "prompt": "About 1 in 10 of your team's ideas really works. Your tests catch 80% of the ideas that work, and wrongly pass 5% of those that don't. A colleague says: 'So 95% of our winning tests are real.' Is that right?",
+          "hint": "Imagine 100 ideas. How many winners come from the 10 good ones, and how many from the 90 others?",
+          "essentials": [
+            {
+              "id": "rarity-matters",
+              "description": "Says the share of real wins depends on how few ideas work, so it is well below 95%.",
+              "followUp": "Out of 100 ideas, how many winners are false?"
+            }
+          ],
+          "referenceAnswer": "No. Out of 100 ideas, 8 of the 10 good ones win and about 4 or 5 of the 90 others win too. So only around 64% of the wins are real."
+        },
+        {
+          "id": "base-fraud",
+          "setting": "Payments",
+          "prompt": "1 in 1,000 payments is fraud. Your detector catches 99% of fraud and wrongly flags 2% of honest payments. A payment gets flagged. How likely is it to be fraud, roughly, and why?",
+          "hint": "Work through 1,000 payments.",
+          "essentials": [
+            {
+              "id": "mostly-false-alarms",
+              "description": "Says the chance is low, because honest payments flagged by mistake far outnumber the fraud.",
+              "followUp": "In 1,000 payments, how many flags are mistakes?"
+            }
+          ],
+          "referenceAnswer": "Low, around 5%. In 1,000 payments there is about 1 fraud, and about 20 honest payments are flagged by mistake."
+        },
+        {
+          "id": "base-screening",
+          "setting": "Medicine",
+          "prompt": "A disease affects 1 in 200 people. A test finds 90% of cases and wrongly flags 5% of healthy people. Your friend tests positive and is told they 'almost certainly' have it. What would you tell them?",
+          "hint": "Out of 200 people, how many healthy ones test positive?",
+          "essentials": [
+            {
+              "id": "not-certain",
+              "description": "Says the chance is much lower than it sounds, because the disease is rare and many healthy people also test positive.",
+              "followUp": "How many healthy people out of 200 would also test positive?"
+            }
+          ],
+          "referenceAnswer": "It's far from certain, around 8%. In 200 people about 1 has it, and about 10 healthy people also test positive. It's still worth a follow-up test."
+        }
+      ]
+    },
+    {
+      "id": "right-metric",
+      "name": "The right metric",
+      "objective": "Check that the number that moved is the one you care about.",
+      "misconceptions": [
+        {
+          "id": "proxy-is-the-goal",
+          "description": "Treats a rise in an easy-to-move measure as success without checking the outcome it stands for.",
+          "break": "You accepted a stand-in number as the goal.",
+          "mend": "Ask how the number could go up while things get worse. Choose a measure that only improves when people are better off, and watch a few others that must not fall.",
+          "sourceIds": [
+            "kohavi-2012",
+            "kohavi-2008"
+          ]
+        },
+        {
+          "id": "short-term-is-long-term",
+          "description": "Assumes that an early gain will last.",
+          "break": "You assumed the first week shows what happens later.",
+          "mend": "People react to novelty, and some gains are borrowed from the future. Decide how long the effect must last, and measure that.",
+          "sourceIds": [
+            "hohnhold-2015",
+            "kohavi-2012"
+          ]
+        }
+      ],
+      "cases": [
+        {
+          "id": "metric-headlines",
+          "setting": "News",
+          "prompt": "A news site tests more dramatic headlines. Clicks rise 15%. The time people spend reading each article falls by a third, and subscriptions dip slightly. The editor calls it a clear win. Do you agree?",
+          "hint": "What was the site hoping clicks would lead to?",
+          "essentials": [
+            {
+              "id": "clicks-are-not-goal",
+              "description": "Says clicks are not the real goal, or that reading or subscriptions getting worse matters more.",
+              "followUp": "What does the site actually want from its readers?"
+            }
+          ],
+          "referenceAnswer": "No. Clicks are only a step towards people reading and subscribing, and both went down. The headlines attract clicks but leave readers less satisfied."
+        },
+        {
+          "id": "metric-search-bug",
+          "setting": "Search",
+          "prompt": "A bug makes a search engine show worse results. Searches per person go up 10%. A dashboard marks it as record engagement. What is going on?",
+          "hint": "Why would someone search again?",
+          "essentials": [
+            {
+              "id": "more-can-mean-worse",
+              "description": "Says people search more because the results are worse, so the rise is a bad sign.",
+              "followUp": "Why would worse results lead to more searches?"
+            }
+          ],
+          "referenceAnswer": "People are searching again because the first results didn't help. More searches here means more trouble, so it's the wrong measure. Count successful searches or return visits."
+        },
+        {
+          "id": "metric-popups",
+          "setting": "Shop",
+          "prompt": "A one-week test of large discount pop-ups raises revenue by 12%. The team wants them on permanently. What would you want to know first?",
+          "hint": "What might customers do in the second month?",
+          "essentials": [
+            {
+              "id": "may-not-last",
+              "description": "Questions whether the gain will last, or raises a longer-term cost such as lost margin, purchases moved earlier, annoyed customers or people waiting for discounts.",
+              "followUp": "Could this gain shrink or reverse after the first week?"
+            }
+          ],
+          "referenceAnswer": "Whether it lasts. People may have bought earlier than they would have, may learn to wait for discounts, or may get annoyed and leave. Check profit and repeat purchases over a longer period."
+        }
+      ]
+    }
+  ]
+}
