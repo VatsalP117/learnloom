@@ -119,6 +119,9 @@ type Worker struct {
 	lastCleanup time.Time
 	metrics     workerMetrics
 	draining    atomic.Bool
+
+	practiceReturns   PracticeReturns
+	practiceQuestions PracticeQuestions
 }
 
 type workerMetrics struct {
@@ -273,6 +276,9 @@ func (w *Worker) Cycle(ctx context.Context) error {
 		w.logger.InfoContext(ctx, "dispatched weekly Recaps", "count", dispatched)
 	}
 	if err := w.processWeeklyRecaps(ctx); err != nil {
+		return err
+	}
+	if err := w.processPracticeReturns(ctx); err != nil {
 		return err
 	}
 	if dispatched, err := w.lifecycle.DispatchPublicFollowUpdates(ctx, now, 100); err != nil {

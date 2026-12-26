@@ -391,6 +391,12 @@ func runWorker(
 	if err != nil {
 		return err
 	}
+	// Return emails need the questions but never read an answer.
+	questions, err := practice.NewService(database, nil, practice.ServiceConfig{Deadline: time.Second})
+	if err != nil {
+		return err
+	}
+	worker.SetPracticeReturns(database, questions)
 	metrics := workerMetricsServer(
 		cfg.Worker.MetricsAddress,
 		worker,
