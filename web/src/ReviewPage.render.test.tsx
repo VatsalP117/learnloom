@@ -101,16 +101,13 @@ describe("redesigned Review page render", () => {
     expect(markup).not.toContain("Useful answer");
   });
 
-  it("renders the quiet side summary with the retained activity bars", () => {
+  it("shows the real due count and no invented activity chart", () => {
     const markup = renderToStaticMarkup(<ReviewPage />);
 
-    expect(markup).toContain("Learning rhythm");
-    expect(markup).toContain('aria-label="Recent review activity"');
-    expect(markup).toContain("Return when a lesson feels slightly difficult to recall.");
     expect(markup).toContain("This session");
     expect(markup).toContain("2 due now");
-    expect(markup).toContain("Each answer schedules its own next review.");
-    expect((markup.match(/<i style="height:/g) ?? []).length).toBe(7);
+    expect(markup).not.toContain("Learning rhythm");
+    expect(markup).not.toContain("Recent review activity");
   });
 
   it("keeps the clear-queue state prominent with the library return link", () => {

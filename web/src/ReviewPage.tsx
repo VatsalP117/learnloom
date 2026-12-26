@@ -132,15 +132,6 @@ export default function ReviewPage() {
 
             <aside className="review-summary">
               <article className="glass-panel">
-                <p className="atelier-eyebrow">Learning rhythm</p>
-                <div className="review-bars" aria-label="Recent review activity">
-                  {[32, 48, 38, 72, 55, 84, 64].map((height, index) => (
-                    <i style={{ height: `${height}%` }} key={index} />
-                  ))}
-                </div>
-                <span>Return when a lesson feels slightly difficult to recall.</span>
-              </article>
-              <article className="glass-panel">
                 <p className="atelier-eyebrow">This session</p>
                 <strong>{due.length} due now</strong>
                 <span>Each answer schedules its own next review.</span>
