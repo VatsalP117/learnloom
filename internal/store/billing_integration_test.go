@@ -318,12 +318,12 @@ func TestPendingBillingCheckoutIsReusedAndCompletedIntegration(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	firstID := "txn_first_" + uuid.NewString()
+	firstID := "cks_first_" + uuid.NewString()
 	selected, err := database.RecordPendingBillingCheckout(ctx, account.ID, firstID, "pro", now)
 	if err != nil || selected != firstID {
 		t.Fatalf("first checkout=%q err=%v", selected, err)
 	}
-	secondID := "txn_second_" + uuid.NewString()
+	secondID := "cks_second_" + uuid.NewString()
 	selected, err = database.RecordPendingBillingCheckout(ctx, account.ID, secondID, "pro", now.Add(time.Second))
 	if err != nil || selected != firstID {
 		t.Fatalf("concurrent checkout selected=%q err=%v", selected, err)
