@@ -263,7 +263,7 @@ func (d *Diagnoser) readMistake(ctx context.Context, skill Skill, item Case, ans
 				return nil
 			}
 			if _, known := skill.FindMisconception(id); !known {
-				return fmt.Errorf("unknown misconception %q", id)
+				return errors.New("an unknown misconception was named")
 			}
 			quote, ok := locateQuote(answer, decoded.Quote)
 			if !ok {
@@ -308,7 +308,7 @@ func (d *Diagnoser) settle(
 				verdict = decoded.Holds
 				return nil
 			}
-			return fmt.Errorf("unknown decision %q", decoded.Holds)
+			return errors.New("the decision was not yes, no or unclear")
 		})
 	return verdict, usage, err
 }
