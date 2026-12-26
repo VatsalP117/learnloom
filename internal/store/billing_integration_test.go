@@ -24,9 +24,10 @@ func TestGenerationEntitlementReservationIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 	initial, err := database.GetBillingEntitlement(ctx, account.ID, now)
-	if err != nil || initial.PlanID != "none" || initial.CanGenerate ||
-		initial.StreamAllowance == nil || *initial.StreamAllowance != 0 {
-		t.Fatalf("paid-only initial entitlement=%#v err=%v", initial, err)
+	if err != nil || initial.PlanID != "none" || !initial.CanGenerate ||
+		initial.GenerationRemaining != 60 ||
+		initial.StreamAllowance == nil || *initial.StreamAllowance != 3 {
+		t.Fatalf("free beta initial entitlement=%#v err=%v", initial, err)
 	}
 	if err := activateIntegrationPlan(ctx, database, account.ID, "essential", now); err != nil {
 		t.Fatal(err)
@@ -159,7 +160,7 @@ func TestBillingLifecycleIsReplaySafeAndMonotonicIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 	entitlement, err = database.GetBillingEntitlement(ctx, account.ID, refunded.EventOccurredAt)
-	if err != nil || entitlement.PlanID != "none" || entitlement.SubscriptionStatus != "refunded" || entitlement.CanGenerate {
+	if err != nil || entitlement.PlanID != "none" || entitlement.SubscriptionStatus != "refunded" || !entitlement.CanGenerate {
 		t.Fatalf("refunded entitlement=%#v err=%v", entitlement, err)
 	}
 	var eventCount int

@@ -313,6 +313,10 @@ func (s *Store) CleanupOperationalState(
 	if err != nil {
 		return 0, fmt.Errorf("clean expired public growth events: %w", err)
 	}
+	trialTag, err := tx.Exec(ctx, `DELETE FROM practice_trials WHERE expires_at < now()`)
+	if err != nil {
+		return 0, fmt.Errorf("clean expired practice trials: %w", err)
+	}
 	checkoutTag, err := tx.Exec(ctx, `
 		DELETE FROM billing_checkout_sessions
 		WHERE status <> 'pending' AND updated_at < now() - interval '400 days'
@@ -324,6 +328,7 @@ func (s *Store) CleanupOperationalState(
 		return 0, fmt.Errorf("commit operational cleanup: %w", err)
 	}
 	return rateTag.RowsAffected() +
+		trialTag.RowsAffected() +
 		webhookTag.RowsAffected() +
 		deletionTag.RowsAffected() +
 		receiptTag.RowsAffected() +

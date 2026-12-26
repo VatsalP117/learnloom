@@ -288,6 +288,10 @@ func (s *Server) ServeHTTP(response http.ResponseWriter, request *http.Request) 
 }
 
 func (s *Server) handleApex(response http.ResponseWriter, request *http.Request) {
+	if request.URL.Path == trialPath {
+		s.handleTrial(response, request)
+		return
+	}
 	if request.Method != http.MethodGet && request.Method != http.MethodHead {
 		methodNotAllowed(response, http.MethodGet, http.MethodHead)
 		return

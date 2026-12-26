@@ -173,6 +173,16 @@ func (s *Store) CreatePracticeSession(
 		return err
 	}
 	defer rollback(tx)
+	if err := enrolInPractice(ctx, tx, session, timeZone); err != nil {
+		return err
+	}
+	if err := insertPracticeSession(ctx, tx, session); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
+}
+
+func enrolInPractice(ctx context.Context, tx pgx.Tx, session practice.Session, timeZone string) error {
 	if _, err := tx.Exec(ctx, `
 		INSERT INTO practice_enrolments (account_id, pack_id, started_at, time_zone)
 		VALUES ($1, $2, $3, $4)
@@ -180,14 +190,20 @@ func (s *Store) CreatePracticeSession(
 	`, session.AccountID, session.PackID, session.StartedAt, timeZone); err != nil {
 		return fmt.Errorf("enrol in practice: %w", err)
 	}
-	_, err = tx.Exec(ctx, `
+	return nil
+}
+
+func insertPracticeSession(ctx context.Context, tx pgx.Tx, session practice.Session) error {
+	_, err := tx.Exec(ctx, `
 		INSERT INTO practice_sessions (
 			id, account_id, pack_id, pack_version, skill_id, stage, revision, step,
-			case_id, position, cold, started_at, updated_at
-		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $12)
+			case_id, position, hint_shown, follow_up_essential_id, cold,
+			active_seconds, started_at, updated_at
+		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
 	`, session.ID, session.AccountID, session.PackID, session.PackVersion,
 		session.SkillID, session.Stage, session.Revision, session.Step, session.CaseID,
-		session.Position, session.Cold, session.StartedAt)
+		session.Position, session.HintShown, session.FollowUpEssentialID, session.Cold,
+		session.ActiveSeconds, session.StartedAt, session.UpdatedAt)
 	var postgresError *pgconn.PgError
 	if errors.As(err, &postgresError) &&
 		postgresError.ConstraintName == "practice_sessions_open_skill_idx" {
@@ -196,7 +212,47 @@ func (s *Store) CreatePracticeSession(
 	if err != nil {
 		return fmt.Errorf("create practice session: %w", err)
 	}
-	return tx.Commit(ctx)
+	return nil
+}
+
+func insertPracticeAttempt(ctx context.Context, tx pgx.Tx, sessionID string, attempt practice.Attempt) error {
+	if _, err := tx.Exec(ctx, `
+		INSERT INTO practice_attempts (
+			id, session_id, submission_id, number, case_id, position, answer,
+			no_idea, help, confidence, cold, active_seconds, created_at
+		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+	`, attempt.ID, sessionID, attempt.SubmissionID, attempt.Number,
+		attempt.CaseID, attempt.Position, attempt.Answer, attempt.NoIdea,
+		attempt.Help, attempt.Confidence, attempt.Cold,
+		attempt.ActiveSeconds, attempt.CreatedAt); err != nil {
+		return fmt.Errorf("save practice attempt: %w", err)
+	}
+	return nil
+}
+
+func insertPracticeDiagnosis(
+	ctx context.Context,
+	tx pgx.Tx,
+	attemptID string,
+	diagnosis practice.StoredDiagnosis,
+) error {
+	missing := diagnosis.MissingEssentialIDs
+	if missing == nil {
+		missing = []string{}
+	}
+	if _, err := tx.Exec(ctx, `
+		INSERT INTO practice_diagnoses (
+			id, attempt_id, number, outcome, misconception_id, quote,
+			missing_essential_ids, unavailable, input_tokens, output_tokens,
+			estimated_cost_micro_usd, created_at
+		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+	`, diagnosis.ID, attemptID, diagnosis.Number, diagnosis.Outcome,
+		diagnosis.MisconceptionID, diagnosis.Quote, missing, diagnosis.Unavailable,
+		diagnosis.Usage.InputTokens, diagnosis.Usage.OutputTokens,
+		diagnosis.Usage.EstimatedCostMicroUSD, diagnosis.CreatedAt); err != nil {
+		return fmt.Errorf("save practice diagnosis: %w", err)
+	}
+	return nil
 }
 
 func (s *Store) SavePracticeChange(ctx context.Context, change practice.Change) error {
@@ -222,36 +278,15 @@ func (s *Store) SavePracticeChange(ctx context.Context, change practice.Change) 
 	if result.RowsAffected() == 0 {
 		return practice.ErrStale
 	}
-	if attempt := change.Attempt; attempt != nil {
-		if _, err := tx.Exec(ctx, `
-			INSERT INTO practice_attempts (
-				id, session_id, submission_id, number, case_id, position, answer,
-				no_idea, help, confidence, cold, active_seconds, created_at
-			) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
-		`, attempt.ID, session.ID, attempt.SubmissionID, attempt.Number,
-			attempt.CaseID, attempt.Position, attempt.Answer, attempt.NoIdea,
-			attempt.Help, attempt.Confidence, attempt.Cold,
-			attempt.ActiveSeconds, attempt.CreatedAt); err != nil {
-			return fmt.Errorf("save practice attempt: %w", err)
+	if change.Attempt != nil {
+		if err := insertPracticeAttempt(ctx, tx, session.ID, *change.Attempt); err != nil {
+			return err
 		}
 	}
-	if diagnosis := change.Diagnosis; diagnosis != nil {
-		missing := diagnosis.MissingEssentialIDs
-		if missing == nil {
-			missing = []string{}
-		}
-		if _, err := tx.Exec(ctx, `
-			INSERT INTO practice_diagnoses (
-				id, attempt_id, number, outcome, misconception_id, quote,
-				missing_essential_ids, unavailable, input_tokens, output_tokens,
-				estimated_cost_micro_usd, created_at
-			) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-		`, diagnosis.ID, session.Attempts[len(session.Attempts)-1].ID,
-			diagnosis.Number, diagnosis.Outcome, diagnosis.MisconceptionID,
-			diagnosis.Quote, missing, diagnosis.Unavailable,
-			diagnosis.Usage.InputTokens, diagnosis.Usage.OutputTokens,
-			diagnosis.Usage.EstimatedCostMicroUSD, diagnosis.CreatedAt); err != nil {
-			return fmt.Errorf("save practice diagnosis: %w", err)
+	if change.Diagnosis != nil {
+		attemptID := session.Attempts[len(session.Attempts)-1].ID
+		if err := insertPracticeDiagnosis(ctx, tx, attemptID, *change.Diagnosis); err != nil {
+			return err
 		}
 	}
 	if dispute := change.Dispute; dispute != nil {

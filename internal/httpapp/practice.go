@@ -45,6 +45,26 @@ func (s *Server) handlePractice(response http.ResponseWriter, request *http.Requ
 		}
 		view, err := s.practice.Start(ctx, accountID, body.SkillID, body.TimeZone)
 		s.writePractice(response, request, view, err)
+	case len(route) == 1 && route[0] == "claim":
+		if request.Method != http.MethodPost {
+			methodNotAllowed(response, http.MethodPost)
+			return
+		}
+		var body struct {
+			Token    string `json:"token"`
+			TimeZone string `json:"timeZone"`
+		}
+		if !decodeJSON(response, request, s.cfg.MaxRequestBodyBytes, &body) ||
+			!s.allowAction(response, request, "practice_step", time.Hour, 240) {
+			return
+		}
+		tokenHash, ok := hashTrialToken(body.Token)
+		if !ok {
+			writeProblem(response, http.StatusBadRequest, "invalid_request", "That answer could not be found.")
+			return
+		}
+		view, err := s.practice.Claim(ctx, accountID, tokenHash, body.TimeZone)
+		s.writePractice(response, request, view, err)
 	case len(route) == 2 && route[0] == "sessions":
 		if request.Method != http.MethodGet {
 			methodNotAllowed(response, http.MethodGet)

@@ -141,16 +141,13 @@ func (s *Service) Start(ctx context.Context, accountID, skillID, timeZone string
 	if len(unseen) == 0 || (stage == StageFirst && len(unseen) < lastPosition) {
 		return View{}, ErrNoCases
 	}
-	if _, err := time.LoadLocation(timeZone); err != nil || timeZone == "" || timeZone == "Local" || len(timeZone) > 80 {
-		timeZone = "UTC"
-	}
 	session := Session{
 		ID: uuid.NewString(), AccountID: accountID,
 		PackID: s.pack.ID, PackVersion: s.pack.Version, SkillID: skill.ID, Stage: stage,
 		Revision: 1, Step: StepAnswer, CaseID: unseen[0], Position: 1,
 		Cold: isCold(history, skill.ID, now), StartedAt: now, UpdatedAt: now,
 	}
-	err = s.repository.CreatePracticeSession(ctx, session, timeZone)
+	err = s.repository.CreatePracticeSession(ctx, session, validTimeZone(timeZone))
 	if errors.Is(err, ErrStale) {
 		// Another request opened it first.
 		history, err := s.repository.PracticeHistory(ctx, accountID, s.pack.ID)

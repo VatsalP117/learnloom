@@ -24,8 +24,8 @@ func TestEmbeddedMigrationLedgerIsContiguous(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if version != 44 {
-		t.Fatalf("embedded migration version = %d, want 44", version)
+	if version != 46 {
+		t.Fatalf("embedded migration version = %d, want 46", version)
 	}
 }
 
