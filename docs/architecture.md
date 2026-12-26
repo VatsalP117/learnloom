@@ -38,6 +38,8 @@ flowchart LR
 - `internal/dossier`: the multi-stage Dossier production pipeline, contract
   repair, learner-history continuity, time-fit enforcement, deterministic
   quality gate, and safe rendering.
+- `internal/practice`: skill packs, diagnosis of written learner answers, and
+  its evaluation. See [ADR-0008](adr/0008-interactive-practice.md).
 - `internal/artifact`: checksummed, opaque-key S3 persistence.
 - `internal/delivery`: Resend adapter and stable idempotency semantics.
 - `internal/domain`: shared hosted product vocabulary and state machines.
