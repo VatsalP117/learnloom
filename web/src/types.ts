@@ -197,6 +197,7 @@ export interface NotificationPreferences {
   configured?: boolean;
   weeklyRecap: boolean;
   reentryReminder: boolean;
+  practiceReminder?: boolean;
   timeZone: string;
   updatedAt?: string;
 }

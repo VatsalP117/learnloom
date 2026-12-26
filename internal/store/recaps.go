@@ -14,11 +14,13 @@ import (
 )
 
 type NotificationPreferences struct {
-	Configured      bool      `json:"configured"`
-	WeeklyRecap     bool      `json:"weeklyRecap"`
-	ReentryReminder bool      `json:"reentryReminder"`
-	TimeZone        string    `json:"timeZone"`
-	UpdatedAt       time.Time `json:"updatedAt"`
+	Configured      bool `json:"configured"`
+	WeeklyRecap     bool `json:"weeklyRecap"`
+	ReentryReminder bool `json:"reentryReminder"`
+	// PracticeReminder allows an email when a practised skill is due again.
+	PracticeReminder bool      `json:"practiceReminder"`
+	TimeZone         string    `json:"timeZone"`
+	UpdatedAt        time.Time `json:"updatedAt"`
 }
 
 type WeeklyRecapPayload struct {
@@ -48,17 +50,18 @@ func (s *Store) GetNotificationPreferences(
 ) (NotificationPreferences, error) {
 	var preferences NotificationPreferences
 	err := s.pool.QueryRow(ctx, `
-		SELECT weekly_recap, reentry_reminder, time_zone, updated_at
+		SELECT weekly_recap, reentry_reminder, practice_reminder, time_zone, updated_at
 		FROM account_notification_preferences
 		WHERE account_id = $1
 	`, accountID).Scan(
 		&preferences.WeeklyRecap,
 		&preferences.ReentryReminder,
+		&preferences.PracticeReminder,
 		&preferences.TimeZone,
 		&preferences.UpdatedAt,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return NotificationPreferences{ReentryReminder: true, TimeZone: "UTC"}, nil
+		return NotificationPreferences{ReentryReminder: true, PracticeReminder: true, TimeZone: "UTC"}, nil
 	}
 	if err != nil {
 		return NotificationPreferences{}, fmt.Errorf("get Notification Preferences: %w", err)
@@ -70,7 +73,7 @@ func (s *Store) GetNotificationPreferences(
 func (s *Store) UpdateNotificationPreferences(
 	ctx context.Context,
 	accountID string,
-	weeklyRecap, reentryReminder bool,
+	weeklyRecap, reentryReminder, practiceReminder bool,
 	timeZone string,
 	now time.Time,
 ) (NotificationPreferences, error) {
@@ -86,20 +89,23 @@ func (s *Store) UpdateNotificationPreferences(
 	var preferences NotificationPreferences
 	err := s.pool.QueryRow(ctx, `
 		INSERT INTO account_notification_preferences (
-			account_id, weekly_recap, reentry_reminder, time_zone, updated_at
+			account_id, weekly_recap, reentry_reminder, time_zone, updated_at,
+			practice_reminder
 		)
-		SELECT id, $2, $3, $4, $5
+		SELECT id, $2, $3, $4, $5, $6
 		FROM accounts
 		WHERE id = $1 AND status = 'active'
 		ON CONFLICT (account_id) DO UPDATE SET
 			weekly_recap = EXCLUDED.weekly_recap,
 			reentry_reminder = EXCLUDED.reentry_reminder,
+			practice_reminder = EXCLUDED.practice_reminder,
 			time_zone = EXCLUDED.time_zone,
 			updated_at = EXCLUDED.updated_at
-		RETURNING weekly_recap, reentry_reminder, time_zone, updated_at
-	`, accountID, weeklyRecap, reentryReminder, timeZone, now).Scan(
+		RETURNING weekly_recap, reentry_reminder, practice_reminder, time_zone, updated_at
+	`, accountID, weeklyRecap, reentryReminder, timeZone, now, practiceReminder).Scan(
 		&preferences.WeeklyRecap,
 		&preferences.ReentryReminder,
+		&preferences.PracticeReminder,
 		&preferences.TimeZone,
 		&preferences.UpdatedAt,
 	)

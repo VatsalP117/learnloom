@@ -14,6 +14,9 @@ are not, skipped steps, jargon, French and Spanish. Pass it with
 `-answers internal/practice/testdata/diagnosis-hard-v1.json`. Judge a model on
 both sets.
 
+`diagnosis-returns-v1` covers the 32 cases added for returns, with 74 answers.
+See the [first results](../release-evidence/2026-12-26-return-cases.md).
+
 ## Check the files
 
 ```bash

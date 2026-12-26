@@ -13,7 +13,7 @@ import (
 )
 
 const practiceSessionColumns = `
-	id::text, account_id::text, pack_id, pack_version, skill_id, revision, step,
+	id::text, account_id::text, pack_id, pack_version, skill_id, stage, revision, step,
 	case_id, position, hint_shown, follow_up_essential_id, cold, active_seconds,
 	result, started_at, updated_at, completed_at`
 
@@ -21,22 +21,12 @@ func scanPracticeSession(row pgx.Row) (practice.Session, error) {
 	var session practice.Session
 	err := row.Scan(
 		&session.ID, &session.AccountID, &session.PackID, &session.PackVersion,
-		&session.SkillID, &session.Revision, &session.Step, &session.CaseID,
+		&session.SkillID, &session.Stage, &session.Revision, &session.Step, &session.CaseID,
 		&session.Position, &session.HintShown, &session.FollowUpEssentialID,
 		&session.Cold, &session.ActiveSeconds, &session.Result,
 		&session.StartedAt, &session.UpdatedAt, &session.CompletedAt,
 	)
 	return session, err
-}
-
-func (s *Store) OpenPracticeSession(
-	ctx context.Context,
-	accountID, packID string,
-) (practice.Session, error) {
-	return s.loadPracticeSession(ctx, s.pool.QueryRow(ctx, `
-		SELECT `+practiceSessionColumns+` FROM practice_sessions
-		WHERE account_id = $1 AND pack_id = $2 AND completed_at IS NULL
-	`, accountID, packID))
 }
 
 func (s *Store) PracticeSession(
@@ -173,30 +163,34 @@ func (s *Store) PracticeHistory(
 	return history, nil
 }
 
-func (s *Store) CreatePracticeSession(ctx context.Context, session practice.Session) error {
+func (s *Store) CreatePracticeSession(
+	ctx context.Context,
+	session practice.Session,
+	timeZone string,
+) error {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return err
 	}
 	defer rollback(tx)
 	if _, err := tx.Exec(ctx, `
-		INSERT INTO practice_enrolments (account_id, pack_id, started_at)
-		VALUES ($1, $2, $3)
-		ON CONFLICT DO NOTHING
-	`, session.AccountID, session.PackID, session.StartedAt); err != nil {
+		INSERT INTO practice_enrolments (account_id, pack_id, started_at, time_zone)
+		VALUES ($1, $2, $3, $4)
+		ON CONFLICT (account_id, pack_id) DO UPDATE SET time_zone = EXCLUDED.time_zone
+	`, session.AccountID, session.PackID, session.StartedAt, timeZone); err != nil {
 		return fmt.Errorf("enrol in practice: %w", err)
 	}
 	_, err = tx.Exec(ctx, `
 		INSERT INTO practice_sessions (
-			id, account_id, pack_id, pack_version, skill_id, revision, step,
+			id, account_id, pack_id, pack_version, skill_id, stage, revision, step,
 			case_id, position, cold, started_at, updated_at
-		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11)
+		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $12)
 	`, session.ID, session.AccountID, session.PackID, session.PackVersion,
-		session.SkillID, session.Revision, session.Step, session.CaseID,
+		session.SkillID, session.Stage, session.Revision, session.Step, session.CaseID,
 		session.Position, session.Cold, session.StartedAt)
 	var postgresError *pgconn.PgError
 	if errors.As(err, &postgresError) &&
-		postgresError.ConstraintName == "practice_sessions_one_open_idx" {
+		postgresError.ConstraintName == "practice_sessions_open_skill_idx" {
 		return practice.ErrStale
 	}
 	if err != nil {
@@ -269,6 +263,20 @@ func (s *Store) SavePracticeChange(ctx context.Context, change practice.Change) 
 			return fmt.Errorf("save practice dispute: %w", err)
 		}
 	}
+	if schedule := change.Schedule; schedule != nil {
+		if _, err := tx.Exec(ctx, `
+			INSERT INTO practice_schedule (
+				account_id, pack_id, skill_id, stage, due_at, updated_at
+			) VALUES ($1, $2, $3, $4, $5, $6)
+			ON CONFLICT (account_id, pack_id, skill_id) DO UPDATE SET
+				stage = EXCLUDED.stage, due_at = EXCLUDED.due_at,
+				updated_at = EXCLUDED.updated_at, email_attempts = 0,
+				emailed_at = NULL
+		`, session.AccountID, session.PackID, schedule.SkillID, schedule.Stage,
+			schedule.DueAt, session.UpdatedAt); err != nil {
+			return fmt.Errorf("save practice schedule: %w", err)
+		}
+	}
 	return tx.Commit(ctx)
 }
 
@@ -284,4 +292,112 @@ func (s *Store) PracticeCostSince(ctx context.Context, since time.Time) (int64, 
 		return 0, fmt.Errorf("total practice cost: %w", err)
 	}
 	return total, nil
+}
+
+func (s *Store) PracticeSchedules(
+	ctx context.Context,
+	accountID, packID string,
+) ([]practice.Schedule, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT skill_id, stage, due_at FROM practice_schedule
+		WHERE account_id = $1 AND pack_id = $2
+		ORDER BY skill_id
+	`, accountID, packID)
+	if err != nil {
+		return nil, fmt.Errorf("list practice schedules: %w", err)
+	}
+	schedules, err := pgx.CollectRows(rows, pgx.RowToStructByPos[practice.Schedule])
+	if err != nil {
+		return nil, fmt.Errorf("list practice schedules: %w", err)
+	}
+	return schedules, nil
+}
+
+// PracticeReturnEmail is one return that is due and not yet announced.
+type PracticeReturnEmail struct {
+	AccountID    string
+	PackID       string
+	SkillID      string
+	PrimaryEmail string
+	DueAt        time.Time
+}
+
+// ClaimPracticeReturnEmail picks one due return to announce, from 8 in the
+// learner's morning until 8 in the evening. An account gets at most one email in
+// 20 hours, and each due date gets one. It returns nil when there is none.
+func (s *Store) ClaimPracticeReturnEmail(
+	ctx context.Context,
+	now time.Time,
+	claimDuration time.Duration,
+	maxAttempts int,
+) (*PracticeReturnEmail, error) {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer rollback(tx)
+	var claim PracticeReturnEmail
+	// The daily limit is on the locked enrolment row, so two workers cannot email
+	// one learner about two skills at once.
+	err = tx.QueryRow(ctx, `
+		SELECT schedule.account_id::text, schedule.pack_id, schedule.skill_id,
+		       account.primary_email, schedule.due_at
+		FROM practice_schedule schedule
+		JOIN practice_enrolments enrolment USING (account_id, pack_id)
+		JOIN accounts account ON account.id = schedule.account_id
+		LEFT JOIN account_notification_preferences preferences
+		  ON preferences.account_id = schedule.account_id
+		WHERE schedule.due_at <= $1
+		  AND schedule.emailed_at IS NULL
+		  AND schedule.email_attempts < $2
+		  AND account.status = 'active'
+		  AND account.primary_email IS NOT NULL
+		  AND COALESCE(preferences.practice_reminder, true)
+		  AND (timezone(enrolment.time_zone, $1))::time >= time '08:00'
+		  AND (timezone(enrolment.time_zone, $1))::time < time '20:00'
+		  AND (enrolment.email_blocked_until IS NULL OR enrolment.email_blocked_until <= $1)
+		ORDER BY schedule.due_at, schedule.skill_id
+		LIMIT 1
+		FOR UPDATE OF enrolment, schedule SKIP LOCKED
+	`, now, maxAttempts).Scan(
+		&claim.AccountID, &claim.PackID, &claim.SkillID, &claim.PrimaryEmail, &claim.DueAt,
+	)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("claim practice return email: %w", err)
+	}
+	if _, err := tx.Exec(ctx, `
+		WITH blocked AS (
+			UPDATE practice_enrolments SET email_blocked_until = $4
+			WHERE account_id = $1 AND pack_id = $2
+		)
+		UPDATE practice_schedule SET email_attempts = email_attempts + 1
+		WHERE account_id = $1 AND pack_id = $2 AND skill_id = $3
+	`, claim.AccountID, claim.PackID, claim.SkillID, now.Add(claimDuration)); err != nil {
+		return nil, fmt.Errorf("claim practice return email: %w", err)
+	}
+	return &claim, tx.Commit(ctx)
+}
+
+// CompletePracticeReturnEmail records that the email went out. A return that was
+// answered in the meantime has a new due date and is left alone.
+func (s *Store) CompletePracticeReturnEmail(
+	ctx context.Context,
+	claim PracticeReturnEmail,
+	now time.Time,
+) error {
+	_, err := s.pool.Exec(ctx, `
+		WITH blocked AS (
+			UPDATE practice_enrolments SET email_blocked_until = $6
+			WHERE account_id = $1 AND pack_id = $2
+		)
+		UPDATE practice_schedule SET emailed_at = $5
+		WHERE account_id = $1 AND pack_id = $2 AND skill_id = $3 AND due_at = $4
+	`, claim.AccountID, claim.PackID, claim.SkillID, claim.DueAt, now, now.Add(20*time.Hour))
+	if err != nil {
+		return fmt.Errorf("record practice return email: %w", err)
+	}
+	return nil
 }

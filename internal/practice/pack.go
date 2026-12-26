@@ -14,8 +14,9 @@ import (
 //go:embed packs/*.json
 var packFiles embed.FS
 
-// minimumCasesPerSkill keeps a repair from being followed by the same question.
-const minimumCasesPerSkill = 3
+// minimumCasesPerSkill covers a first session with two cases, three returns and
+// two misses, without repeating a question.
+const minimumCasesPerSkill = 7
 
 type ReviewStatus string
 
@@ -185,6 +186,15 @@ func (s Skill) validate(sources, cases idSet) error {
 		}
 	}
 	return nil
+}
+
+func (p Pack) findSkill(id string) (Skill, bool) {
+	for _, skill := range p.Skills {
+		if skill.ID == id {
+			return skill, true
+		}
+	}
+	return Skill{}, false
 }
 
 // FindCase returns a case together with the skill it tests.

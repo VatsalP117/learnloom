@@ -5,7 +5,7 @@ const { apiJSONMock } = vi.hoisted(() => ({ apiJSONMock: vi.fn() }));
 
 vi.mock("./api", () => ({ apiJSON: apiJSONMock }));
 
-import SettingsPage from "./SettingsPage";
+import SettingsPage, { notificationUpdate } from "./SettingsPage";
 import type { NotificationPreferences } from "./types";
 
 describe("redesigned Settings page render", () => {
@@ -37,9 +37,9 @@ describe("redesigned Settings page render", () => {
     expect(markup).toContain("settings-workspace");
     expect(markup).not.toContain("Loading your preferences…");
     expect(markup).toContain('aria-label="Recap time zone" value="America/New_York"');
-    // Weekly recap is checked; gentle re-entry (false) is not.
+    // Weekly recap and practice returns (default) are checked; gentle re-entry (false) is not.
     expect(markup).toContain('type="checkbox" checked=""');
-    expect(markup.match(/checked=""/g) ?? []).toHaveLength(1);
+    expect(markup.match(/checked=""/g) ?? []).toHaveLength(2);
     expect(markup).toContain("Save preferences");
     // The seeded profile values replace the duplicate first-mount /api/me
     // request; nothing in this render path touches the network mock.
@@ -63,8 +63,15 @@ describe("redesigned Settings page render", () => {
     expect(markup).toContain("settings-workspace");
     expect(markup).not.toContain("Loading your preferences…");
     expect(markup).toContain(`aria-label="Recap time zone" value="${localTimeZone}"`);
-    // Only the default (reentry reminder) is checked.
-    expect(markup.match(/checked=""/g) ?? []).toHaveLength(1);
+    // The two defaults (re-entry and practice returns) are checked.
+    expect(markup.match(/checked=""/g) ?? []).toHaveLength(2);
     expect(apiJSONMock).not.toHaveBeenCalled();
   });
+});
+
+it("sends back only the fields the API accepts after a save", () => {
+  expect(notificationUpdate({
+    configured: true, updatedAt: "2026-12-26T00:00:00Z",
+    weeklyRecap: true, reentryReminder: true, practiceReminder: false, timeZone: "UTC",
+  })).toEqual({ weeklyRecap: true, reentryReminder: true, practiceReminder: false, timeZone: "UTC" });
 });

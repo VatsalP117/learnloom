@@ -1,6 +1,6 @@
 {
   "id": "ab-tests",
-  "version": "1",
+  "version": "2",
   "name": "Judging A/B test results",
   "reviewStatus": "unreviewed",
   "sources": [
@@ -143,6 +143,62 @@
             }
           ],
           "referenceAnswer": "The 0.20 doesn't mean 80% likely to be better. It means that if the ads were equally good, a gap this big would still appear about one time in five, so this is weak evidence."
+        },
+        {
+          "id": "p-delivery-route",
+          "setting": "Logistics",
+          "prompt": "A new route makes deliveries slightly faster, with p = 0.01. A manager writes: 'We are 99% certain the new route is faster.' What would you correct?",
+          "hint": "Which world does the test pretend to be in when it works out 0.01?",
+          "essentials": [
+            {
+              "id": "assumes-no-effect",
+              "description": "Says the p-value is about how often results like this would appear if the new route made no difference, rather than how likely a claim is to be true.",
+              "followUp": "If the new route changed nothing, what would the 0.01 tell you?"
+            }
+          ],
+          "referenceAnswer": "The 0.01 doesn't give a 99% certainty. It says that if the route made no difference, a gap this big would appear about 1% of the time. That makes 'no difference' a poor fit, but it isn't the chance that the route is faster."
+        },
+        {
+          "id": "p-class-size",
+          "setting": "Education",
+          "prompt": "A study of smaller classes reports better grades, with p = 0.06. A blog says: 'The study shows smaller classes don't help, because it missed 0.05.' What is wrong with that?",
+          "hint": "How different would the evidence be if p had been 0.049?",
+          "essentials": [
+            {
+              "id": "line-is-not-proof",
+              "description": "Says that missing 0.05 does not show there is no effect, or that 0.05 is not a line between true and false.",
+              "followUp": "Does falling just short of 0.05 show that there is no effect?"
+            }
+          ],
+          "referenceAnswer": "Missing 0.05 doesn't show there is no effect. A p-value of 0.06 is almost the same evidence as 0.049. The result leans towards smaller classes helping, but doesn't settle it."
+        },
+        {
+          "id": "p-fertiliser",
+          "setting": "Farming",
+          "prompt": "A trial of a new fertiliser gives a bigger harvest, with p = 0.02. A farmer who has never studied statistics asks what the 0.02 means. What do you say?",
+          "hint": "Begin with: 'Suppose the fertiliser did nothing...'",
+          "essentials": [
+            {
+              "id": "assumes-no-effect",
+              "description": "Says the p-value is about how often results like this would appear if the fertiliser did nothing, rather than how likely a claim is to be true.",
+              "followUp": "What would you have to suppose about the fertiliser before 0.02 makes sense?"
+            }
+          ],
+          "referenceAnswer": "Suppose the fertiliser did nothing. Harvests still vary from field to field, and a gap this big would turn up about 2 times in 100. So luck alone would rarely do this."
+        },
+        {
+          "id": "p-twin-trials",
+          "setting": "Research",
+          "prompt": "Two trials test the same pill. One gives p = 0.049 and the other p = 0.051. A reporter writes: 'The first trial shows the pill works. The second shows it does not.' How would you respond?",
+          "hint": "Compare the two numbers with each other, not with 0.05.",
+          "essentials": [
+            {
+              "id": "nearly-same-evidence",
+              "description": "Says that the two results are almost the same evidence, or that 0.05 is not a line between works and does not work.",
+              "followUp": "How different are 0.049 and 0.051 as evidence?"
+            }
+          ],
+          "referenceAnswer": "The two trials say almost the same thing. 0.049 and 0.051 are nearly identical evidence. Crossing 0.05 doesn't prove the pill works, and missing it doesn't prove it fails."
         }
       ]
     },
@@ -214,6 +270,62 @@
             }
           ],
           "referenceAnswer": "One extra crash isn't enough to tell. Even with the same underlying rate you would often see 1 and then 2. Collect more sessions before deciding, unless the crash itself is severe."
+        },
+        {
+          "id": "n-subject-lines",
+          "setting": "Email",
+          "prompt": "You send two subject lines to 50 people each. The first gets 6 opens and the second gets 9. Someone says: 'The second is 50% better. Use it from now on.' What do you think?",
+          "hint": "How would it look if two people had acted differently?",
+          "essentials": [
+            {
+              "id": "small-counts-swing",
+              "description": "Says the numbers are too small for the claim, because a few people or chance could produce the gap.",
+              "followUp": "How many people make up that 50%?"
+            }
+          ],
+          "referenceAnswer": "The gap is three people. Send the same subject line to two groups of 50 and you would often see a gap like that. Test it on many more people first."
+        },
+        {
+          "id": "n-reading-method",
+          "setting": "Education",
+          "prompt": "A school tries a new reading method with one class of 15 pupils. Their scores are not significantly different from another class. The head says: 'So the method doesn't work.' Do you agree?",
+          "hint": "Could a class of 15 show a modest improvement clearly?",
+          "essentials": [
+            {
+              "id": "too-little-data",
+              "description": "Says the test is too small to detect a real difference, so it cannot show there is none.",
+              "followUp": "Would a class of 15 be enough to notice a real but modest improvement?"
+            }
+          ],
+          "referenceAnswer": "No. With 15 pupils, a real but modest improvement could easily be missed. The result means we don't know yet, not that the method fails."
+        },
+        {
+          "id": "n-side-effects",
+          "setting": "Medicine",
+          "prompt": "A new drug is given to 100 people and none of them has a serious side effect. The company says: 'The trial shows the drug has no serious side effects.' What is wrong with that?",
+          "hint": "What if the side effect hits 1 person in 500?",
+          "essentials": [
+            {
+              "id": "too-little-data",
+              "description": "Says that 100 people is too few to rule out a side effect, because a rare one could easily be missed.",
+              "followUp": "Would 100 people be enough to see something that happens to 1 in 500?"
+            }
+          ],
+          "referenceAnswer": "With 100 people you could easily miss a side effect that hits 1 in 500. The trial shows that serious side effects aren't very common, not that there are none."
+        },
+        {
+          "id": "n-restaurant",
+          "setting": "Everyday",
+          "prompt": "One restaurant has 5.0 stars from 4 reviews. Another has 4.6 stars from 900 reviews. A friend says the first is clearly better. Do you agree?",
+          "hint": "What would one bad review do to each score?",
+          "essentials": [
+            {
+              "id": "small-counts-swing",
+              "description": "Says that 4 reviews are too few to trust the score, because one or two reviews could change it a lot.",
+              "followUp": "How much would one bad review move each score?"
+            }
+          ],
+          "referenceAnswer": "Not clearly. One poor review would pull the first score down a lot, while the second would hardly move. Four reviews say very little about what most people would think."
         }
       ]
     },
@@ -290,6 +402,62 @@
             }
           ],
           "referenceAnswer": "A fair coin will drift ahead at some point. By choosing to stop exactly then, they were almost bound to find a lead. They should decide the number of flips beforehand."
+        },
+        {
+          "id": "peek-winner-badge",
+          "setting": "Product",
+          "prompt": "Your testing tool shows a 'Winner' badge as soon as p drops below 0.05. Your team stops every test the moment the badge appears. What does this do to your results?",
+          "hint": "How many chances does a useless change get to earn the badge?",
+          "essentials": [
+            {
+              "id": "looks-raise-false-wins",
+              "description": "Says that stopping at the first good-looking moment makes false wins more likely.",
+              "followUp": "What happens to the number of false wins when you stop at the first good moment?"
+            }
+          ],
+          "referenceAnswer": "The tool is checking all the time, so a useless change gets many chances to cross the line by luck. Far more than 5% of useless changes will be called winners."
+        },
+        {
+          "id": "peek-trial-early",
+          "setting": "Medicine",
+          "prompt": "A trial was planned for 600 patients. After 200, the researchers decide to take a look. They see p = 0.03 and want to stop and announce success. Looking early was not in the plan. What is the risk?",
+          "hint": "Would they have stopped if the early look had been disappointing?",
+          "essentials": [
+            {
+              "id": "looks-raise-false-wins",
+              "description": "Says that an unplanned early look followed by stopping on a good result makes a false win more likely, or that the early result may be a lucky moment.",
+              "followUp": "Why is a good result at an unplanned look weaker evidence?"
+            }
+          ],
+          "referenceAnswer": "Results wander early on, and they would only stop at a good moment. That gives luck an extra chance to win, so a false success is more likely. They should finish the 600, or have planned the early look with a stricter limit."
+        },
+        {
+          "id": "peek-sales-script",
+          "setting": "Sales",
+          "prompt": "A team tries a new sales script and tests the results every week. For five weeks there is nothing. In week six, p = 0.04, and they declare it a success. How should you treat that 0.04?",
+          "hint": "How many times did they give luck a chance?",
+          "essentials": [
+            {
+              "id": "extra-tries-for-luck",
+              "description": "Says that testing every week until it is significant gives chance several opportunities, so the 0.04 cannot be taken at face value.",
+              "followUp": "What does looking six times do to the chance of a lucky result?"
+            }
+          ],
+          "referenceAnswer": "With suspicion. They looked six times and would have stopped at the first good one. A script that does nothing has a much better than 5% chance of passing one of six looks. Run a new test with the length fixed first."
+        },
+        {
+          "id": "peek-two-teams",
+          "setting": "Planning",
+          "prompt": "Two teams test changes that in truth do nothing. Team A decides on 10,000 visitors and looks once at the end. Team B looks after every 1,000 visitors and stops at the first p below 0.05. Which team is more likely to announce a win, and why?",
+          "hint": "Count how many chances each team has.",
+          "essentials": [
+            {
+              "id": "more-looks-more-wins",
+              "description": "Says Team B, because looking more often gives luck more chances to look like a win.",
+              "followUp": "Which team gives luck more chances?"
+            }
+          ],
+          "referenceAnswer": "Team B. Neither change works, so any win is luck, and Team B gives luck up to ten chances while Team A gives it one."
         }
       ]
     },
@@ -365,6 +533,62 @@
             }
           ],
           "referenceAnswer": "It leaves out how small the effect is. With 60,000 people even a 0.4 point drop is statistically clear, but it's far too small to make much difference to a person's health."
+        },
+        {
+          "id": "size-app-launch",
+          "setting": "Software",
+          "prompt": "An update makes an app open 4 milliseconds faster. Measured over 8 million launches, p < 0.0001. The release notes say 'Significantly faster'. Is that fair?",
+          "hint": "Would anyone notice 4 milliseconds?",
+          "essentials": [
+            {
+              "id": "effect-is-tiny",
+              "description": "Says the improvement is too small to matter or notice, even though it is statistically clear.",
+              "followUp": "How much does 4 milliseconds matter to a person?"
+            }
+          ],
+          "referenceAnswer": "It's misleading. With 8 million launches even 4 milliseconds is statistically clear, but nobody could notice it. 'Significant' here means it can be measured, not that it's large."
+        },
+        {
+          "id": "size-price-change",
+          "setting": "Pricing",
+          "prompt": "A price change raised profit by 8% in a test, with a 95% interval from 1% to 15%. The change only pays for itself if the gain is at least 5%. A colleague says: '8 is more than 5, so do it.' What is missing?",
+          "hint": "Which gains fit the data besides 8%?",
+          "essentials": [
+            {
+              "id": "range-is-wide",
+              "description": "Says the true gain could plausibly be below 5%, or much lower than 8%.",
+              "followUp": "Could the true gain be less than 5%?"
+            }
+          ],
+          "referenceAnswer": "The true gain could plausibly be anywhere from about 1% to 15%, and much of that range is below 5%. It may well pay off, but it isn't safe to treat 8% as a fact."
+        },
+        {
+          "id": "size-online-tutor",
+          "setting": "Education",
+          "prompt": "An online tutor raised exam scores by 0.3 points out of 100, across 200,000 pupils, with p < 0.001. It costs £80 per pupil. A minister calls it 'proven and powerful'. How would you respond?",
+          "hint": "Look at the 0.3 before you look at the p-value.",
+          "essentials": [
+            {
+              "id": "effect-is-tiny",
+              "description": "Says the effect is very small, or not worth the cost, even though it is statistically clear.",
+              "followUp": "How big is the improvement for one pupil?"
+            }
+          ],
+          "referenceAnswer": "It's proven to do something, but 0.3 points out of 100 is tiny. With 200,000 pupils almost any difference is statistically clear. £80 per pupil could probably buy more elsewhere."
+        },
+        {
+          "id": "size-pick-one",
+          "setting": "Website",
+          "prompt": "Change A raised sales by 0.1%, with p = 0.001. Change B raised them by 6%, with p = 0.04. You can only build one. A teammate picks A, 'because its p-value is better'. What do you say?",
+          "hint": "What does each number tell you about money?",
+          "essentials": [
+            {
+              "id": "p-is-not-size",
+              "description": "Says a smaller p-value does not mean a bigger or better effect, or that B could be worth far more.",
+              "followUp": "Does a smaller p-value mean a bigger gain?"
+            }
+          ],
+          "referenceAnswer": "The p-value doesn't measure how good a change is. A almost certainly does something, but only 0.1%. B is less certain and could be worth many times more, so B is probably the better bet."
         }
       ]
     },
@@ -435,6 +659,62 @@
             }
           ],
           "referenceAnswer": "They do matter. Trying ten gives ten chances for a false win, roughly a 40% chance of at least one if none is better. Rerun purple on its own."
+        },
+        {
+          "id": "many-star-signs",
+          "setting": "Health",
+          "prompt": "Researchers compare 12 star signs across 10 illnesses. They find that Leos break their arms more often, with p = 0.02. A newspaper reports it. Why should you doubt it?",
+          "hint": "How many comparisons did they make?",
+          "essentials": [
+            {
+              "id": "chance-win-expected",
+              "description": "Says that with so many comparisons, some significant results are expected by chance.",
+              "followUp": "How many comparisons would look significant by luck alone?"
+            }
+          ],
+          "referenceAnswer": "They made 120 comparisons. At a 5% false alarm rate, about six would look significant even if star signs did nothing. This is most likely one of those."
+        },
+        {
+          "id": "many-survey",
+          "setting": "Workplace",
+          "prompt": "A staff survey has 40 questions. You compare two offices on every question, and three of them differ with p < 0.05. HR wants to act on all three. What do you tell them?",
+          "hint": "How many would you expect if the offices were the same?",
+          "essentials": [
+            {
+              "id": "chance-win-expected",
+              "description": "Says that with 40 questions, about two or a few would differ by chance.",
+              "followUp": "If the offices were identical, how many of 40 would still look different?"
+            }
+          ],
+          "referenceAnswer": "With 40 questions you'd expect about two to differ by luck even if the offices were the same. Three is hardly more than that. Check those three again with new data before acting."
+        },
+        {
+          "id": "many-trading-rules",
+          "setting": "Finance",
+          "prompt": "Someone tests 200 trading rules on past prices. The best one beats the market with p = 0.01. They say: 'Every rule had its own proper test, and this one passed. It works.' How do you reply?",
+          "hint": "How many of 200 useless rules would reach 0.01?",
+          "essentials": [
+            {
+              "id": "number-of-tries-matters",
+              "description": "Says that trying 200 rules makes it likely that some reach this by chance, so the number tried matters.",
+              "followUp": "What does trying 200 rules do to the chance of one lucky winner?"
+            }
+          ],
+          "referenceAnswer": "The number of rules matters. If all 200 were useless, about two would still reach p = 0.01 by luck. Test this one rule on prices it has never seen."
+        },
+        {
+          "id": "many-award",
+          "setting": "Company",
+          "prompt": "Twenty teams each test a different idea. One team reports p = 0.04 and is up for an award. The other nineteen found nothing, and nobody mentions them. What should the award committee know?",
+          "hint": "What would you expect to see if all twenty ideas were useless?",
+          "essentials": [
+            {
+              "id": "chance-win-expected",
+              "description": "Says that with twenty tests, one significant result is about what chance alone would give.",
+              "followUp": "If none of the twenty ideas worked, how many would still reach 0.05?"
+            }
+          ],
+          "referenceAnswer": "With twenty tests, about one would reach 0.05 even if no idea worked. The committee should hear about the other nineteen and ask for the winning test to be repeated."
         }
       ]
     },
@@ -514,6 +794,67 @@
             }
           ],
           "referenceAnswer": "Doctors may give A to sicker patients, which would explain the deaths. A large number of records doesn't fix that. You need groups that were alike to start with, ideally by random assignment."
+        },
+        {
+          "id": "conf-coffee",
+          "setting": "Health",
+          "prompt": "People who drink a lot of coffee get lung cancer more often than people who don't. A headline blames coffee. What else could explain it?",
+          "hint": "What else might heavy coffee drinkers do more often?",
+          "essentials": [
+            {
+              "id": "other-cause",
+              "description": "Names another plausible cause, such as smoking, or says that coffee drinkers may differ in other ways.",
+              "followUp": "What else could be different about people who drink a lot of coffee?"
+            }
+          ],
+          "referenceAnswer": "Heavy coffee drinkers may also smoke more, and smoking causes lung cancer. Compare coffee drinkers and others who smoke the same amount."
+        },
+        {
+          "id": "conf-workshop",
+          "setting": "Sales",
+          "prompt": "Salespeople who chose to attend an optional workshop sell 30% more than those who didn't. The trainer says the workshop works. What would you want to know?",
+          "hint": "Who signs up for an optional workshop?",
+          "essentials": [
+            {
+              "id": "groups-differ",
+              "description": "Asks whether the people who attended were already different, for example keener or better, before the workshop.",
+              "followUp": "Were the people who signed up already different?"
+            }
+          ],
+          "referenceAnswer": "Whether they were already selling more. People who sign up for extra training may be the keenest ones. Compare their sales before the workshop, or offer places at random."
+        },
+        {
+          "id": "conf-new-phones",
+          "setting": "Software",
+          "prompt": "You release an update to people with the newest phones first. They report fewer crashes than everyone else. The team says the update fixed the crashes. What is the problem?",
+          "hint": "What else is different about the people who got it first?",
+          "essentials": [
+            {
+              "id": "groups-differ",
+              "description": "Says that newer phones may crash less anyway, or that the groups differ in more than the update.",
+              "followUp": "Would those phones have crashed as often without the update?"
+            }
+          ],
+          "referenceAnswer": "New phones may crash less with any version. The two groups differ in their phones as well as in the update. Give the update to a random half of each kind of phone and compare."
+        },
+        {
+          "id": "conf-reviews",
+          "setting": "Shop",
+          "prompt": "Data on 3 million visits shows that people who read reviews buy more often. An analyst says: 'With 3 million visits we can be sure that reviews cause sales.' What is wrong with that?",
+          "hint": "Who bothers to read reviews?",
+          "essentials": [
+            {
+              "id": "groups-differ",
+              "description": "Says that people who read reviews may already be more interested in buying.",
+              "followUp": "Why might someone be reading reviews in the first place?"
+            },
+            {
+              "id": "size-does-not-fix",
+              "description": "Says that the large number of visits does not remove that problem.",
+              "followUp": "Does having 3 million visits solve that?"
+            }
+          ],
+          "referenceAnswer": "People read reviews when they're already thinking of buying, so they would buy more anyway. Three million visits measure that unfair comparison very precisely, but don't make it fair. Show reviews to a random half."
         }
       ]
     },
@@ -584,6 +925,62 @@
             }
           ],
           "referenceAnswer": "It's far from certain, around 8%. In 200 people about 1 has it, and about 10 healthy people also test positive. It's still worth a follow-up test."
+        },
+        {
+          "id": "base-airport",
+          "setting": "Security",
+          "prompt": "About 1 in 2,000 bags contains a banned item. A scanner spots 95% of those bags and wrongly alarms on 3% of the others. It alarms on a bag. Is there probably a banned item in it? Why?",
+          "hint": "Picture 2,000 bags going through.",
+          "essentials": [
+            {
+              "id": "mostly-false-alarms",
+              "description": "Says probably not, because false alarms on ordinary bags far outnumber the real ones.",
+              "followUp": "Out of 2,000 bags, how many alarms would be false?"
+            }
+          ],
+          "referenceAnswer": "Probably not. In 2,000 bags about 1 has a banned item, and about 60 ordinary bags also set off the alarm. So the chance is under 2%. It's still worth opening the bag."
+        },
+        {
+          "id": "base-copied-essays",
+          "setting": "Education",
+          "prompt": "About 1 in 50 essays is copied. A checker catches 90% of copied essays and wrongly flags 4% of honest ones. A teacher says: 'It is only wrong about 4% of honest work, so a flagged student almost certainly cheated.' How do you respond?",
+          "hint": "Work it through with 1,000 essays.",
+          "essentials": [
+            {
+              "id": "rarity-matters",
+              "description": "Says that because few essays are copied, many or most of the flagged ones are honest.",
+              "followUp": "Out of 1,000 essays, how many honest ones would be flagged?"
+            }
+          ],
+          "referenceAnswer": "No. In 1,000 essays, about 20 are copied and 18 of those get flagged. About 39 honest ones get flagged too. So most flagged students did not cheat."
+        },
+        {
+          "id": "base-rare-disease",
+          "setting": "Medicine",
+          "prompt": "A disease affects 1 in 1,000 people. A test finds nearly every case and wrongly flags 1% of healthy people. A colleague says: 'Most positives are false, so a positive result tells you nothing. Ignore it.' Do you agree?",
+          "hint": "Compare the chance before the test with the chance after it.",
+          "essentials": [
+            {
+              "id": "raises-the-chance",
+              "description": "Says that a positive result still raises the chance a lot, or is worth following up.",
+              "followUp": "How does the chance after a positive result compare with 1 in 1,000?"
+            }
+          ],
+          "referenceAnswer": "No. Most positives are false, but the chance has gone from 0.1% to about 9%. That's a big rise and a good reason for a second test."
+        },
+        {
+          "id": "base-hiring-test",
+          "setting": "Hiring",
+          "prompt": "About 1 in 20 applicants would be excellent at a job. Your test passes 80% of the excellent ones and 10% of the others. An applicant passes. Is this person probably excellent? Explain.",
+          "hint": "Imagine 100 applicants.",
+          "essentials": [
+            {
+              "id": "rarity-matters",
+              "description": "Says probably not, because there are many more ordinary applicants, so more of them pass than excellent ones.",
+              "followUp": "Out of 100 applicants, how many ordinary ones pass?"
+            }
+          ],
+          "referenceAnswer": "Probably not. Out of 100 applicants, 5 are excellent and 4 of them pass. About 9 or 10 of the other 95 pass too. So around 30% of those who pass are excellent."
         }
       ]
     },
@@ -655,6 +1052,62 @@
             }
           ],
           "referenceAnswer": "Whether it lasts. People may have bought earlier than they would have, may learn to wait for discounts, or may get annoyed and leave. Check profit and repeat purchases over a longer period."
+        },
+        {
+          "id": "metric-support",
+          "setting": "Support",
+          "prompt": "A support team is rewarded for closing tickets quickly. The average closing time halves. Customers now write in twice as often about the same problem. Is this a success?",
+          "hint": "How can a ticket be closed without the problem being solved?",
+          "essentials": [
+            {
+              "id": "speed-is-not-goal",
+              "description": "Says that closing tickets fast is not the goal, or that problems are not being solved.",
+              "followUp": "Are the customers' problems being solved?"
+            }
+          ],
+          "referenceAnswer": "No. Tickets are being closed without solving the problem, so customers have to write again. Measure whether the problem was fixed the first time."
+        },
+        {
+          "id": "metric-notifications",
+          "setting": "App",
+          "prompt": "An app starts sending five notifications a day. Daily opens rise by 20% in the first two weeks. The product manager wants to keep them for good. What might they be missing?",
+          "hint": "What do people do with an app that keeps interrupting them?",
+          "essentials": [
+            {
+              "id": "may-not-last",
+              "description": "Questions whether the rise will last or reflects real value, for example because people may get annoyed, turn notifications off or leave.",
+              "followUp": "What could happen after the first two weeks?"
+            }
+          ],
+          "referenceAnswer": "Two weeks is short. People may get annoyed, turn notifications off or delete the app. Opens may also just be people clearing alerts. Check who is still using it, and getting something from it, months later."
+        },
+        {
+          "id": "metric-pass-rate",
+          "setting": "School",
+          "prompt": "A school is judged on its exam pass rate. The rate jumps after the school stops entering weaker pupils for the exam. The head calls it the best year ever. What has happened?",
+          "hint": "Did any pupil learn more?",
+          "essentials": [
+            {
+              "id": "number-moved-not-learning",
+              "description": "Says that the rate rose because of who took the exam, not because pupils learned more.",
+              "followUp": "What changed, the teaching or who sat the exam?"
+            }
+          ],
+          "referenceAnswer": "The pass rate went up because weaker pupils no longer count, not because anyone learned more. Those pupils may be worse off. Measure progress for every pupil."
+        },
+        {
+          "id": "metric-gym",
+          "setting": "Health",
+          "prompt": "A gym launches an app with a competition. In January, visits double. The gym says: 'Our members have changed their habits.' What would you check before agreeing?",
+          "hint": "What would you want to see in June?",
+          "essentials": [
+            {
+              "id": "may-not-last",
+              "description": "Asks whether the rise lasts beyond January or after the competition ends, or says January and the competition could explain it.",
+              "followUp": "What would visits look like once January and the competition are over?"
+            }
+          ],
+          "referenceAnswer": "Whether visits stay up after January and after the competition ends. New Year always brings people in, and a contest is a short-term push. A habit would still show in the summer."
         }
       ]
     }

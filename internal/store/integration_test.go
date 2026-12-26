@@ -844,10 +844,12 @@ func TestPostgresLifecycleIntegration(t *testing.T) {
 		account.ID,
 		true,
 		true,
+		false,
 		"UTC",
 		now.Add(40*time.Second),
 	)
-	if err != nil || !preferences.WeeklyRecap || !preferences.ReentryReminder {
+	if err != nil || !preferences.WeeklyRecap || !preferences.ReentryReminder ||
+		preferences.PracticeReminder {
 		t.Fatalf("notification preferences=%#v err=%v", preferences, err)
 	}
 	completedAt := now.Add(38 * time.Second)

@@ -28,6 +28,8 @@ var (
 	ErrWrongStep = errors.New("the session is not at that step")
 	// ErrNoCases means there are not enough unseen cases for a whole session.
 	ErrNoCases = errors.New("too few unseen cases are left for this skill")
+	// ErrNothingDue means every skill was tried and none is due yet.
+	ErrNothingDue = errors.New("nothing is due yet")
 )
 
 type Step string
@@ -69,6 +71,7 @@ type Session struct {
 	PackID      string
 	PackVersion string
 	SkillID     string
+	Stage       Stage
 	// Revision changes on every write, so two tabs cannot both move a session.
 	Revision  int
 	Step      Step
@@ -254,9 +257,10 @@ func (s *Session) dispute() (diagnosisID string, err error) {
 }
 
 // needsNewCase reports whether the learner should try the idea again somewhere
-// else. Someone who solved the first case alone has nothing to mend.
+// else. Someone who solved the first case alone has nothing to mend, and a missed
+// return gets a short repair now and a new case the next day.
 func (s Session) needsNewCase() bool {
-	return s.Position < lastPosition && s.caseResult(s.Position) != ResultUnaided
+	return s.Stage == StageFirst && s.Position < lastPosition && s.caseResult(s.Position) != ResultUnaided
 }
 
 func (s *Session) advance(nextCaseID string, activeSeconds int, now time.Time) error {

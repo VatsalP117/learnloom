@@ -1,4 +1,4 @@
-/** Practice pages use the new design and load without the old dashboard. */
+/** Pages in the new design. They load without the old dashboard. */
 export function isPracticePath(pathname: string) {
-  return pathname === "/practice" || pathname.startsWith("/practice/");
+  return pathname === "/" || pathname === "/practice" || pathname.startsWith("/practice/");
 }
