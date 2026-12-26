@@ -7,6 +7,7 @@ import { chooseNext, HomeBody } from "./PracticeHome";
 import { ReceiptBody } from "./ReceiptPage";
 import { wrapText } from "./receiptImage";
 import { SessionStep } from "./SessionPage";
+import { SkillsBody } from "./SkillsPage";
 import type { Feedback, PracticeOverview, PracticeSession, Receipt, Summary } from "./types";
 
 const skills = [{ id: "a", name: "First" }, { id: "b", name: "Second" }];
@@ -70,7 +71,7 @@ it("words short times honestly", () => {
 });
 
 it("keeps the old pages out of the new design", () => {
-  expect(["/", "/practice", "/practice/x", "/practices", "/reading"].map(isPracticePath)).toEqual([true, true, true, false, false]);
+  expect(["/", "/practice", "/practice/x", "/skills", "/practices", "/reading"].map(isPracticePath)).toEqual([true, true, true, true, false, false]);
 });
 
 describe("session steps", () => {
@@ -161,8 +162,18 @@ describe("returns", () => {
     expect(rest).not.toContain("<button");
   });
 
+  const skillList = (change: Partial<PracticeOverview>) => renderToStaticMarkup(
+    <SkillsBody overview={{ ...overview, ...change }} now={now} />,
+  );
+  it("lists every skill with what comes next for it", () => {
+    const list = skillList({ returns: [{ skillId: "a", stage: 1, dueAt: at(1) }] });
+    expect(list).toContain("Back tomorrow");
+    expect(list).toContain("Not tested");
+    expect(skillList({})).toContain('href="/?skill=a"');
+  });
+
   it("links to a receipt once a skill was kept", () => {
-    expect(home({ returns: [{ skillId: "a", stage: 4, dueAt: null }] })).toContain("/practice/receipt/a");
+    expect(skillList({ returns: [{ skillId: "a", stage: 4, dueAt: null }] })).toContain("/practice/receipt/a");
   });
 
   const summary: Summary = { result: "unaided", nextDueAt: null, held: false, objective: "", activeSeconds: 60, cases: [] };

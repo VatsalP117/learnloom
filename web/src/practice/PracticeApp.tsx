@@ -3,10 +3,11 @@
 import "@fontsource-variable/geist/index.css";
 import "@fontsource-variable/geist-mono/index.css";
 import "./loom.css";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState } from "react";
 import PracticeHome from "./PracticeHome";
 import ReceiptPage from "./ReceiptPage";
 import SessionPage from "./SessionPage";
+import SkillsPage from "./SkillsPage";
 
 export default function PracticeApp() {
   const [path, setPath] = useState(() => window.location.pathname);
@@ -28,27 +29,9 @@ export default function PracticeApp() {
       {sessionId
         ? <SessionPage key={sessionId} sessionId={sessionId} go={go} />
         : receiptSkill ? <ReceiptPage skillId={receiptSkill} />
+        : path === "/skills" ? <SkillsPage />
         : <PracticeHome go={go} />}
     </div>
-  );
-}
-
-export function Bar({ children }: { children?: ReactNode }) {
-  return (
-    <header className="loom-bar">
-      <a className="loom-logo" href="/">Learnloom</a>
-      {children}
-    </header>
-  );
-}
-
-export function MainNav() {
-  return (
-    <nav aria-label="Main">
-      <a href="/" aria-current="page">Today</a>
-      <a href="/reading">Reading</a>
-      <a href="/settings">Settings</a>
-    </nav>
   );
 }
 

@@ -208,6 +208,14 @@ export const demoSite = {
   url: "https://alex.learnloom.blog",
 };
 
+const demoNotifications = {
+  configured: true,
+  practiceReminder: true,
+  weeklyRecap: true,
+  reentryReminder: true,
+  timeZone: "Asia/Kolkata",
+};
+
 export function demoResponse(path: string, options: APIRequestOptions = {}) {
   const method = (options.method ?? "GET").toUpperCase();
   const requestBody = options.body as Record<string, any> | undefined;
@@ -612,7 +620,7 @@ export function demoResponse(path: string, options: APIRequestOptions = {}) {
   }
 
   const retrieval = /^\/api\/issues\/([^/]+)\/retrievals\/([^/]+)$/.exec(requestURL.pathname);
-  if (retrieval && method === "POST") {
+  if (retrieval && (method === "POST" || method === "PUT")) {
     const issueId = decodeURIComponent(retrieval[1]);
     const promptKey = decodeURIComponent(retrieval[2]);
     const now = new Date().toISOString();
@@ -666,6 +674,25 @@ export function demoResponse(path: string, options: APIRequestOptions = {}) {
 
   if (method === "POST") {
     return { ok: true, site: demoSite };
+  }
+
+  if (path === "/api/me" && method === "GET") {
+    return { notifications: demoNotifications };
+  }
+
+  if (path === "/api/me/notifications" && method === "POST") {
+    Object.assign(demoNotifications, requestBody);
+    return { notifications: demoNotifications };
+  }
+
+  if (requestURL.pathname === "/api/me/public-analytics") {
+    return {
+      analytics: {
+        periodDays: Number(requestURL.searchParams.get("days") ?? 30),
+        views: 128, uniqueViewers: 71, shares: 6, follows: 4, ctaClicks: 9,
+        attributedSignups: 2, attributedActivations: 1, publishedDossiers: 4,
+      },
+    };
   }
 
   throw new Error(`No demo response is configured for ${path}.`);

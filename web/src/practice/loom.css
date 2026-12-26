@@ -113,6 +113,28 @@
 .loom-share label { display: flex; align-items: center; gap: 10px; margin: 18px 0; cursor: pointer; }
 .loom-share input { width: 20px; height: 20px; accent-color: var(--ink); }
 
+/* Lists of skills, subjects and lessons */
+.loom-page { padding-top: clamp(8px, 3vh, 32px); }
+.loom-page.loom-page h1 { font-size: clamp(36px, 4.6vw, 58px); }
+.loom .loom-rows { list-style: none; }
+.loom-lede + .loom-rows { margin-top: 36px; border-top: 1px solid var(--line); }
+.loom-rows > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 32px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.loom-rows > li > div { min-width: 0; }
+.loom-rows p { margin-top: 3px; color: var(--ink-soft); font-size: 17px; }
+.loom-rows .loom-mono { flex: none; color: var(--ink-soft); }
+.loom-rows h3 a { text-decoration: none; }
+.loom-rows h3 a:hover { text-decoration: underline; }
+.loom-rows > li > .loom-canvas { flex: none; width: 88px; }
+.loom-rows > li > .loom-canvas + div { flex: 1; }
+.loom-rows > li > .loom-link { flex: none; }
+
 /* Session */
 .loom .loom-question { max-width: 22em; font-size: clamp(27px, 3.3vw, 42px); line-height: 1.18; letter-spacing: -0.035em; text-wrap: pretty; }
 .loom .loom-quiet + .loom-question { margin-top: 12px; }
@@ -186,7 +208,10 @@
   .loom-cases-two section + section { padding: 0 0 0 48px; border-left: 1px solid var(--line); }
 }
 @media (max-width: 820px) {
-  .loom-bar { min-height: 72px; }
+  .loom-bar { flex-wrap: wrap; gap: 0 12px; min-height: 72px; }
+  .loom-bar nav { gap: 12px; font-size: 16px; }
+  .loom-rows > li { flex-wrap: wrap; gap: 6px 18px; }
+  .loom-rows > li > .loom-canvas { width: 56px; }
   .loom-next { flex-direction: column; align-items: stretch; }
   .loom-fix { grid-template-columns: 1fr; font-size: 19px; }
   .loom-lede { font-size: 19px; }

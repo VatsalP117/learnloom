@@ -1,49 +1,19 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import LearningShell, { SessionActionsProvider } from "./LearningShell";
+import LearningShell, { SessionActionsProvider, SignOutButton } from "./LearningShell";
 
-describe("LearningShell session controls", () => {
-  it("shows logout when the authenticated session action is available", () => {
-    const markup = renderToStaticMarkup(
-      <SessionActionsProvider onSignOut={vi.fn()}>
-        <LearningShell active="today">
-          <p>Today</p>
-        </LearningShell>
-      </SessionActionsProvider>,
-    );
-
-    expect(markup).toContain("Log out");
+describe("LearningShell", () => {
+  it("marks the current part of the app for screen readers", () => {
+    const markup = renderToStaticMarkup(<LearningShell active="Reading"><p>Page</p></LearningShell>);
+    expect(markup).toContain('<a href="/reading" aria-current="page">Reading</a>');
+    expect(markup.match(/aria-current/g)).toHaveLength(1);
+    expect(markup).toContain("<p>Page</p>");
   });
 
-  it("keeps Clerk-only session controls out of demo mode", () => {
-    const markup = renderToStaticMarkup(
-      <LearningShell active="today">
-        <p>Today</p>
-      </LearningShell>,
-    );
-
-    expect(markup).not.toContain("Log out");
-  });
-
-  it("opting into the redesigned shell scopes the warm-neutral dashboard", () => {
-    const markup = renderToStaticMarkup(
-      <LearningShell active="library" redesigned>
-        <p>Library</p>
-      </LearningShell>,
-    );
-
-    expect(markup).toContain('class="atelier-app atelier-today"');
-    expect(markup).toContain("New learning stream");
-    expect(markup).toContain("Library");
-  });
-
-  it("default shell stays untouched unless redesigned is opted in", () => {
-    const markup = renderToStaticMarkup(
-      <LearningShell active="today">
-        <p>Today</p>
-      </LearningShell>,
-    );
-
-    expect(markup).not.toContain("atelier-today");
+  it("offers to log out only when there is a session", () => {
+    expect(renderToStaticMarkup(<SignOutButton />)).toBe("");
+    expect(renderToStaticMarkup(
+      <SessionActionsProvider onSignOut={vi.fn()}><SignOutButton /></SessionActionsProvider>,
+    )).toContain("Log out");
   });
 });

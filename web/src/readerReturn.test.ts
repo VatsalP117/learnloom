@@ -40,7 +40,7 @@ describe("parseReaderReturnState", () => {
   it("accepts every allowlisted origin route, with search and hash", () => {
     const cases = [
       { href: "/", label: "Today" },
-      { href: "/streams", label: "Streams" },
+      { href: "/reading", label: "reading" },
       { href: "/streams?tab=archived#done", label: "Streams" },
       { href: "/library", label: "Library" },
       { href: "/review", label: "Review" },
@@ -69,7 +69,6 @@ describe("parseReaderReturnState", () => {
       "https://app.learnloom.blog:8443/streams",
       "/issues/lesson-1",
       "/issues/lesson-1?tab=open",
-      "/?demoIssue=lesson-1",
     ];
     for (const href of rejectedHrefs) {
       expect(
@@ -140,12 +139,12 @@ describe("parseReaderReturnState", () => {
 describe("readerNavigationState", () => {
   it("creates a depth-1 state when a non-reader route opens a reader", () => {
     const state = readerNavigationState(
-      navigation({ currentPathname: "/streams" }),
+      navigation({ currentPathname: "/reading" }),
     );
     expect(state).toEqual({
       v: READER_RETURN_VERSION,
-      href: "/streams",
-      label: "Streams",
+      href: "/reading",
+      label: "reading",
       depth: 1,
     });
   });
@@ -159,23 +158,8 @@ describe("readerNavigationState", () => {
       }),
     );
     expect(state?.href).toBe("/library?scope=all#lesson-2");
-    expect(state?.label).toBe("Library");
+    expect(state?.label).toBe("reading");
     expect(state?.depth).toBe(1);
-  });
-
-  it("treats the demo reader target as a reader entry from Today", () => {
-    const state = readerNavigationState(
-      navigation({
-        destination: "/?demoIssue=ai-evaluation-issue-1",
-        currentPathname: "/",
-      }),
-    );
-    expect(state).toEqual({
-      v: READER_RETURN_VERSION,
-      href: "/",
-      label: "Today",
-      depth: 1,
-    });
   });
 
   it("derives the stream name from the document title on stream origins", () => {
@@ -206,21 +190,6 @@ describe("readerNavigationState", () => {
       label: "Streams",
       depth: 2,
     });
-  });
-
-  it("preserves origin across the demo reader chain", () => {
-    const state = readerNavigationState(
-      navigation({
-        destination: "/?demoIssue=lesson-2",
-        currentPathname: "/",
-        currentSearch: "?demoIssue=lesson-1",
-        currentHash: "",
-        historyState: baseState({ href: "/review", label: "Review", depth: 2 }),
-      }),
-    );
-    expect(state?.href).toBe("/review");
-    expect(state?.label).toBe("Review");
-    expect(state?.depth).toBe(3);
   });
 
   it("drops contextual state when a reader chain exceeds the bounded depth", () => {
@@ -279,10 +248,8 @@ describe("readerNavigationState", () => {
 
 describe("route labels", () => {
   it("maps the main learning routes to concise labels", () => {
-    expect(readerReturnLabel("/")).toBe("Today");
-    expect(readerReturnLabel("/streams")).toBe("Streams");
-    expect(readerReturnLabel("/library")).toBe("Library");
-    expect(readerReturnLabel("/review")).toBe("Review");
+    for (const path of ["/", "/reading", "/streams", "/library"]) expect(readerReturnLabel(path)).toBe("reading");
+    expect(readerReturnLabel("/review")).toBe("your questions");
   });
 
   it("extracts the stream name from the document title", () => {

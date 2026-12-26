@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { apiJSON } from "../api";
 import Cloth from "./Cloth";
 import { clothRows, formatAgo, formatWhen } from "./clothData";
-import { Bar, MainNav, Problem } from "./PracticeApp";
+import { Bar, MainNav } from "./Bar";
+import { Problem } from "./PracticeApp";
 import { openSession } from "./SessionPage";
-import { heldStage, type PracticeNext, type PracticeOverview } from "./types";
+import { type PracticeNext, type PracticeOverview } from "./types";
 
 export default function PracticeHome({ go }: { go: (path: string) => void }) {
   const [overview, setOverview] = useState<PracticeOverview | null>(null);
@@ -39,7 +40,7 @@ export default function PracticeHome({ go }: { go: (path: string) => void }) {
 
   return (
     <>
-      <Bar><MainNav /></Bar>
+      <Bar><MainNav active="Today" /></Bar>
       <main className="loom-main">
         {error ? (
           <Problem title="We could not open your practice." message={error} onRetry={() => { setError(""); load(); }} />
@@ -83,13 +84,13 @@ export function HomeBody({
   onStart: (skillId: string) => void;
 }) {
   const next = chooseNext(overview, asked);
-  const { results, skills, returns } = overview;
+  const { results, skills } = overview;
   return (
     <>
       <section className="loom-next">
         {next ? (
           <>
-            <Task next={next} isNew={results.length === 0} />
+            <Task next={next} isNew={results.length === 0} overview={overview} />
             <button className="loom-button" type="button" onClick={() => onStart(next.skill.id)} disabled={starting}>
               {starting ? "Opening…"
                 : next.sessionId ? "Continue"
@@ -104,28 +105,9 @@ export function HomeBody({
       <section aria-labelledby="cloth-title">
         <h2 id="cloth-title">{overview.subject}</h2>
         <p className="loom-lede loom-small">
-          Each column is a skill and each row is a day you practised. It is woven <b>only from your own answers</b>.
+          Each column is a skill and each row is a day you practised. It is woven <b>only from your own answers</b>. <a href="/skills">See each skill</a>
         </p>
         <Cloth skills={skills} rows={clothRows(skills, results)} />
-        {returns.length ? (
-          <>
-            <h2 className="loom-returns-title">What comes back</h2>
-            <ul className="loom-returns">
-              {skills.map((skill) => {
-                const planned = returns.find(({ skillId }) => skillId === skill.id);
-                if (!planned) return null;
-                return (
-                  <li key={skill.id}>
-                    <b>{skill.name}</b>
-                    {planned.stage === heldStage
-                      ? <a href={`/practice/receipt/${skill.id}`}>Kept for a month. See the receipt</a>
-                      : <span className="loom-mono">{planned.dueAt ? formatWhen(planned.dueAt) : "no new problems left"}</span>}
-                  </li>
-                );
-              })}
-            </ul>
-          </>
-        ) : null}
         {overview.reviewed ? null : (
           <p className="loom-note">These questions were written with AI and an expert has not checked them yet. If one looks wrong, say so with “I disagree”.</p>
         )}
@@ -134,7 +116,7 @@ export function HomeBody({
   );
 }
 
-function Task({ next, isNew }: { next: PracticeNext; isNew: boolean }) {
+function Task({ next, isNew, overview }: { next: PracticeNext; isNew: boolean; overview: PracticeOverview }) {
   if (next.stage > 0) {
     return (
       <div>
@@ -157,6 +139,7 @@ function Task({ next, isNew }: { next: PracticeNext; isNew: boolean }) {
     <div>
       <h1>Answer first. We teach only what you need.</h1>
       <p className="loom-lede">You get a real problem and answer <b>in your own words</b>. We mark the phrase where your reasoning breaks, fix <b>only that</b>, and give you a new problem to try it on.</p>
+      <p className="loom-lede">The first subject is <b>{overview.subject.toLowerCase().replace("a/b", "A/B")}</b>, with {overview.skills.length} skills. Practice on <b>any topic</b> is planned. For now you can get <a href="/reading">reading on a topic you choose</a>.</p>
     </div>
   ) : (
     <div>

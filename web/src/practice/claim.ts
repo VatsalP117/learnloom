@@ -1,4 +1,4 @@
-import { apiJSON } from "../api";
+import { APIError, apiJSON } from "../api";
 import type { PracticeSession } from "./types";
 
 // The landing page hands over its secret in the part of the link after "#",
@@ -38,17 +38,23 @@ export async function claimTrial(): Promise<PracticeSession | null> {
   const token = pendingTrial();
   if (!token) return null;
   try {
-    return await apiJSON<PracticeSession>("/api/practice/claim", {
+    const session = await apiJSON<PracticeSession>("/api/practice/claim", {
       method: "POST",
       body: { token, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC" },
     });
-  } catch {
+    forgetTrial();
+    return session;
+  } catch (cause) {
+    // A lost connection or a server fault is worth another try on the next visit.
+    if (cause instanceof APIError && cause.status < 500) forgetTrial();
     return null;
-  } finally {
-    try {
-      window.localStorage.removeItem(storageKey);
-    } catch {
-      // Nothing to clear.
-    }
+  }
+}
+
+function forgetTrial() {
+  try {
+    window.localStorage.removeItem(storageKey);
+  } catch {
+    // Nothing to clear.
   }
 }

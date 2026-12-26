@@ -1,5 +1,5 @@
 /**
- * Contextual return navigation for the Dossier reader.
+ * Contextual return navigation for the lesson reader.
  *
  * The document-level SPA interceptor in App.tsx records a small,
  * validated history-state record whenever a reader route is opened from
@@ -21,7 +21,7 @@ export const MAX_READER_DEPTH = 100;
 export const MAX_READER_LABEL = 80;
 
 /** Generic label when a stream name cannot be derived safely. */
-export const DEFAULT_STREAM_LABEL = "Learning stream";
+export const DEFAULT_STREAM_LABEL = "this subject";
 
 const ISSUE_PATH_RE = /^\/issues\/[a-z0-9_-]+$/;
 
@@ -31,7 +31,7 @@ const ISSUE_PATH_RE = /^\/issues\/[a-z0-9_-]+$/;
  * rejected so the parent-stream anchor remains the fallback.
  */
 const RETURN_PATH_RE =
-  /^\/(?:streams|library|review|newsletters\/[a-z0-9_-]+)?$/;
+  /^\/(?:reading|streams|library|review|newsletters\/[a-z0-9_-]+)?$/;
 
 /** The document-title shape NewsletterDetail sets while a stream is open. */
 const STREAM_TITLE_SUFFIX = " · Learnloom";
@@ -68,20 +68,9 @@ export interface ReaderReturnClickEvent {
   preventDefault: () => void;
 }
 
-/** True when the URL opens the Dossier reader (direct or demo target). */
-export function isReaderTarget(url: URL): boolean {
-  return (
-    ISSUE_PATH_RE.test(url.pathname) ||
-    (url.pathname === "/" && url.searchParams.has("demoIssue"))
-  );
-}
-
-/** True when the current same-app location is itself the reader. */
-export function isReaderLocation(pathname: string, search: string): boolean {
-  return (
-    ISSUE_PATH_RE.test(pathname) ||
-    (pathname === "/" && new URLSearchParams(search).has("demoIssue"))
-  );
+/** True when the path opens the lesson reader. */
+export function isReaderPath(pathname: string): boolean {
+  return ISSUE_PATH_RE.test(pathname);
 }
 
 /**
@@ -138,9 +127,9 @@ export function readerNavigationState(
   } catch {
     return null;
   }
-  if (!isReaderTarget(next)) return null;
+  if (!isReaderPath(next.pathname)) return null;
   if (next.origin !== origin) return null;
-  if (isReaderLocation(currentPathname, currentSearch)) {
+  if (isReaderPath(currentPathname)) {
     const previous = parseReaderReturnState(historyState, origin);
     return previous && previous.depth < MAX_READER_DEPTH
       ? nextReaderReturnState(previous)
@@ -178,10 +167,8 @@ export function readerReturnLabel(
   pathname: string,
   documentTitle = "",
 ): string {
-  if (pathname === "/") return "Today";
-  if (pathname === "/streams") return "Streams";
-  if (pathname === "/library") return "Library";
-  if (pathname === "/review") return "Review";
+  if (["/", "/reading", "/streams", "/library"].includes(pathname)) return "reading";
+  if (pathname === "/review") return "your questions";
   if (/^\/newsletters\/[a-z0-9_-]+$/.test(pathname)) {
     return streamLabelFromTitle(documentTitle);
   }
@@ -204,7 +191,7 @@ export function streamLabelFromTitle(documentTitle: string): string {
 /**
  * Intercepts an unmodified primary click on the contextual return
  * control and travels back to the origin in one history step, skipping
- * adjacent Dossier entries so native history restores the origin scroll.
+ * adjacent lessons so native history restores the origin scroll.
  * Modifier clicks, non-primary buttons, already-handled events, and any
  * invalid state stay native. Returns true when the click was consumed.
  */
@@ -247,7 +234,5 @@ function returnHref(href: unknown, origin: string): string | null {
   if (url.origin !== origin) return null;
   if (url.protocol !== "http:" && url.protocol !== "https:") return null;
   if (!RETURN_PATH_RE.test(url.pathname)) return null;
-  // The demo reader lives on the root path; it is never a return origin.
-  if (url.pathname === "/" && url.searchParams.has("demoIssue")) return null;
   return `${url.pathname}${url.search}${url.hash}`;
 }

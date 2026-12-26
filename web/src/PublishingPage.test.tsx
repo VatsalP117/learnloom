@@ -26,9 +26,9 @@ describe("PublishingPage search discovery", () => {
       searchIndexing: false,
     });
 
-    expect(markup).toContain("Search discovery");
-    expect(markup).toContain("Allow indexing");
-    expect(markup).toContain("Public links work");
+    expect(markup).toContain("Search engines");
+    expect(markup).toContain(">Allow</button>");
+    expect(markup).toContain("Links still work");
   });
 
   it("does not allow indexing while the site is private", () => {
@@ -39,7 +39,7 @@ describe("PublishingPage search discovery", () => {
       searchIndexing: false,
     });
 
-    expect(markup).toContain('<button type="button" disabled="">Allow indexing</button>');
+    expect(markup).toContain('<button type="button" disabled="">Allow</button>');
   });
 
   it("shows when the owner has opted into search indexing", () => {
@@ -50,8 +50,8 @@ describe("PublishingPage search discovery", () => {
       searchIndexing: true,
     });
 
-    expect(markup).toContain("Disable indexing");
-    expect(markup).toContain("Eligible published pages may appear");
+    expect(markup).toContain("Do not allow");
+    expect(markup).toContain("Published pages may appear");
   });
 });
 
@@ -64,14 +64,13 @@ describe("PublishingPage redesigned shell", () => {
       searchIndexing: false,
     });
 
-    expect(markup).toContain('class="atelier-app atelier-today"');
     expect(markup).toContain("publishing-page");
-    expect(markup).toContain("Public identity");
-    expect(markup).toContain("Visibility ladder");
+    expect(markup).toContain("What readers see");
+    expect(markup).toContain("Who can see what");
     expect(markup).toContain("Site private");
-    expect(markup).toContain("Search discovery");
+    expect(markup).toContain("Search engines");
     expect(markup).toContain("Publish site");
-    expect(markup).toContain("Allow indexing");
+    expect(markup).toContain(">Allow</button>");
   });
 
   it("keeps the claim flow and its validation for unclaimed sites", () => {
@@ -79,8 +78,8 @@ describe("PublishingPage redesigned shell", () => {
       <PublishingPage site={null} onSiteUpdate={vi.fn()} />,
     );
 
-    expect(markup).toContain("Claim your learning home");
-    expect(markup).toContain("site starts private");
+    expect(markup).toContain("Choose an address.");
+    expect(markup).toContain("Your site starts private");
     expect(markup).toContain('minLength="3"');
     expect(markup).toContain('maxLength="30"');
     expect(markup).toContain('pattern="[a-zA-Z][a-zA-Z0-9-]{1,28}[a-zA-Z0-9]"');

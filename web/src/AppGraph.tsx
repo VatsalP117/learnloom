@@ -1,24 +1,13 @@
-// The dashboard styles and product font families live with the authenticated
-// graph so signed-out /sign-in and /sign-up pages never download them.
-import "@fontsource/manrope/latin-400.css";
-import "@fontsource/manrope/latin-500.css";
-import "@fontsource/manrope/latin-600.css";
-import "@fontsource/manrope/latin-700.css";
-import "@fontsource/bricolage-grotesque/latin-500.css";
-import "@fontsource/bricolage-grotesque/latin-600.css";
-import "@fontsource/bricolage-grotesque/latin-700.css";
-import { Menu, Plus } from "lucide-react";
-import { lazy, Suspense, useEffect, useState, type MouseEvent, type ReactNode } from "react";
-import BrandMark from "./BrandMark";
+// Styles for the reading pages. The practice screens do not load them.
+import "@fontsource-variable/geist/index.css";
+import "@fontsource-variable/geist-mono/index.css";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import CalmLoader from "./CalmLoader";
-import { loadProductStylesheet } from "./fontshare";
-import "./styles.css";
-import "./redesign.css";
-import LibraryPage from "./LibraryPage";
+import "./practice/loom.css";
+import "./reading/pages.css";
 import PublishingPage from "./PublishingPage";
 import ReviewPage from "./ReviewPage";
-import StreamsPage from "./StreamsPage";
-import TodayPage from "./TodayPage";
+import ReadingPage from "./reading/ReadingPage";
 import type { NotificationPreferences, Site } from "./types";
 import { isPracticePath } from "./practice/path";
 import { readerNavigationState } from "./readerReturn";
@@ -104,13 +93,6 @@ export default function AppGraph({
   }, []);
 
   useEffect(() => {
-    // Satoshi (Fontshare) is the dashboard product face; fetch it only once
-    // the authenticated graph mounts, and only in a browser (node renders
-    // have no DOM). The helper dedupes repeated mounts.
-    loadProductStylesheet(typeof document === "undefined" ? undefined : document);
-  }, []);
-
-  useEffect(() => {
     // Warm the lazy Settings chunk after the app mounts (and on first
     // pointer/focus intent toward the Settings link) so the first visit to
     // /settings opens without a chunk-load pause. The timer is idle work and
@@ -153,13 +135,10 @@ export default function AppGraph({
   }
 
   const issueMatch = /^\/issues\/([a-z0-9_-]+)$/.exec(path);
-  const demoIssue = new URLSearchParams(window.location.search).get("demoIssue");
-  if (issueMatch || demoIssue) {
-    return routePage(<IssueDetail issueId={issueMatch?.[1] ?? demoIssue} />);
+  if (issueMatch) {
+    return routePage(<IssueDetail issueId={issueMatch[1]} />);
   }
 
-  if (path === "/streams") return routePage(<StreamsPage />);
-  if (path === "/library") return routePage(<LibraryPage />);
   if (path === "/review") return routePage(<ReviewPage />);
   if (path === "/publishing") {
     return routePage(<PublishingPage site={site} onSiteUpdate={onSiteUpdate} />);
@@ -172,56 +151,14 @@ export default function AppGraph({
       />,
     );
   }
-  return routePage(<TodayPage />);
+  // Also the old /streams and /library addresses.
+  return routePage(<ReadingPage />);
 }
 
 function routePage(page: ReactNode) {
   return (
-    <Suspense fallback={<CalmLoader label="Preparing this space…" />}>
+    <Suspense fallback={<CalmLoader label="Opening…" />}>
       {page}
     </Suspense>
   );
 }
-
-function Topbar({ onMenu }: { onMenu: (event: MouseEvent<HTMLButtonElement>) => void }) {
-  return (
-    <header className="create-topbar">
-      <button className="create-menu-button" type="button" onClick={onMenu} aria-label="Open navigation">
-        <Menu size={18} />
-      </button>
-      <a className="create-brand" href="/">
-        <span><BrandMark /></span>
-        <strong>Learnloom</strong>
-      </a>
-      <nav>
-        <a href="/">Today</a>
-        <a href="/reading">Reading</a>
-        <a href="/streams">Learning streams</a>
-      </nav>
-      <a className="primary-button" href="/newsletters/new">
-        <Plus size={16} /> New learning stream
-      </a>
-    </header>
-  );
-}
-
-function ErrorState({ message }: { message: string }) {
-  return (
-    <section className="error-state" role="alert">
-      <strong>We couldn’t complete that request.</strong>
-      <span>{message}</span>
-      <button type="button" onClick={() => window.location.reload()}>Try again</button>
-    </section>
-  );
-}
-
-function Footer() {
-  return (
-    <footer>
-      <span>Learnloom</span>
-      <span>Understanding, built one lesson at a time.</span>
-    </footer>
-  );
-}
-
-export { ErrorState, Footer, Topbar };

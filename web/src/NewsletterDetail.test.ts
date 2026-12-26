@@ -14,18 +14,18 @@ import {
 describe("stream lesson presentation", () => {
   it("shows a completed latest lesson as available for review", () => {
     expect(lessonPresentation({ progress: 100, completed: true })).toEqual({
-      status: "Completed",
-      cta: "Review lesson",
-      historyCta: "Review",
-      description: "You completed this lesson. Revisit it whenever you want to refresh the idea.",
+      status: "Finished",
+      cta: "Read it again",
+      historyCta: "Read again",
+      description: "You have finished this one.",
     });
   });
 
   it("keeps partially read lessons resumable", () => {
     expect(lessonPresentation({ progress: 42, completed: false })).toMatchObject({
       status: "42% read",
-      cta: "Continue lesson",
-      historyCta: "Continue",
+      cta: "Carry on",
+      historyCta: "Carry on",
     });
   });
 });
@@ -47,7 +47,7 @@ describe("learning rhythm controls", () => {
       rhythmMode: "daily",
       effectiveRhythmMode: "weekly_synthesis",
       rhythmThrottledAt: "2026-08-12T00:00:00Z",
-    })).toBe("Slowed to weekly · 08:30");
+    })).toBe("Slowed to once a week, 08:30");
   });
 });
 
@@ -57,12 +57,12 @@ describe("capability evidence", () => {
       completedCount: 1,
       reviewAttemptCount: 0,
       confidenceScore: 0,
-    })).toContain("retrieval not attempted yet");
+    })).toContain("not yet answered from memory");
     expect(capabilityEvidence({
       completedCount: 2,
       reviewAttemptCount: 2,
       confidenceScore: 85,
-    })).toBe("2 retrieval attempts · solid recall");
+    })).toBe("2 answers from memory, well remembered");
   });
 });
 
@@ -71,22 +71,22 @@ describe("publication audience", () => {
   const stream = { id: "stream-1", name: "Systems", topic: "systems", siteVisible: true };
 
   it("makes every content state and effective audience explicit", () => {
-    expect(publicationAudience({ publicationState: "private" }, site, stream)).toContain("only you");
-    expect(publicationAudience({ publicationState: "draft" }, site, stream)).toContain("until you publish");
+    expect(publicationAudience({ publicationState: "private" }, site, stream)).toContain("Only you");
+    expect(publicationAudience({ publicationState: "draft" }, site, stream)).toContain("Draft");
     expect(publicationAudience({ publicationState: "published" }, { ...site, visibility: "private" }, stream))
       .toContain("site is private");
     expect(publicationAudience({ publicationState: "published" }, site, { ...stream, siteVisible: false }))
-      .toContain("stream is private");
+      .toContain("subject is private");
     expect(publicationAudience({ publicationState: "published" }, site, stream))
-      .toBe("Public by link · anyone can read it; search discovery is off");
+      .toBe("Public. Search engines are asked not to list it");
   });
 });
 
 describe("stream preparation and recovery presentation", () => {
   it("sets one honest preparation range while the first lesson is queued", () => {
     expect(streamEmptyPresentation({ status: "queued" })).toEqual({
-      title: "Your first lesson is being prepared.",
-      description: expect.stringContaining("5–15 minutes"),
+      title: "Your first lesson is being written.",
+      description: expect.stringContaining("5 to 15 minutes"),
     });
   });
 
@@ -95,15 +95,15 @@ describe("stream preparation and recovery presentation", () => {
       status: "deferred",
       error: "There isn’t enough worthwhile evidence yet.",
     })).toEqual({
-      title: "Waiting for stronger evidence.",
+      title: "Waiting for better sources.",
       description: "There isn’t enough worthwhile evidence yet.",
     });
   });
 
   it("makes the source approval pause explicit before lesson generation", () => {
     expect(streamEmptyPresentation({ status: "awaiting_approval" })).toEqual({
-      title: "Your sources are ready to review.",
-      description: expect.stringContaining("approve it to begin lesson generation"),
+      title: "Your sources are ready to check.",
+      description: expect.stringContaining("approve them"),
     });
   });
 
@@ -136,7 +136,7 @@ describe("stream preparation and recovery presentation", () => {
 
   it("explains source roles without presenting a numeric trust score", () => {
     expect(sourceRoleLabel("official_primary")).toBe("Official or primary");
-    expect(sourceRoleLabel("counterweight")).toBe("Counterweight");
+    expect(sourceRoleLabel("counterweight")).toBe("Another view");
     expect(sourceRoleLabel(undefined, "provided")).toBe("Chosen by you");
   });
 });
