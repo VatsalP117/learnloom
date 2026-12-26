@@ -1,5 +1,3 @@
-import BrandMark from "./BrandMark";
-
 type CalmLoaderProps = {
   label?: string;
   detail?: string;
@@ -7,8 +5,8 @@ type CalmLoaderProps = {
 };
 
 export default function CalmLoader({
-  label = "Settling into your learning space…",
-  detail = "Finding your place, quietly.",
+  label = "Opening Learnloom…",
+  detail = "",
   variant = "screen",
 }: CalmLoaderProps) {
   const Element = variant === "screen" ? "main" : "div";
@@ -21,9 +19,7 @@ export default function CalmLoader({
       aria-label={label}
     >
       <div className="calm-loader-content">
-        <span className="calm-loader-mark" aria-hidden="true">
-          <BrandMark />
-        </span>
+        <span className="calm-loader-shuttle" aria-hidden="true" />
         <strong>{label}</strong>
         {detail ? <span className="calm-loader-detail">{detail}</span> : null}
       </div>

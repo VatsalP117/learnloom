@@ -456,8 +456,8 @@ func renderSchemaMetadata(description, canonical string) string {
 // the output: exactly one <title>, one meta description, one canonical, and
 // one social/schema block are always guaranteed.
 func decorateMarketingIndex(body []byte, apexOrigin string) []byte {
-	const title = "Learnloom | Stay current. Build understanding that compounds."
-	const description = "For professionals in fast-moving fields, Learnloom turns credible current sources into connected lessons, active recall, and a learning path that compounds."
+	const title = "Learnloom | Everything got faster. Except learning."
+	const description = "Learnloom finds the one thing you have wrong, fixes only that, and checks that you still know it a month later. Try a question without an account."
 	canonical := strings.TrimRight(apexOrigin, "/") + "/"
 	return decorateSharedIndex(body, title, description, canonical, apexOrigin)
 }

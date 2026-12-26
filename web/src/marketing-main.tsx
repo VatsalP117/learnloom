@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import MarketingLanding from "./MarketingLanding";
+import LandingPage from "./landing/LandingPage";
 import { appOrigin } from "./config";
 
 const root = document.getElementById("root");
@@ -19,6 +19,6 @@ if (appOrigin.startsWith("https://")) {
 
 createRoot(root).render(
   <StrictMode>
-    <MarketingLanding />
+    <LandingPage />
   </StrictMode>,
 );
