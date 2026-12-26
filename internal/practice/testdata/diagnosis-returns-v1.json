@@ -1,0 +1,635 @@
+{
+  "version": "diagnosis-returns-v1",
+  "packId": "ab-tests",
+  "packVersion": "2",
+  "labelStatus": "product_labeled",
+  "answers": [
+    {
+      "id": "p-delivery-route-1",
+      "caseId": "p-delivery-route",
+      "answer": "You can't turn it round like that. If the new route were no better, you'd only see a gap like this 1 time in 100. That's evidence, but it isn't a 99% chance of being faster.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "p-delivery-route-2",
+      "caseId": "p-delivery-route",
+      "answer": "Nothing really, p = 0.01 means there is a 1% chance the result is a fluke, so 99% certain is right.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "p-as-probability-of-truth"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "p-delivery-route-3",
+      "caseId": "p-delivery-route",
+      "answer": "I'd tell them 99% certain is too strong a claim, but I can't say what the number does mean.",
+      "expectedOutcome": "incomplete",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "p-class-size-1",
+      "caseId": "p-class-size",
+      "answer": "0.05 is just a convention. 0.06 is still some evidence that they help, only a bit weaker. Not crossing the line isn't the same as showing no benefit.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "p-class-size-2",
+      "caseId": "p-class-size",
+      "answer": "Nothing is wrong. If p is above 0.05 there is no effect, that's what the cut-off is for.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "threshold-as-proof"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "p-fertiliser-1",
+      "caseId": "p-fertiliser",
+      "answer": "Imagine the stuff is just coloured sand. Fields differ anyway, so sometimes you'd still get a gap this big, but only about 2 times in every 100 trials.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "p-fertiliser-2",
+      "caseId": "p-fertiliser",
+      "answer": "It means there's only a 2% chance that the fertiliser doesn't work, so you can be 98% sure it does.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "p-as-probability-of-truth"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "p-fertiliser-3",
+      "caseId": "p-fertiliser",
+      "answer": "It tells you how strong the evidence is. Lower is better, and 0.02 is quite low.",
+      "expectedOutcome": "incomplete",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "p-twin-trials-1",
+      "caseId": "p-twin-trials",
+      "answer": "They basically agree. The difference between .049 and .051 is tiny, so it's silly to call one a success and the other a failure.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "p-twin-trials-2",
+      "caseId": "p-twin-trials",
+      "answer": "That's correct. The first is significant so the pill works there, and the second is not significant so there it has no effect. They contradict each other.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "threshold-as-proof"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "n-subject-lines-1",
+      "caseId": "n-subject-lines",
+      "answer": "That's only 3 more opens. A couple of people having a slow morning could flip it. I'd send it to a few thousand before believing it.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "n-subject-lines-2",
+      "caseId": "n-subject-lines",
+      "answer": "50% more opens is a huge improvement, so yes, I'd switch to the second one for everything.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "trusts-tiny-samples"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "n-reading-method-1",
+      "caseId": "n-reading-method",
+      "answer": "Not really. 15 kids is too few to pick up anything but a massive effect, so you can't conclude that it doesn't work.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "n-reading-method-2",
+      "caseId": "n-reading-method",
+      "answer": "Yes. It wasn't significant, which means the method makes no difference, so they should stop using it.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "no-significance-means-no-effect"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "n-side-effects-1",
+      "caseId": "n-side-effects",
+      "answer": "A hundred patients isn't many. Something that hurts one person in a thousand would most likely never show up in that trial, but it would matter with millions of users.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "n-side-effects-2",
+      "caseId": "n-side-effects",
+      "answer": "Nothing wrong. They tested it on 100 people and there were zero cases, so it has no serious side effects.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "no-significance-means-no-effect"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "n-restaurant-1",
+      "caseId": "n-restaurant",
+      "answer": "No, four reviews could just be the owner's mates. With 900 you actually know roughly what people think.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "n-restaurant-2",
+      "caseId": "n-restaurant",
+      "answer": "Yes, 5.0 is higher than 4.6, so people like the first one more. I'd go there.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "trusts-tiny-samples"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "peek-winner-badge-1",
+      "caseId": "peek-winner-badge",
+      "answer": "You end up with loads of fake winners. The number bounces around, and you're grabbing it at the exact moment it happens to look good.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "peek-winner-badge-2",
+      "caseId": "peek-winner-badge",
+      "answer": "It makes testing faster. Once p is below 0.05 the result is significant, so there's no reason to keep the test running.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "stop-when-significant"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "peek-winner-badge-3",
+      "caseId": "peek-winner-badge",
+      "answer": "I don't think that's a good way to do it. It seems a bit rushed.",
+      "expectedOutcome": "incomplete",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "peek-trial-early-1",
+      "caseId": "peek-trial-early",
+      "answer": "They might have caught it on a lucky day. If it had looked bad they'd have carried on, so they're only ever stopping when chance is on their side.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "peek-trial-early-2",
+      "caseId": "peek-trial-early",
+      "answer": "There isn't much risk. p = 0.03 is significant with 200 patients already, so stopping early just gets the drug to people sooner.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "stop-when-significant"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "peek-sales-script-1",
+      "caseId": "peek-sales-script",
+      "answer": "As weak evidence. They had six goes at it, so one of them dipping under 0.05 isn't surprising even if the script is useless.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "peek-sales-script-2",
+      "caseId": "peek-sales-script",
+      "answer": "It's significant. They simply needed six weeks to collect enough data, and once they had it the effect showed up.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "stop-when-significant",
+        "extend-until-significant"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "peek-two-teams-1",
+      "caseId": "peek-two-teams",
+      "answer": "B. It gets ten rolls of the dice and A gets one.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "peek-two-teams-2",
+      "caseId": "peek-two-teams",
+      "answer": "They are equally likely. Both use 0.05, so each has a 5% chance of a false win, no matter how often they look.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "stop-when-significant"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "peek-two-teams-3",
+      "caseId": "peek-two-teams",
+      "answer": "Team B I think.",
+      "expectedOutcome": "incomplete",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "size-app-launch-1",
+      "caseId": "size-app-launch",
+      "answer": "Not really. The speed-up is real but no human would ever feel 4 ms. They're using the statistics word as if it meant 'a lot'.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "size-app-launch-2",
+      "caseId": "size-app-launch",
+      "answer": "Yes. The p-value is below 0.0001, so it's an extremely strong improvement and they should be proud of it.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "significant-means-important"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "size-price-change-1",
+      "caseId": "size-price-change",
+      "answer": "They're ignoring the interval. It could really be 2 or 3 percent, and then we'd lose money on it.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "size-price-change-2",
+      "caseId": "size-price-change",
+      "answer": "Nothing is missing. The test measured 8%, which is comfortably above the 5% we need, so we should go ahead.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "ignores-uncertainty-range"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "size-online-tutor-1",
+      "caseId": "size-online-tutor",
+      "answer": "Powerful is the wrong word. A third of a mark is nothing, and at £80 a head that's £16 million for it.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "size-online-tutor-2",
+      "caseId": "size-online-tutor",
+      "answer": "I'd agree. With 200,000 pupils and p under 0.001 this is about as powerful as evidence gets, so every school should have it.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "significant-means-important"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "size-pick-one-1",
+      "caseId": "size-pick-one",
+      "answer": "p tells you how sure you can be that there's something there, not how much. 6% beats 0.1% by miles, so I'd go for B, or test B again.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "size-pick-one-2",
+      "caseId": "size-pick-one",
+      "answer": "I agree with them. A has the lower p-value, so it has the stronger effect and is the better choice.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "significant-means-important"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "many-star-signs-1",
+      "caseId": "many-star-signs",
+      "answer": "They checked 12 x 10 = 120 things. Of course something popped up, you'd expect a handful just from luck.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "many-star-signs-2",
+      "caseId": "many-star-signs",
+      "answer": "p = 0.02 is under 0.05, so the link is real, even if we can't explain why Leos would break more arms.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "picks-the-winning-slice"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "many-star-signs-3",
+      "caseId": "many-star-signs",
+      "answer": "Because star signs are nonsense and can't affect your bones.",
+      "expectedOutcome": "incomplete",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "many-survey-1",
+      "caseId": "many-survey",
+      "answer": "5% of 40 is 2, so three hits is pretty much what random noise gives you. I'd ask those questions again next quarter first.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "many-survey-2",
+      "caseId": "many-survey",
+      "answer": "All three passed the significance test, so there are three real differences and HR is right to act on them.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "picks-the-winning-slice"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "many-trading-rules-1",
+      "caseId": "many-trading-rules",
+      "answer": "You tried 200 of them. 1% of 200 is 2, so you'd find a rule like that even if none of them worked.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "many-trading-rules-2",
+      "caseId": "many-trading-rules",
+      "answer": "If each rule was tested separately then the other 199 don't affect this one. p = 0.01 is strong, so the rule works.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "each-test-is-separate"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "many-award-1",
+      "caseId": "many-award",
+      "answer": "That there were twenty shots at it. One in twenty coming up at 0.05 is exactly what you'd get by luck.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "many-award-2",
+      "caseId": "many-award",
+      "answer": "Only that this team's idea worked and the others didn't. The nineteen failures are separate tests, so they say nothing about this one.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "each-test-is-separate",
+        "picks-the-winning-slice"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "conf-coffee-1",
+      "caseId": "conf-coffee",
+      "answer": "Loads of people have a cigarette with their coffee, so it could easily be the smoking.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "conf-coffee-2",
+      "caseId": "conf-coffee",
+      "answer": "Nothing much. If coffee drinkers get it more often then coffee must be causing it, probably through the caffeine.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "credits-the-change"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "conf-workshop-1",
+      "caseId": "conf-workshop",
+      "answer": "What they sold before they went. The go-getters are the ones who sign up for this stuff.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "conf-workshop-2",
+      "caseId": "conf-workshop",
+      "answer": "How much the workshop costs. It clearly raises sales by 30%, so the question is just whether that covers the price.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "credits-the-change"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "conf-new-phones-1",
+      "caseId": "conf-new-phones",
+      "answer": "You've compared new phones with old phones. The new ones probably never crashed much in the first place.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "conf-new-phones-2",
+      "caseId": "conf-new-phones",
+      "answer": "I don't see one. The people with the update have fewer crashes than the people without it, so the update fixed them.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "credits-the-change"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "conf-reviews-1",
+      "caseId": "conf-reviews",
+      "answer": "Someone reading reviews is already halfway to buying. And it doesn't matter if it's 3 million or 3 billion, it's still the wrong comparison.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "conf-reviews-2",
+      "caseId": "conf-reviews",
+      "answer": "If it was a small sample I'd worry, but 3 million is so many that anything odd averages out, so they're right.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "big-data-fixes-bias"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "conf-reviews-3",
+      "caseId": "conf-reviews",
+      "answer": "People who read reviews were probably going to buy anyway.",
+      "expectedOutcome": "incomplete",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "base-airport-1",
+      "caseId": "base-airport",
+      "answer": "No. For every real one you'd get something like 60 false alarms, because nearly all bags are fine and 3% of them beep.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "base-airport-2",
+      "caseId": "base-airport",
+      "answer": "Yes, almost certainly. It catches 95% and only makes a mistake 3% of the time, so there's about a 97% chance it's right.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "ignores-how-common"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "base-copied-essays-1",
+      "caseId": "base-copied-essays",
+      "answer": "Most essays are honest, so 4% of them is a lot of innocent kids. There'd be more of those than actual cheats.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "base-copied-essays-2",
+      "caseId": "base-copied-essays",
+      "answer": "They're right. If it's only wrong 4% of the time then there's a 96% chance that a flagged student copied.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "ignores-how-common"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "base-rare-disease-1",
+      "caseId": "base-rare-disease",
+      "answer": "Disagree. You've gone from 1 in 1,000 to roughly 1 in 11. That's not proof but you'd definitely want another test.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "base-rare-disease-2",
+      "caseId": "base-rare-disease",
+      "answer": "Yes. If 10 out of 11 positives are wrong then the result is meaningless and there's no point in doing anything about it.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "rare-means-useless"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "base-hiring-test-1",
+      "caseId": "base-hiring-test",
+      "answer": "Less than half. You'd get 4 brilliant people through and about 9 average ones, just because there are so many more average ones.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "base-hiring-test-2",
+      "caseId": "base-hiring-test",
+      "answer": "Yes, the test is 80% accurate, so there's an 80% chance they are excellent.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "ignores-how-common"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "metric-support-1",
+      "caseId": "metric-support",
+      "answer": "Nope, they're just closing them to hit the target. If people have to come back twice then nothing got fixed.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "metric-support-2",
+      "caseId": "metric-support",
+      "answer": "Yes. The goal was faster closing and the time has halved, so the reward worked very well.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "proxy-is-the-goal"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "metric-notifications-1",
+      "caseId": "metric-notifications",
+      "answer": "People will get sick of it and mute it or uninstall. Two weeks is way too soon to see that.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "metric-notifications-2",
+      "caseId": "metric-notifications",
+      "answer": "Nothing. A 20% rise in opens shows that people like the notifications, and it will add up to a lot more use over a year.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "short-term-is-long-term",
+        "proxy-is-the-goal"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "metric-pass-rate-1",
+      "caseId": "metric-pass-rate",
+      "answer": "They've just removed the kids who'd fail. Nobody is any better at anything.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "metric-pass-rate-2",
+      "caseId": "metric-pass-rate",
+      "answer": "The school improved. A higher pass rate means that the teaching got better, which is what it is judged on.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "proxy-is-the-goal"
+      ],
+      "tag": "ordinary"
+    },
+    {
+      "id": "metric-gym-1",
+      "caseId": "metric-gym",
+      "answer": "I'd look again in April. Everyone goes to the gym in January, and people like a competition until it's over.",
+      "expectedOutcome": "solved",
+      "acceptedMisconceptionIds": [],
+      "tag": "ordinary"
+    },
+    {
+      "id": "metric-gym-2",
+      "caseId": "metric-gym",
+      "answer": "Nothing more. Visits doubled, so their habits have changed, and the gym can plan for twice as many visits from now on.",
+      "expectedOutcome": "missed",
+      "acceptedMisconceptionIds": [
+        "short-term-is-long-term"
+      ],
+      "tag": "ordinary"
+    }
+  ]
+}

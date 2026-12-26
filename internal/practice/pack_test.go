@@ -40,7 +40,7 @@ func TestPackValidationRejectsBrokenPacks(t *testing.T) {
 		"unknown source":     {func(p *Pack) { p.Skills[0].Misconceptions[0].SourceIDs = []string{"nope"} }, "unknown source"},
 		"no source":          {func(p *Pack) { p.Skills[0].Misconceptions[0].SourceIDs = nil }, "no source"},
 		"insecure source":    {func(p *Pack) { p.Sources[0].URL = "http://example.com" }, "HTTPS"},
-		"too few cases":      {func(p *Pack) { p.Skills[0].Cases = p.Skills[0].Cases[:2] }, "at least 3"},
+		"too few cases":      {func(p *Pack) { p.Skills[0].Cases = p.Skills[0].Cases[:2] }, "at least 7"},
 		"repeated case":      {func(p *Pack) { p.Skills[1].Cases[0].ID = p.Skills[0].Cases[0].ID }, "duplicated"},
 		"no essentials":      {func(p *Pack) { p.Skills[0].Cases[0].Essentials = nil }, "no essentials"},
 		"missing repair":     {func(p *Pack) { p.Skills[0].Misconceptions[0].Mend = " " }, "incomplete"},

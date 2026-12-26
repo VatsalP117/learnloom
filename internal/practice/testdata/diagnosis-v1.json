@@ -1,7 +1,7 @@
 {
   "version": "diagnosis-v1",
   "packId": "ab-tests",
-  "packVersion": "1",
+  "packVersion": "2",
   "labelStatus": "product_labeled",
   "answers": [
     {
