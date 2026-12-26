@@ -13,9 +13,10 @@ import (
 // memoryRepository follows the Repository contract with copies, so a service
 // that forgets to save something fails here.
 type memoryRepository struct {
-	sessions []Session
-	disputes []Dispute
-	cost     int64
+	sessions  []Session
+	schedules []Schedule
+	disputes  []Dispute
+	cost      int64
 	// beforeSave runs once, to stand in for a competing request.
 	beforeSave func()
 }
@@ -26,15 +27,6 @@ func clone(session Session) Session {
 		session.Attempts[index].Diagnoses = slices.Clone(session.Attempts[index].Diagnoses)
 	}
 	return session
-}
-
-func (r *memoryRepository) OpenPracticeSession(_ context.Context, accountID, _ string) (Session, error) {
-	for _, session := range r.sessions {
-		if session.AccountID == accountID && session.CompletedAt == nil {
-			return clone(session), nil
-		}
-	}
-	return Session{}, ErrNotFound
 }
 
 func (r *memoryRepository) PracticeSession(_ context.Context, accountID, id string) (Session, error) {
@@ -56,7 +48,10 @@ func (r *memoryRepository) PracticeHistory(_ context.Context, accountID, _ strin
 	return history, nil
 }
 
-func (r *memoryRepository) CreatePracticeSession(_ context.Context, session Session) error {
+func (r *memoryRepository) CreatePracticeSession(_ context.Context, session Session, _ string) error {
+	if _, ok := openSession(r.sessions, session.SkillID); ok {
+		return ErrStale
+	}
 	r.sessions = append(r.sessions, clone(session))
 	return nil
 }
@@ -78,6 +73,12 @@ func (r *memoryRepository) SavePracticeChange(_ context.Context, change Change) 
 		if change.Dispute != nil {
 			r.disputes = append(r.disputes, *change.Dispute)
 		}
+		if change.Schedule != nil {
+			r.schedules = slices.DeleteFunc(r.schedules, func(schedule Schedule) bool {
+				return schedule.SkillID == change.Schedule.SkillID
+			})
+			r.schedules = append(r.schedules, *change.Schedule)
+		}
 		return nil
 	}
 	return ErrStale
@@ -85,6 +86,10 @@ func (r *memoryRepository) SavePracticeChange(_ context.Context, change Change) 
 
 func (r *memoryRepository) PracticeCostSince(context.Context, time.Time) (int64, error) {
 	return r.cost, nil
+}
+
+func (r *memoryRepository) PracticeSchedules(context.Context, string, string) ([]Schedule, error) {
+	return slices.Clone(r.schedules), nil
 }
 
 type scriptedReader struct {
@@ -138,7 +143,7 @@ func startSession(t *testing.T, replies ...any) *fixture {
 	}
 	service.now = func() time.Time { return f.clock }
 	f.service = service
-	f.must(service.Start(t.Context(), "me", ""))
+	f.must(service.Start(t.Context(), "me", "", "UTC"))
 	return f
 }
 
@@ -433,13 +438,13 @@ func TestSpentBudgetStopsModelCallsButNotAnswers(t *testing.T) {
 func TestStartResumesThenMovesToTheNextSkill(t *testing.T) {
 	f := startSession(t, solved)
 	first := f.view
-	f.must(f.service.Start(t.Context(), "me", "peeking"))
+	f.must(f.service.Start(t.Context(), "me", "", "UTC"))
 	if f.view.ID != first.ID {
 		t.Fatal("a second session was opened")
 	}
 	f.submit("x", false)
 	f.proceed()
-	f.must(f.service.Start(t.Context(), "me", ""))
+	f.must(f.service.Start(t.Context(), "me", "", "UTC"))
 	if f.view.Skill.ID == first.Skill.ID {
 		t.Error("the finished skill was chosen again")
 	}
@@ -451,19 +456,158 @@ func TestStartResumesThenMovesToTheNextSkill(t *testing.T) {
 		overview.Results[0].Result != ResultUnaided || overview.Reviewed {
 		t.Errorf("overview = %+v", overview)
 	}
-	if _, err := f.service.Start(t.Context(), "you", "no-such-skill"); !errors.Is(err, ErrNotFound) {
+	if _, err := f.service.Start(t.Context(), "you", "no-such-skill", "UTC"); !errors.Is(err, ErrNotFound) {
 		t.Errorf("unknown skill: %v", err)
 	}
 }
 
-func TestASkillWithTooFewUnseenCasesIsNotStarted(t *testing.T) {
-	f := startSession(t, missed, solved)
-	skillID := f.view.Skill.ID
+// returnTo moves the clock and opens the return, which must test wantStage.
+func (f *fixture) returnTo(after time.Duration, wantStage Stage) {
+	f.t.Helper()
+	f.clock = f.clock.Add(after)
+	f.must(f.service.Start(f.t.Context(), "me", "", "UTC"))
+	if f.view.Skill.ID != "p-values" || f.view.Stage != wantStage || f.view.Position != 1 {
+		f.t.Fatalf("return = %s stage %d position %d, want p-values stage %d",
+			f.view.Skill.ID, f.view.Stage, f.view.Position, wantStage)
+	}
+}
+
+func (f *fixture) answerOnce(answer string) {
+	f.t.Helper()
+	f.submit(answer, false)
+	f.proceed()
+	f.wantStep(StepDone)
+}
+
+const day = 24 * time.Hour
+
+// This is the exit gate of phase 3: a miss on day 0, returns on days 2, 7 and
+// 30, and a receipt whose numbers match what was stored.
+func TestFromFirstMissToTheReceipt(t *testing.T) {
+	f := startSession(t, missed, solved, solved, solved, solved)
+	began := f.clock
+	f.submit("only a 4% chance", false)
+	f.proceed()
+	f.answerOnce("mended")
+	if due := f.view.Summary.NextDueAt; due == nil || due.Sub(f.clock) != 2*day-earlyBy {
+		t.Fatalf("first return = %v", due)
+	}
+	for index, stage := range []Stage{StageDay2, StageDay7, StageDay30} {
+		if _, err := f.service.Receipt(t.Context(), "me", "p-values"); !errors.Is(err, ErrNotFound) {
+			t.Fatalf("receipt before day 30: %v", err)
+		}
+		f.returnTo([]time.Duration{2 * day, 5 * day, 23 * day}[index], stage)
+		f.answerOnce("return " + strconv.Itoa(index))
+		f.wantResult(ResultUnaided)
+	}
+	if !f.view.Summary.Held || f.view.Summary.NextDueAt != nil {
+		t.Errorf("after day 30: %+v", f.view.Summary)
+	}
+	if days := int(f.clock.Sub(began) / day); days != 30 {
+		t.Errorf("the returns took %d days", days)
+	}
+
+	receipt, err := f.service.Receipt(t.Context(), "me", "p-values")
+	if err != nil {
+		t.Fatal(err)
+	}
+	seconds, seen := 0, map[string]bool{}
+	for _, session := range f.repository.sessions {
+		seconds += session.ActiveSeconds
+		for _, attempt := range session.Attempts {
+			if seen[attempt.CaseID] {
+				t.Errorf("case %s was asked twice", attempt.CaseID)
+			}
+			seen[attempt.CaseID] = true
+		}
+	}
+	if receipt.Sessions != 4 || receipt.ActiveSeconds != seconds || len(receipt.Results) != 4 ||
+		receipt.First.Answer != "only a 4% chance" || receipt.First.Result != ResultMissed ||
+		receipt.First.Quote != "only a 4% chance" || receipt.Last.Answer != "return 2" ||
+		receipt.Last.Result != ResultUnaided || receipt.First.Prompt == receipt.Last.Prompt {
+		t.Errorf("receipt = %+v, stored seconds = %d", receipt, seconds)
+	}
+	last := f.repository.sessions[3].Attempts[0]
+	if !last.Cold || !receipt.Last.AnsweredAt.Equal(last.CreatedAt) {
+		t.Errorf("day 30 attempt = %+v", last)
+	}
+}
+
+func TestAMissedReturnComesBackSoonerAtTheSameStage(t *testing.T) {
+	f := startSession(t, solved, solved, missed, solved)
+	f.answerOnce("first")
+	f.returnTo(2*day, StageDay2)
+	f.answerOnce("day 2")
+	f.returnTo(5*day, StageDay7)
+	f.submit("only a 4% chance", false)
+	if f.view.Feedback.Mend == "" || f.view.Feedback.Next != "close" {
+		t.Fatalf("a missed return should give the repair and stop: %+v", f.view.Feedback)
+	}
+	f.proceed()
+	f.wantResult(ResultMissed)
+	f.returnTo(day, StageDay7)
+	f.answerOnce("day 7 again")
+	if due := f.view.Summary.NextDueAt; due == nil || due.Sub(f.clock) != 23*day-earlyBy {
+		t.Errorf("next return = %v", due)
+	}
+	if attempt := f.repository.sessions[3].Attempts[0]; !attempt.Cold {
+		t.Error("a return the next day should count as cold")
+	}
+}
+
+func TestHelpNeverMovesASkillForward(t *testing.T) {
+	f := startSession(t, solved, solved)
+	f.answerOnce("first")
+	f.returnTo(2*day, StageDay2)
+	f.must(f.service.Hint(t.Context(), "me", f.view.ID))
+	f.answerOnce("with a hint")
+	f.wantResult(ResultHelped)
+	if schedule := f.repository.schedules[0]; schedule.Stage != StageDay2 ||
+		schedule.DueAt.Sub(f.clock) != helpedGapDays*day-earlyBy {
+		t.Errorf("schedule = %+v", schedule)
+	}
+}
+
+func TestReturnsWaitUntilTheyAreDueAndThenComeFirst(t *testing.T) {
+	f := startSession(t, solved, solved)
+	f.answerOnce("first")
+	if _, err := f.service.Start(t.Context(), "me", "p-values", "UTC"); !errors.Is(err, ErrNothingDue) {
+		t.Errorf("early return: %v", err)
+	}
+	// Leave a session on the next skill half done.
+	f.must(f.service.Start(t.Context(), "me", "", "UTC"))
+	unfinished := f.view
+	if unfinished.Skill.ID == "p-values" || unfinished.Stage != StageFirst {
+		t.Fatalf("second session = %+v", unfinished)
+	}
+	_, question, err := f.service.ReturnQuestion(t.Context(), "me", "p-values")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.returnTo(2*day, StageDay2)
+	if f.view.Case != question {
+		t.Errorf("the email asked %q, the session asked %q", question.Prompt, f.view.Case.Prompt)
+	}
+	f.answerOnce("day 2")
+	f.must(f.service.Start(t.Context(), "me", "", "UTC"))
+	if f.view.ID != unfinished.ID {
+		t.Error("the unfinished session was lost")
+	}
+}
+
+func TestASkillStopsReturningWhenItsCasesRunOut(t *testing.T) {
+	f := startSession(t, missed, missed, missed, missed, missed, missed, missed)
 	f.submit("x", false)
 	f.proceed()
-	f.submit("y", false)
-	f.proceed()
-	if _, err := f.service.Start(t.Context(), "me", skillID); !errors.Is(err, ErrNoCases) {
-		t.Errorf("err = %v", err)
+	f.answerOnce("y")
+	for range 5 {
+		if f.repository.schedules[0].DueAt == nil {
+			t.Fatal("returns stopped while unseen cases were left")
+		}
+		f.returnTo(day*2, StageDay2)
+		f.answerOnce("z")
+	}
+	if schedule := f.repository.schedules[0]; schedule.DueAt != nil || f.view.Summary.Held {
+		t.Errorf("schedule = %+v", schedule)
 	}
 }

@@ -19,29 +19,30 @@ var (
 
 // Repository keeps sessions. Every method is scoped to one account.
 type Repository interface {
-	// OpenPracticeSession returns the learner's unfinished session for a pack,
-	// or ErrNotFound.
-	OpenPracticeSession(ctx context.Context, accountID, packID string) (Session, error)
 	PracticeSession(ctx context.Context, accountID, sessionID string) (Session, error)
 	// PracticeHistory returns every session for a pack, oldest first, with
 	// attempts but without diagnoses.
 	PracticeHistory(ctx context.Context, accountID, packID string) ([]Session, error)
 	// CreatePracticeSession enrols the learner if needed. It returns ErrStale
-	// when an unfinished session already exists.
-	CreatePracticeSession(ctx context.Context, session Session) error
+	// when the skill already has an unfinished session.
+	CreatePracticeSession(ctx context.Context, session Session, timeZone string) error
 	// SavePracticeChange writes one step in a single transaction. It returns
 	// ErrStale when the stored revision is not Session.Revision.
 	SavePracticeChange(ctx context.Context, change Change) error
 	PracticeCostSince(ctx context.Context, since time.Time) (int64, error)
+	// PracticeSchedules returns one schedule for each skill the learner finished.
+	PracticeSchedules(ctx context.Context, accountID, packID string) ([]Schedule, error)
 }
 
 // Change is the new state of a session and at most one new record of each kind.
-// Session.Revision is the revision that was read.
+// Session.Revision is the revision that was read. Schedule replaces the skill's
+// earlier one.
 type Change struct {
 	Session   Session
 	Attempt   *Attempt
 	Diagnosis *StoredDiagnosis
 	Dispute   *Dispute
+	Schedule  *Schedule
 }
 
 type Dispute struct {
@@ -63,6 +64,8 @@ type ServiceConfig struct {
 	DailyBudgetMicroUSD int64
 	// OnUnavailable reports why a check failed. It never receives the answer.
 	OnUnavailable func(ctx context.Context, causes []error)
+	// Now replaces the clock in tests.
+	Now func() time.Time
 }
 
 // Service runs practice sessions.
@@ -84,9 +87,11 @@ func NewService(repository Repository, reader AnswerReader, cfg ServiceConfig) (
 	if err != nil {
 		return nil, err
 	}
+	if cfg.Now == nil {
+		cfg.Now = func() time.Time { return time.Now().UTC() }
+	}
 	return &Service{
-		repository: repository, reader: reader, pack: pack, cfg: cfg,
-		now: func() time.Time { return time.Now().UTC() },
+		repository: repository, reader: reader, pack: pack, cfg: cfg, now: cfg.Now,
 	}, nil
 }
 
@@ -96,60 +101,71 @@ func (s *Service) Overview(ctx context.Context, accountID string) (Overview, err
 	if err != nil {
 		return Overview{}, err
 	}
-	return s.overview(history), nil
+	schedules, err := s.repository.PracticeSchedules(ctx, accountID, s.pack.ID)
+	if err != nil {
+		return Overview{}, err
+	}
+	return s.overview(history, schedules), nil
 }
 
-// Start opens a session, or returns the unfinished one. An empty skillID picks
-// the first skill in the pack that the learner has not finished.
-func (s *Service) Start(ctx context.Context, accountID, skillID string) (View, error) {
-	open, err := s.repository.OpenPracticeSession(ctx, accountID, s.pack.ID)
-	if err == nil {
-		return s.view(open)
-	}
-	if !errors.Is(err, ErrNotFound) {
-		return View{}, err
-	}
+// Start opens a session on a skill, or returns the unfinished one. An empty
+// skillID lets the service choose. timeZone is where the learner is, so a return
+// email arrives in their morning.
+func (s *Service) Start(ctx context.Context, accountID, skillID, timeZone string) (View, error) {
 	history, err := s.repository.PracticeHistory(ctx, accountID, s.pack.ID)
 	if err != nil {
 		return View{}, err
 	}
-	var skill Skill
-	if skillID == "" {
-		next, ok := s.nextSkill(history)
-		if !ok {
-			return View{}, ErrNoCases
-		}
-		skill = next
-	} else {
-		index := slices.IndexFunc(s.pack.Skills, func(skill Skill) bool { return skill.ID == skillID })
-		if index < 0 {
-			return View{}, ErrNotFound
-		}
-		skill = s.pack.Skills[index]
-	}
-	unseen := unseenCases(skill, history)
-	if len(unseen) < lastPosition {
-		return View{}, ErrNoCases
+	schedules, err := s.repository.PracticeSchedules(ctx, accountID, s.pack.ID)
+	if err != nil {
+		return View{}, err
 	}
 	now := s.now()
+	if skillID == "" {
+		if skillID = s.nextSkill(history, schedules, now); skillID == "" {
+			return View{}, ErrNothingDue
+		}
+	}
+	skill, ok := s.pack.findSkill(skillID)
+	if !ok {
+		return View{}, ErrNotFound
+	}
+	if open, ok := openSession(history, skillID); ok {
+		return s.Session(ctx, accountID, open.ID)
+	}
+	stage, err := stageOf(skillID, schedules, now)
+	if err != nil {
+		return View{}, err
+	}
+	unseen := unseenCases(skill, history)
+	if len(unseen) == 0 || (stage == StageFirst && len(unseen) < lastPosition) {
+		return View{}, ErrNoCases
+	}
+	if _, err := time.LoadLocation(timeZone); err != nil || timeZone == "" || timeZone == "Local" || len(timeZone) > 80 {
+		timeZone = "UTC"
+	}
 	session := Session{
 		ID: uuid.NewString(), AccountID: accountID,
-		PackID: s.pack.ID, PackVersion: s.pack.Version, SkillID: skill.ID,
+		PackID: s.pack.ID, PackVersion: s.pack.Version, SkillID: skill.ID, Stage: stage,
 		Revision: 1, Step: StepAnswer, CaseID: unseen[0], Position: 1,
 		Cold: isCold(history, skill.ID, now), StartedAt: now, UpdatedAt: now,
 	}
-	err = s.repository.CreatePracticeSession(ctx, session)
+	err = s.repository.CreatePracticeSession(ctx, session, timeZone)
 	if errors.Is(err, ErrStale) {
-		open, err := s.repository.OpenPracticeSession(ctx, accountID, s.pack.ID)
+		// Another request opened it first.
+		history, err := s.repository.PracticeHistory(ctx, accountID, s.pack.ID)
 		if err != nil {
 			return View{}, err
 		}
-		return s.view(open)
+		if open, ok := openSession(history, skillID); ok {
+			return s.Session(ctx, accountID, open.ID)
+		}
+		return View{}, ErrStale
 	}
 	if err != nil {
 		return View{}, err
 	}
-	return s.view(session)
+	return s.view(ctx, session)
 }
 
 func (s *Service) Session(ctx context.Context, accountID, sessionID string) (View, error) {
@@ -157,7 +173,7 @@ func (s *Service) Session(ctx context.Context, accountID, sessionID string) (Vie
 	if err != nil {
 		return View{}, err
 	}
-	return s.view(session)
+	return s.view(ctx, session)
 }
 
 // Submit saves an answer, then reads it. Sending the same submission again
@@ -177,7 +193,7 @@ func (s *Service) Submit(
 		if session.Step == StepChecking {
 			return s.check(ctx, session)
 		}
-		return s.view(session)
+		return s.view(ctx, session)
 	}
 	attempt, err := session.submit(submission, uuid.NewString(), s.now())
 	if err != nil {
@@ -247,11 +263,19 @@ func (s *Service) Continue(
 		if !ok {
 			return Change{}, ErrNotFound
 		}
+		unseen, now := unseenCases(skill, history), s.now()
 		nextCaseID := ""
-		if unseen := unseenCases(skill, history); len(unseen) > 0 {
+		if len(unseen) > 0 {
 			nextCaseID = unseen[0]
 		}
-		return Change{}, session.advance(nextCaseID, activeSeconds, s.now())
+		if err := session.advance(nextCaseID, activeSeconds, now); err != nil {
+			return Change{}, err
+		}
+		if session.Step != StepDone {
+			return Change{}, nil
+		}
+		schedule := session.reschedule(len(unseen), now)
+		return Change{Schedule: &schedule}, nil
 	})
 }
 
@@ -271,7 +295,7 @@ func (s *Service) update(
 	if err := s.save(ctx, &session, change); err != nil {
 		return View{}, err
 	}
-	return s.view(session)
+	return s.view(ctx, session)
 }
 
 func (s *Service) save(ctx context.Context, session *Session, change Change) error {
@@ -311,7 +335,7 @@ func (s *Service) check(ctx context.Context, session Session) (View, error) {
 	if err != nil {
 		return View{}, err
 	}
-	return s.view(session)
+	return s.view(ctx, session)
 }
 
 func (s *Service) read(
@@ -372,13 +396,46 @@ func unseenCases(skill Skill, history []Session) []string {
 	return unseen
 }
 
-func (s *Service) nextSkill(history []Session) (Skill, bool) {
+// nextSkill is the one thing to do now: the return that has waited longest, then
+// an unfinished session, then a new skill. It is empty when there is nothing.
+func (s *Service) nextSkill(history []Session, schedules []Schedule, now time.Time) string {
+	if schedule, ok := oldestDue(schedules, now); ok {
+		return schedule.SkillID
+	}
+	tried := map[string]bool{}
+	for _, session := range history {
+		if session.CompletedAt == nil {
+			return session.SkillID
+		}
+		tried[session.SkillID] = true
+	}
 	for _, skill := range s.pack.Skills {
-		if !slices.ContainsFunc(history, func(session Session) bool {
-			return session.SkillID == skill.ID
-		}) {
-			return skill, true
+		if !tried[skill.ID] {
+			return skill.ID
 		}
 	}
-	return Skill{}, false
+	return ""
+}
+
+func openSession(history []Session, skillID string) (Session, bool) {
+	for _, session := range history {
+		if session.SkillID == skillID && session.CompletedAt == nil {
+			return session, true
+		}
+	}
+	return Session{}, false
+}
+
+// stageOf returns what a session on the skill would test now.
+func stageOf(skillID string, schedules []Schedule, now time.Time) (Stage, error) {
+	for _, schedule := range schedules {
+		if schedule.SkillID != skillID {
+			continue
+		}
+		if schedule.due(now) {
+			return schedule.Stage, nil
+		}
+		return 0, ErrNothingDue
+	}
+	return StageFirst, nil
 }

@@ -188,6 +188,15 @@ func (s Skill) validate(sources, cases idSet) error {
 	return nil
 }
 
+func (p Pack) findSkill(id string) (Skill, bool) {
+	for _, skill := range p.Skills {
+		if skill.ID == id {
+			return skill, true
+		}
+	}
+	return Skill{}, false
+}
+
 // FindCase returns a case together with the skill it tests.
 func (p Pack) FindCase(caseID string) (Skill, Case, bool) {
 	for _, skill := range p.Skills {

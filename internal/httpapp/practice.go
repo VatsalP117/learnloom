@@ -36,13 +36,14 @@ func (s *Server) handlePractice(response http.ResponseWriter, request *http.Requ
 			return
 		}
 		var body struct {
-			SkillID string `json:"skillId"`
+			SkillID  string `json:"skillId"`
+			TimeZone string `json:"timeZone"`
 		}
 		if !decodeJSON(response, request, s.cfg.MaxRequestBodyBytes, &body) ||
 			!s.allowAction(response, request, "practice_step", time.Hour, 240) {
 			return
 		}
-		view, err := s.practice.Start(ctx, accountID, body.SkillID)
+		view, err := s.practice.Start(ctx, accountID, body.SkillID, body.TimeZone)
 		s.writePractice(response, request, view, err)
 	case len(route) == 2 && route[0] == "sessions":
 		if request.Method != http.MethodGet {
@@ -57,6 +58,13 @@ func (s *Server) handlePractice(response http.ResponseWriter, request *http.Requ
 			return
 		}
 		s.handlePracticeStep(response, request, accountID, route[1], route[2])
+	case len(route) == 2 && route[0] == "receipts":
+		if request.Method != http.MethodGet {
+			methodNotAllowed(response, http.MethodGet)
+			return
+		}
+		receipt, err := s.practice.Receipt(ctx, accountID, route[1])
+		s.writePractice(response, request, receipt, err)
 	default:
 		writeProblem(response, http.StatusNotFound, "not_found", "The requested resource was not found.")
 	}
@@ -130,9 +138,11 @@ func (s *Server) writePractice(
 	case err == nil:
 		writeJSON(response, http.StatusOK, value)
 	case errors.Is(err, practice.ErrNotFound):
-		writeProblem(response, http.StatusNotFound, "not_found", "This session was not found.")
+		writeProblem(response, http.StatusNotFound, "not_found", "We could not find that.")
 	case errors.Is(err, practice.ErrNoCases):
 		writeProblem(response, http.StatusConflict, "practice_exhausted", "You have tried every question we have for this skill.")
+	case errors.Is(err, practice.ErrNothingDue):
+		writeProblem(response, http.StatusConflict, "practice_not_due", "Nothing is due yet. Waiting is part of how this works.")
 	case errors.Is(err, practice.ErrStale), errors.Is(err, practice.ErrWrongStep):
 		writeProblem(response, http.StatusConflict, "conflict", "This session has moved on. Reload to see where it is.")
 	case errors.Is(err, practice.ErrInvalidSubmission):

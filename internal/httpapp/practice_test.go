@@ -84,6 +84,9 @@ func TestPracticeEndpoints(t *testing.T) {
 		`{"submissionId":"`+uuid.NewString()+`","answer":" "}`, http.StatusBadRequest)
 	call(accountID, http.MethodPost, path+"/continue", `{}`, http.StatusConflict)
 
+	call(accountID, http.MethodGet, "/receipts/p-values", "", http.StatusNotFound)
+	call(accountID, http.MethodPost, "/receipts/p-values", `{}`, http.StatusMethodNotAllowed)
+
 	submission := `{"submissionId":"` + uuid.NewString() + `","answer":"No.","confidence":80,"activeSeconds":3}`
 	for range 2 {
 		view = call(accountID, http.MethodPost, path+"/attempts", submission, http.StatusOK)
@@ -92,6 +95,7 @@ func TestPracticeEndpoints(t *testing.T) {
 			t.Fatalf("view = %v", view)
 		}
 	}
+	call(accountID, http.MethodPost, path+"/continue", `{}`, http.StatusOK)
 	overview := call(accountID, http.MethodGet, "", "", http.StatusOK)
 	if next := overview["next"].(map[string]any); next["sessionId"] != view["id"] {
 		t.Errorf("overview = %v", overview)

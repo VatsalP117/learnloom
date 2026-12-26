@@ -74,9 +74,11 @@ func (s *Server) handleControl(
 			return
 		}
 		var body struct {
-			WeeklyRecap     bool   `json:"weeklyRecap"`
-			ReentryReminder bool   `json:"reentryReminder"`
-			TimeZone        string `json:"timeZone"`
+			WeeklyRecap     bool `json:"weeklyRecap"`
+			ReentryReminder bool `json:"reentryReminder"`
+			// Older clients leave this out, which keeps the reminder on.
+			PracticeReminder *bool  `json:"practiceReminder"`
+			TimeZone         string `json:"timeZone"`
 		}
 		if !decodeJSON(response, request, s.cfg.MaxRequestBodyBytes, &body) {
 			return
@@ -86,6 +88,7 @@ func (s *Server) handleControl(
 			current.Account.ID,
 			body.WeeklyRecap,
 			body.ReentryReminder,
+			body.PracticeReminder == nil || *body.PracticeReminder,
 			body.TimeZone,
 			time.Now().UTC(),
 		)

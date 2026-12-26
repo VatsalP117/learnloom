@@ -33,6 +33,7 @@ export const apiProblemCodes = [
   "not_found",
   "origin_rejected",
   "practice_exhausted",
+  "practice_not_due",
   "quota_exceeded",
   "rate_limited",
   "request_too_large",
