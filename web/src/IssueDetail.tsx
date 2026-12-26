@@ -1067,7 +1067,7 @@ function BeforeReading({ issueId, question, onRead }) {
   }
 
   return (
-    <section className="reader-before">
+    <main className="reader-before">
       <h2>Try this before you read</h2>
       <p>You are not expected to know it. Having a go first makes the lesson easier to learn from, even when the answer is wrong.</p>
       <label className="reader-before-question" htmlFor="before-reading">{question.prompt}</label>
@@ -1087,7 +1087,7 @@ function BeforeReading({ issueId, question, onRead }) {
           <button className="loom-link" type="button" disabled={busy} onClick={() => onRead(null)}>Read it without trying</button>
         </div>
       </div>
-    </section>
+    </main>
   );
 }
 

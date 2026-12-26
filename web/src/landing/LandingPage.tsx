@@ -96,7 +96,7 @@ export function Trial({ session, busy, token, send, readSeconds }: {
   const { feedback } = session;
   if (busy === "check") return <CheckingStep answer={session.answer} busy={busy} />;
   if (session.step === "answer") {
-    return <AnswerStep key={session.followUp} session={session} busy={busy} send={send} readSeconds={readSeconds} canHint={false} />;
+    return <AnswerStep key={session.followUp} session={session} busy={busy} send={send} readSeconds={readSeconds} canHint={false} heading="h2" />;
   }
   if (!feedback) return <CheckingStep answer={session.answer} busy={busy} onCheck={() => void send("check")} />;
   const knewIt = feedback.next === "close";

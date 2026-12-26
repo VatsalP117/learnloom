@@ -136,7 +136,7 @@
 .loom-rows > li > .loom-link { flex: none; }
 
 /* Session */
-.loom .loom-question { max-width: 22em; font-size: clamp(27px, 3.3vw, 42px); line-height: 1.18; letter-spacing: -0.035em; text-wrap: pretty; }
+.loom .loom-question { max-width: 22em; font-weight: 400; font-size: clamp(27px, 3.3vw, 42px); line-height: 1.18; letter-spacing: -0.035em; text-wrap: pretty; }
 .loom .loom-quiet + .loom-question { margin-top: 12px; }
 .loom-answer textarea, .loom-disagree textarea {
   display: block;

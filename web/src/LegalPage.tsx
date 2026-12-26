@@ -118,7 +118,7 @@ function TermsContent() {
       </LegalSection>
 
       <LegalSection title="2. The service">
-        <p>Learnloom retrieves sources you select or discover, uses automated systems to produce learning material, maintains a learning archive, and can deliver or publish content according to your settings. Features may change as the service develops.</p>
+        <p>Learnloom retrieves sources you select or discover, uses automated systems to produce learning material, keeps your lessons and answers, and can deliver or publish content according to your settings. Features may change as the service develops.</p>
       </LegalSection>
 
       <LegalSection title="3. Acceptable use">

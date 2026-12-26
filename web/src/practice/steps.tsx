@@ -34,12 +34,15 @@ export function AnswerStep({
   send,
   readSeconds,
   canHint = true,
+  heading: Heading = "h1",
 }: {
   session: PracticeSession;
   busy: string;
   send: Send;
   readSeconds: () => number;
   canHint?: boolean;
+  /** The landing page already has its own h1. */
+  heading?: "h1" | "h2";
 }) {
   const following = Boolean(session.followUp);
   const draftKey = `learnloom-draft-${session.id}-${session.position}-${following ? "f" : "a"}`;
@@ -84,16 +87,16 @@ export function AnswerStep({
         <>
           <p className="loom-quiet">You said</p>
           <Said answer={session.answer} />
-          <h1 className="loom-question" id="question">
+          <Heading className="loom-question" id="question">
             <span className="loom-soft">One part is missing.</span> {session.followUp}
-          </h1>
+          </Heading>
           <details className="loom-more"><summary>Show the problem again</summary><p>{session.case.prompt}</p></details>
         </>
       ) : (
         <>
           {session.stage > 0 ? <p className="loom-quiet">From memory. {session.skill.name}.</p> : null}
           {session.position > 1 ? <p className="loom-quiet">The same idea in a new place. {session.case.setting}.</p> : null}
-          <h1 className="loom-question" id="question">{session.case.prompt}</h1>
+          <Heading className="loom-question" id="question">{session.case.prompt}</Heading>
         </>
       )}
       <textarea
