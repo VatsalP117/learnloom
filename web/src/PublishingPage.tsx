@@ -1,15 +1,3 @@
-import {
-  ArrowRight,
-  Check,
-  ExternalLink,
-  Eye,
-  EyeOff,
-  Globe2,
-  LockKeyhole,
-  Save,
-  Search,
-  TrendingUp,
-} from "lucide-react";
 import { useEffect, useState } from "react";
 import LearningShell, { AtelierError, AtelierLoading } from "./LearningShell";
 import { apiJSON } from "./api";
@@ -51,7 +39,7 @@ export default function PublishingPage({ site, onSiteUpdate }) {
       .then((body) => setAnalytics(body.analytics))
       .catch((requestError) => {
         if (requestError.name !== "AbortError") {
-          setAnalyticsError("Public analytics are temporarily unavailable.");
+          setAnalyticsError("We could not load the numbers.");
         }
       });
     return () => controller.abort();
@@ -91,7 +79,7 @@ export default function PublishingPage({ site, onSiteUpdate }) {
         body: { username, displayName },
       });
       onSiteUpdate?.(body.site);
-      setNotice("Your personal learning address is ready. It remains private until you publish it.");
+      setNotice("Your address is ready. It stays private until you publish it.");
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -113,7 +101,7 @@ export default function PublishingPage({ site, onSiteUpdate }) {
         },
       });
       onSiteUpdate?.(body.site);
-      setNotice("Public identity saved.");
+      setNotice("Saved.");
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -133,7 +121,7 @@ export default function PublishingPage({ site, onSiteUpdate }) {
       onSiteUpdate?.(body.site);
       setNotice(
         visibility === "public"
-          ? "Your site is public. Only streams and lessons you publish can appear."
+          ? "Your site is public. Only subjects and lessons you publish appear."
           : "Your site is now private.",
       );
     } catch (requestError) {
@@ -155,8 +143,8 @@ export default function PublishingPage({ site, onSiteUpdate }) {
       onSiteUpdate?.(body.site);
       setNotice(
         searchIndexing
-          ? "Search indexing is enabled. Search engines may discover eligible published pages."
-          : "Search indexing is disabled. Your public links still work, but pages ask search engines not to list them.",
+          ? "Search engines may now list your published pages."
+          : "Your links still work, and your pages ask search engines not to list them.",
       );
     } catch (requestError) {
       setError(requestError.message);
@@ -170,17 +158,17 @@ export default function PublishingPage({ site, onSiteUpdate }) {
   ).length;
 
   return (
-    <LearningShell active="publishing" redesigned>
-      <section className="atelier-page publishing-page">
-        <header className="atelier-page-heading">
-          <p className="atelier-eyebrow">Share deliberately</p>
-          <h1>Publishing</h1>
-          <p>Shape your public learning identity and understand exactly what is visible.</p>
+    <LearningShell active="Settings">
+      <section className="loom-page publishing-page">
+        <header className="loom-heading-page">
+          <a className="loom-back" href="/settings">Back to settings</a>
+          <h1>Public site</h1>
+          <p>Share lessons at an address of your own. Your practice answers never appear there.</p>
         </header>
 
         {notice ? (
-          <div className="atelier-notice" role="status">
-            <Check size={15} />
+          <div className="loom-notice" role="status">
+
             <span>{notice}</span>
             <button type="button" onClick={() => setNotice("")}>Dismiss</button>
           </div>
@@ -190,12 +178,9 @@ export default function PublishingPage({ site, onSiteUpdate }) {
         {!site ? (
           <section className="publishing-claim">
             <div>
-              <span className="atelier-icon"><Globe2 size={19} /></span>
-              <p className="atelier-eyebrow">Claim your learning home</p>
-              <h2>A lasting address for what you choose to share.</h2>
+              <h2>Choose an address.</h2>
               <p>
-                Claiming an address does not publish your streams or lessons. Your
-                site starts private.
+                This does not publish anything. Your site starts private.
               </p>
             </div>
             <form onSubmit={claim}>
@@ -212,7 +197,7 @@ export default function PublishingPage({ site, onSiteUpdate }) {
                 />
                 <small>
                   {personalSiteHost(username.trim().toLowerCase() || "yourname")}
-                  {availability === true ? " · Available" : availability === false ? " · Unavailable" : ""}
+                  {availability === true ? " is free" : availability === false ? " is taken" : ""}
                 </small>
               </label>
               <label>
@@ -222,16 +207,16 @@ export default function PublishingPage({ site, onSiteUpdate }) {
                   maxLength={80}
                   value={displayName}
                   onChange={(event) => setDisplayName(event.target.value)}
-                  placeholder="Your learning archive"
+                  placeholder="Your name"
                 />
               </label>
               <button
-                className="atelier-primary"
+                className="loom-button"
                 type="submit"
                 disabled={busy === "claim" || availability === false}
               >
                 {busy === "claim" ? "Creating…" : "Create private site"}
-                <ArrowRight size={15} />
+
               </button>
             </form>
           </section>
@@ -239,20 +224,20 @@ export default function PublishingPage({ site, onSiteUpdate }) {
           <>
             <div className="publishing-status" aria-label="Current publishing state">
               <span className={site.visibility === "public" ? "is-live" : ""}>
-                {site.visibility === "public" ? <Eye size={13} /> : <EyeOff size={13} />}
+
                 {site.visibility === "public" ? "Site public" : "Site private"}
               </span>
               <span className={site.searchIndexing ? "is-live" : ""}>
-                <Search size={13} />
-                {site.searchIndexing ? "Search indexing on" : "Search indexing off"}
+
+                {site.searchIndexing ? "Search engines allowed" : "Not listed in search"}
               </span>
               <span>
-                <LockKeyhole size={13} />
+
                 {workspace.loading
-                  ? "Checking streams…"
+                  ? "Checking subjects…"
                   : eligibleStreamCount === 0
-                    ? "No streams eligible"
-                    : `${eligibleStreamCount} stream${eligibleStreamCount === 1 ? "" : "s"} eligible`}
+                    ? "No subjects shared"
+                    : `${eligibleStreamCount} subject${eligibleStreamCount === 1 ? "" : "s"} shared`}
               </span>
             </div>
 
@@ -260,10 +245,8 @@ export default function PublishingPage({ site, onSiteUpdate }) {
               <div className="publishing-main">
                 <form className="publishing-identity" onSubmit={saveIdentity}>
                   <div className="publishing-card-heading">
-                    <span className="atelier-icon"><Globe2 size={18} /></span>
                     <div>
-                      <p className="atelier-eyebrow">Public identity</p>
-                      <h2>{personalSiteHost(site.username)}</h2>
+                      <h2>What readers see</h2>
                     </div>
                   </div>
                   <label>
@@ -276,7 +259,7 @@ export default function PublishingPage({ site, onSiteUpdate }) {
                     />
                   </label>
                   <label>
-                    <span>Bio or description</span>
+                    <span>About</span>
                     <textarea
                       maxLength={400}
                       rows={6}
@@ -285,18 +268,16 @@ export default function PublishingPage({ site, onSiteUpdate }) {
                     />
                     <small>{description.length}/400</small>
                   </label>
-                  <button className="atelier-primary" type="submit" disabled={busy === "identity"}>
-                    <Save size={14} />{busy === "identity" ? "Saving…" : "Save identity"}
+                  <button className="loom-button" type="submit" disabled={busy === "identity"}>
+                    {busy === "identity" ? "Saving…" : "Save"}
                   </button>
                 </form>
 
                 <article className="publishing-analytics">
                   <div className="publishing-analytics-heading">
                     <div>
-                      <span className="atelier-icon"><TrendingUp size={17} /></span>
                       <div>
-                        <p className="atelier-eyebrow">Public path analytics</p>
-                        <h2>What sharing leads to.</h2>
+                        <h2>Readers</h2>
                       </div>
                     </div>
                     <select
@@ -314,21 +295,19 @@ export default function PublishingPage({ site, onSiteUpdate }) {
                   ) : analytics ? (
                     <>
                       <div className="publishing-analytics-grid">
-                        <div><strong>{analytics.views}</strong><span>Dossier views</span></div>
-                        <div><strong>{analytics.uniqueViewers}</strong><span>Unique readers</span></div>
-                        <div><strong>{analytics.shares}</strong><span>Share actions</span></div>
-                        <div><strong>{analytics.follows}</strong><span>Confirmed follows</span></div>
-                        <div><strong>{analytics.ctaClicks}</strong><span>Path starts</span></div>
-                        <div><strong>{analytics.attributedSignups}</strong><span>Signups</span></div>
-                        <div><strong>{analytics.attributedActivations}</strong><span>Activated learners</span></div>
+                        <div><strong>{analytics.views}</strong><span>Lesson views</span></div>
+                        <div><strong>{analytics.uniqueViewers}</strong><span>Readers</span></div>
+                        <div><strong>{analytics.shares}</strong><span>Shares</span></div>
+                        <div><strong>{analytics.follows}</strong><span>Followers</span></div>
+                        <div><strong>{analytics.ctaClicks}</strong><span>Started the subject</span></div>
+                        <div><strong>{analytics.attributedSignups}</strong><span>Signed up</span></div>
+                        <div><strong>{analytics.attributedActivations}</strong><span>Began learning</span></div>
                       </div>
                       <small>
-                        Counts are privacy-safe aggregates. Repeat activity is deduplicated by
-                        Dossier, action, and day; visitor identities and raw IP addresses are never
-                        shown.
+                        These are totals only. We count each reader once a day per lesson and never show who they are.
                       </small>
                     </>
-                  ) : <AtelierLoading label="Loading public analytics…" />}
+                  ) : <AtelierLoading label="Loading…" />}
                 </article>
               </div>
 
@@ -336,25 +315,23 @@ export default function PublishingPage({ site, onSiteUpdate }) {
                 <article className="site-preview">
                   <div className="site-preview-heading">
                     <div>
-                      <p className="atelier-eyebrow">Live preview</p>
                       <strong>{personalSiteHost(site.username)}</strong>
                     </div>
                     {site.visibility === "public" && site.url ? (
                       <a href={site.url} target="_blank" rel="noreferrer">
-                        View site <ExternalLink size={13} />
+                        View site
                       </a>
                     ) : null}
                   </div>
                   <div className="site-preview-paper">
                     <div className="site-preview-paper-top">
-                      <span>Personal learning archive</span>
                       <span className={`site-preview-state${site.visibility === "public" ? " is-live" : ""}`}>
-                        {site.visibility === "public" ? <Eye size={12} /> : <EyeOff size={12} />}
+
                         {site.visibility === "public" ? "Public" : "Private"}
                       </span>
                     </div>
                     <h2>{displayName || site.displayName}</h2>
-                    <p>{description || "A durable home for connected learning."}</p>
+                    <p>{description || "No description yet."}</p>
                     <div className="site-preview-topics">
                       {workspace.newsletters.filter((item) => item.siteVisible).slice(0, 2).map((item) => (
                         <span key={item.id}>{item.name}</span>
@@ -365,19 +342,15 @@ export default function PublishingPage({ site, onSiteUpdate }) {
 
                 <article className="visibility-card">
                   <div>
-                    <p className="atelier-eyebrow">Visibility ladder</p>
-                    <h2>Know what people can see.</h2>
+                    <h2>Who can see what</h2>
                   </div>
                   <div className="visibility-level is-site">
-                    <span className="atelier-icon">
-                      {site.visibility === "public" ? <Eye size={17} /> : <EyeOff size={17} />}
-                    </span>
                     <div>
                       <strong>Site</strong>
                       <p>
                         {site.visibility === "public"
-                          ? "Public. Eligible published content can be viewed."
-                          : "Private. Nothing is publicly accessible."}
+                          ? "Public. Anyone can read what you publish."
+                          : "Private. Nobody else can see anything."}
                       </p>
                     </div>
                     <button type="button" onClick={toggleVisibility} disabled={busy === "visibility"}>
@@ -385,15 +358,12 @@ export default function PublishingPage({ site, onSiteUpdate }) {
                     </button>
                   </div>
                   <div className="visibility-level">
-                    <span className="atelier-icon">
-                      <Search size={17} />
-                    </span>
                     <div>
-                      <strong>Search discovery</strong>
+                      <strong>Search engines</strong>
                       <p>
                         {site.searchIndexing
-                          ? "Enabled. Eligible published pages may appear in search results."
-                          : "Off. Public links work, but pages request exclusion from search results."}
+                          ? "Allowed. Published pages may appear in search results."
+                          : "Asked not to list your pages. Links still work."}
                       </p>
                     </div>
                     <button
@@ -404,26 +374,24 @@ export default function PublishingPage({ site, onSiteUpdate }) {
                         busy === "search-indexing"
                       }
                     >
-                      {site.searchIndexing ? "Disable indexing" : "Allow indexing"}
+                      {site.searchIndexing ? "Do not allow" : "Allow"}
                     </button>
                   </div>
                   <div className="visibility-streams">
-                    <span><LockKeyhole size={15} /> Streams</span>
-                    {workspace.loading ? <AtelierLoading label="Checking stream visibility…" /> : null}
+                    <span>Subjects</span>
+                    {workspace.loading ? <AtelierLoading label="Checking…" /> : null}
                     {workspace.newsletters.map((newsletter) => (
                       <a href={`/newsletters/${encodeURIComponent(newsletter.id)}`} key={newsletter.id}>
                         <span>{newsletter.name}</span>
                         <strong className={newsletter.siteVisible ? "is-eligible" : ""}>
-                          {newsletter.siteVisible ? "Eligible to publish" : "Private"}
+                          {newsletter.siteVisible ? "Shared" : "Private"}
                         </strong>
-                        <ArrowRight size={14} />
+
                       </a>
                     ))}
                   </div>
                   <p className="visibility-help">
-                    A lesson appears publicly only when the site is public, its stream
-                    is visible, and that lesson is published. Search discovery is a
-                    separate opt-in for eligible public pages.
+                    A lesson is public only when your site is public, its subject is shared and the lesson is published.
                   </p>
                 </article>
               </div>

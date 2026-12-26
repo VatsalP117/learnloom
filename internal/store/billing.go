@@ -547,9 +547,10 @@ func billingStatusProjection(
 	case "paused":
 		return status, "generation_paused", "payment_failed", nil, nil
 	case "canceled":
-		return status, "generation_paused", "subscription_canceled", nil, nil
+		// The free beta limits apply again.
+		return status, "active", "subscription_canceled", nil, nil
 	case "refunded":
-		return status, "generation_paused", "refund_issued", nil, nil
+		return status, "active", "refund_issued", nil, nil
 	default:
 		return "", "", "", nil, fmt.Errorf("unsupported billing status %q", status)
 	}
@@ -679,7 +680,7 @@ func ensureBillingAccountTx(
 		  entitlement_status, current_period_start, current_period_end,
 		  created_at, updated_at
 		)
-		SELECT id, 'none', 'none', 'free', 'generation_paused', $2::timestamptz,
+		SELECT id, 'none', 'none', 'free', 'active', $2::timestamptz,
 		       $2::timestamptz + interval '30 days', $2::timestamptz, $2::timestamptz
 		FROM accounts WHERE id = $1 AND status = 'active'
 		ON CONFLICT (account_id) DO NOTHING

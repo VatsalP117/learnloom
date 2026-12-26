@@ -81,7 +81,7 @@ func (s *Store) RefreshTodayFocus(
 			ReasonCode:     "gentle_reentry",
 			Reason:         fmt.Sprintf("You have been away for %d days. One small step is enough; there is no backlog to clear.", retention.DaysAway),
 			ActionLabel:    firstTextStore(retention.ActionLabel, "Choose one useful step"),
-			ActionURL:      firstTextStore(retention.ActionURL, "/streams"),
+			ActionURL:      firstTextStore(retention.ActionURL, "/reading"),
 			Score:          260,
 			Components:     map[string]int{"reentry": 260},
 		})
@@ -261,22 +261,22 @@ func scoreTodayLesson(candidate todayLessonCandidate, now time.Time) TodayFocus 
 	}
 	reasonCode := "goal_progress"
 	reason := fmt.Sprintf(
-		"This source-grounded lesson fits your %d-minute setting and is aligned with your goal: %s",
+		"This lesson takes about %d minutes and fits your goal: %s",
 		candidate.LessonMinutes,
 		terminalSentence(candidate.LearnerGoal),
 	)
 	if candidate.Progress > 0 {
 		reasonCode = "continue_in_progress"
 		reason = fmt.Sprintf(
-			"Continue from your saved place at %d%% while this model is still fresh.",
+			"You are %d%% of the way through this lesson.",
 			candidate.Progress,
 		)
 	} else if components["pathNeglect"] >= 14 {
 		reasonCode = "return_to_neglected_path"
-		reason = "This path has waited longer than your other active work. Returning now preserves continuity without creating a backlog."
+		reason = "You have not opened this subject for a while."
 	} else if candidate.Relevance == "very_relevant" {
 		reasonCode = "high_relevance"
-		reason = "You marked this path highly relevant, and its prerequisites and evidence are ready."
+		reason = "You said this subject matters a lot to you."
 	}
 	return TodayFocus{
 		Kind:           "lesson",

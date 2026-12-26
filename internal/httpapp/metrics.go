@@ -45,6 +45,8 @@ func apexMetricRoute(requestPath string) string {
 		return "/favicon"
 	case requestPath == socialImagePath:
 		return socialImagePath
+	case requestPath == trialPath:
+		return trialPath
 	case requestPath == "/", requestPath == "/robots.txt",
 		requestPath == "/sitemap.xml", requestPath == "/examples",
 		requestPath == "/marketing", requestPath == "/privacy",

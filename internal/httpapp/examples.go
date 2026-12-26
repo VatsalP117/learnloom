@@ -76,55 +76,38 @@ func renderExamplesDocument(
 	examples []featuredExample,
 	canonical, appOrigin, rootDomain string,
 ) string {
-	const title = "Personal learning examples | Learnloom"
-	const description = "Explore selected public learning homes and source-grounded Knowledge Dossiers created with Learnloom."
-	var body strings.Builder
-	body.WriteString(`<!doctype html><html lang="en"><head><meta charset="utf-8">`)
-	body.WriteString(`<meta name="viewport" content="width=device-width,initial-scale=1">`)
-	body.WriteString(`<link rel="icon" href="/favicon.svg" type="image/svg+xml">`)
-	body.WriteString(renderExamplesHead(
+	const title = "Lessons people have shared | Learnloom"
+	const description = "Public lessons that people have chosen to share from their own Learnloom sites."
+	head := renderExamplesHead(
 		examples,
 		title,
 		description,
 		canonical,
 		rootDomain,
 		strings.TrimSuffix(canonical, "/examples"),
-	))
-	body.WriteString(`<style>` + seoCSS + examplesCSS + `</style></head><body>`)
-	body.WriteString(renderMarketingNav(appOrigin, "/examples"))
-	body.WriteString(`<main><section class="examples-hero"><p class="eyebrow">Learning in public</p><h1>See what sustained curiosity can become.</h1><p>Selected learning homes show how current sources can become connected, source-grounded lessons over time. Every featured learner has chosen both public visibility and search discovery.</p></section>`)
+	)
+	var body strings.Builder
+	body.WriteString(renderPublicStart(head, appOrigin, "/examples"))
+	body.WriteString(`<main><div class="page"><h1>Lessons people have shared</h1><p class="lead">These people chose to make their lessons public. Practice answers are never shared.</p>`)
 	if len(examples) == 0 {
-		body.WriteString(`<section class="examples-empty"><p class="eyebrow">The gallery is being prepared</p><h2>Curated examples will appear here.</h2><p>Public sites are never added automatically. Learnloom features only selected learning homes whose owners have enabled search discovery.</p></section>`)
-	} else {
-		body.WriteString(`<section class="examples-grid" aria-label="Featured learning homes">`)
-		for _, example := range examples {
-			siteOrigin := "https://" + example.Site.Username + "." + rootDomain
-			description := firstReadingText(
-				example.Site.Description,
-				"A public archive of connected, source-grounded learning.",
-			)
-			body.WriteString(`<article class="example-card"><header><p class="eyebrow">Personal learning home</p><h2>` +
-				html.EscapeString(example.Site.DisplayName) + `</h2><p>` +
-				html.EscapeString(description) + `</p><a href="` +
-				html.EscapeString(siteOrigin) + `">Visit ` +
-				html.EscapeString(example.Site.Username+"."+rootDomain) +
-				` <span>↗</span></a></header><div class="example-lessons"><strong>Recent Knowledge Dossiers</strong>`)
-			for _, issue := range example.Issues {
-				issueURL := siteOrigin + "/d/" + url.PathEscape(issue.PublicID) + "/" +
-					url.PathEscape(issue.PublicSlug)
-				body.WriteString(`<a href="` + html.EscapeString(issueURL) + `"><span>` +
-					html.EscapeString(issue.NewsletterName) + `</span><b>` +
-					html.EscapeString(issue.Title) + `</b><i>Read Dossier ↗</i></a>`)
-			}
-			body.WriteString(`</div></article>`)
+		body.WriteString(`<div class="more"><h2>Nothing here yet</h2><p class="lead">Public sites are never added automatically. We only list sites whose owners allow search engines.</p></div>`)
+	}
+	for _, example := range examples {
+		siteOrigin := "https://" + example.Site.Username + "." + rootDomain
+		body.WriteString(`<section class="more"><h2><a href="` + html.EscapeString(siteOrigin) + `">` +
+			html.EscapeString(example.Site.DisplayName) + `</a></h2>`)
+		if about := strings.TrimSpace(example.Site.Description); about != "" {
+			body.WriteString(`<p class="lead">` + html.EscapeString(about) + `</p>`)
+		}
+		for _, issue := range example.Issues {
+			issueURL := siteOrigin + "/d/" + url.PathEscape(issue.PublicID) + "/" +
+				url.PathEscape(issue.PublicSlug)
+			body.WriteString(`<a href="` + html.EscapeString(issueURL) + `">` + html.EscapeString(issue.Title) + `</a>`)
 		}
 		body.WriteString(`</section>`)
 	}
-	body.WriteString(`<section class="seo-cta"><p class="eyebrow">Build your own learning path</p><h2>Let each lesson become part of something larger.</h2><p>Start with a subject. Learnloom can establish the source environment, while you decide privately what you want to share.</p><a class="primary" href="`)
-	body.WriteString(html.EscapeString(strings.TrimRight(appOrigin, "/") + "/sign-up"))
-	body.WriteString(`">Build your learning path <span>↗</span></a></section></main>`)
-	body.WriteString(renderMarketingFooter(appOrigin))
-	body.WriteString(`</body></html>`)
+	body.WriteString(`</div>`)
+	body.WriteString(renderPublicEnd())
 	return body.String()
 }
 
@@ -162,15 +145,3 @@ func renderExamplesHead(
 		`<meta name="twitter:description" content="` + html.EscapeString(description) + `">` +
 		`<script type="application/ld+json">` + string(encoded) + `</script>`
 }
-
-const examplesCSS = `
-.examples-hero{min-height:760px;display:flex;flex-direction:column;justify-content:center;padding:clamp(150px,13vw,190px) max(24px,calc((100vw - 1120px)/2)) 190px;background-image:linear-gradient(90deg,rgba(239,248,250,.9),rgba(239,248,250,.7) 45%,rgba(239,248,250,.08) 75%),linear-gradient(180deg,rgba(235,246,252,.12),rgba(17,36,24,.15)),url("/assets/marketing/learnloom-landscape.avif");background-position:center bottom;background-size:cover;border-bottom:1px solid var(--line)}
-.examples-hero h1{max-width:900px;margin:0 0 30px;font-size:clamp(50px,6.4vw,88px);font-weight:520;line-height:.99;letter-spacing:-.06em}
-.examples-hero>p:not(.eyebrow){max-width:730px;color:#47605a;font-size:20px;line-height:1.7}
-.examples-grid{max-width:1120px;margin:0 auto;padding:clamp(70px,9vw,115px) 24px;display:grid;gap:28px}
-.example-card{display:grid;grid-template-columns:minmax(260px,.7fr) minmax(0,1.3fr);gap:50px;padding:36px;border:1px solid rgba(16,37,33,.14);border-radius:20px;background:#fff}
-.example-card header h2{margin:0 0 15px;font-family:Georgia,serif;font-size:34px;font-weight:500;letter-spacing:-.03em}.example-card header>p:not(.eyebrow){color:#536a64;line-height:1.65}.example-card header>a{display:inline-block;margin-top:18px;color:#1d5d4e;font-size:14px;font-weight:800;text-decoration:none}
-.example-lessons{display:grid;gap:10px}.example-lessons>strong{margin-bottom:5px;font-size:11px;letter-spacing:.08em;text-transform:uppercase}.example-lessons>a{display:grid;grid-template-columns:1fr auto;gap:6px 18px;padding:18px;border-radius:12px;background:#f1f4ee;color:inherit;text-decoration:none}.example-lessons span{color:#557068;font-size:11px;text-transform:uppercase;letter-spacing:.06em}.example-lessons b{grid-column:1/2;font-size:16px;line-height:1.4}.example-lessons i{grid-column:2;grid-row:1/3;align-self:center;color:#397064;font-size:11px;font-style:normal;font-weight:800}
-.examples-empty{max-width:800px;margin:0 auto;padding:120px 24px;text-align:center}.examples-empty h2{font-family:Georgia,serif;font-size:48px;font-weight:500;margin:0 0 20px}.examples-empty>p:last-child{color:#536a64;line-height:1.7}
-@media(max-width:780px){.example-card{grid-template-columns:1fr;padding:24px;gap:34px}.example-lessons>a{grid-template-columns:1fr}.example-lessons i{grid-column:1;grid-row:auto}.examples-hero{min-height:700px;padding:130px 20px 170px;background-image:linear-gradient(180deg,rgba(239,248,250,.76),rgba(239,248,250,.48) 52%,rgba(17,36,24,.18)),url("/assets/marketing/learnloom-landscape-mobile.avif");background-position:center bottom}.examples-hero h1{font-size:48px}}
-`

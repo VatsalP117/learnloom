@@ -16,12 +16,11 @@ func TestBuildResearchPlanPreviewReflectsIntentWithoutInventingSpecificClaims(t 
 		t.Fatalf("preparation range=%d-%d", preview.MinimumMinutes, preview.MaximumMinutes)
 	}
 	if len(preview.InitialConcepts) != 4 ||
-		!strings.Contains(preview.InitialConcepts[0], "large language model evaluation") ||
 		!strings.Contains(preview.InitialConcepts[3], "product claims") {
 		t.Fatalf("concepts=%#v", preview.InitialConcepts)
 	}
-	if !strings.Contains(preview.LikelyFirstTitle, "large language model evaluation") ||
-		!strings.Contains(preview.Objective, "Stress-test") {
+	if !strings.Contains(preview.LikelyFirstTitle, "Large language model evaluation") ||
+		!strings.Contains(preview.Objective, "Test the usual") {
 		t.Fatalf("title=%q objective=%q", preview.LikelyFirstTitle, preview.Objective)
 	}
 }

@@ -9,13 +9,13 @@ import (
 
 type authorityPage struct {
 	Path        string
-	Category    string
 	SchemaType  string
 	Title       string
 	Description string
 	Lead        string
 	Sections    []authoritySection
 	References  []authorityReference
+	Published   string
 	Takeaways   []string
 	Related     []string
 }
@@ -35,9 +35,8 @@ type authorityReference struct {
 var authorityPages = []authorityPage{
 	{
 		Path:        "/guides",
-		Category:    "Learnloom guides",
 		SchemaType:  "CollectionPage",
-		Title:       "Practical guides for learning in an age of information abundance",
+		Title:       "Guides to learning things that stay learned",
 		Description: "Evidence-aware guides for remembering what you read, keeping up with changing fields, and building a personal learning system.",
 		Lead:        "The difficult part of modern learning is not access. It is deciding what deserves attention, turning it into a useful model, and returning to it before it disappears.",
 		Sections: []authoritySection{
@@ -66,7 +65,6 @@ var authorityPages = []authorityPage{
 	},
 	{
 		Path:        "/guides/how-to-remember-what-you-read",
-		Category:    "Guide · Durable learning",
 		SchemaType:  "Article",
 		Title:       "How to remember what you read",
 		Description: "A practical reading workflow using clear intent, explanation, retrieval practice, spacing, application, and a connected learning archive.",
@@ -114,7 +112,7 @@ var authorityPages = []authorityPage{
 				Title: "Use the smallest workflow you can maintain",
 				Paragraphs: []string{
 					"A sustainable reading record can be compact: the question, a mechanism, an example, a limitation, three retrieval prompts, and a source link. The purpose is not to reproduce the article. It is to preserve enough structure to think with the idea again.",
-					"Learnloom's Knowledge Dossiers follow this pattern by combining explanation, evidence, skepticism, practice, and continuity in one lesson. The same structure also works as a manual reading practice.",
+					"You can do all of this on paper. Learnloom lessons follow the same order: they ask you something first, explain it, say where the explanation stops, and ask again a few days later.",
 				},
 			},
 		},
@@ -141,11 +139,10 @@ var authorityPages = []authorityPage{
 			"Retrieve before rereading.",
 			"Reconnect the idea when related material appears.",
 		},
-		Related: []string{"/solutions/remember-what-you-read", "/guides/how-to-build-a-personal-learning-system", "/product/ai-learning-assistant"},
+		Related: []string{"/evidence", "/guides/how-to-build-a-personal-learning-system"},
 	},
 	{
 		Path:        "/guides/how-to-keep-up-with-your-field",
-		Category:    "Guide · Information overload",
 		SchemaType:  "Article",
 		Title:       "How to keep up with your field without reading everything",
 		Description: "A sustainable system for following a changing field using bounded questions, a credible source portfolio, synthesis, and deliberate review.",
@@ -189,7 +186,7 @@ var authorityPages = []authorityPage{
 				Title: "Allow quiet days",
 				Paragraphs: []string{
 					"A healthy learning system does not manufacture novelty. Some days the evidence is repetitive, speculative, or irrelevant to the questions you chose. Doing nothing protects attention and makes the next selected lesson more trustworthy.",
-					"Learnloom uses learning streams and trusted sources to support this bounded approach. Its goal is a worthwhile Dossier, not an obligation to amplify every new item.",
+					"Learnloom works the same way. If your sources have nothing worth a lesson, it does not write one.",
 				},
 			},
 		},
@@ -199,20 +196,19 @@ var authorityPages = []authorityPage{
 			"Monitor broadly but learn selectively.",
 			"Record changes to your model, not every headline.",
 		},
-		Related: []string{"/solutions/keep-up-with-your-field", "/product/trusted-source-learning", "/guides/how-to-remember-what-you-read"},
+		Related: []string{"/guides/how-to-remember-what-you-read", "/guides/how-to-build-a-personal-learning-system"},
 	},
 	{
 		Path:        "/guides/how-to-build-a-personal-learning-system",
-		Category:    "Guide · Personal curriculum",
 		SchemaType:  "Article",
 		Title:       "How to build a personal learning system that compounds",
 		Description: "Design a maintainable personal learning system around intent, trusted inputs, focused synthesis, retrieval, and a useful archive.",
 		Lead:        "A personal learning system should reduce decisions and deepen understanding. If maintaining the system consumes more energy than learning, it has become another collection hobby.",
 		Sections: []authoritySection{
 			{
-				Title: "Choose a small number of learning streams",
+				Title: "Choose a small number of subjects",
 				Paragraphs: []string{
-					"A stream is a sustained question or capability, not an inbox folder. Two to five active streams are usually enough to create variety without fragmenting attention. Give each stream an outcome that can guide depth and selection.",
+					"A subject here is a question you will stay with, not an inbox folder. Two to five at a time are usually enough to give variety without splitting your attention. Give each one an outcome that can guide depth and selection.",
 					"For example, “urban planning” is a category. “Understand how transport, land use, and municipal finance shape housing supply” is a direction. It makes sources and lessons easier to evaluate.",
 				},
 			},
@@ -224,7 +220,7 @@ var authorityPages = []authorityPage{
 				},
 				Bullets: []string{
 					"Intent: what you are trying to understand or become able to do.",
-					"Inputs: the sources and discovery channels allowed into the stream.",
+					"Inputs: the sources and discovery channels allowed in.",
 					"Synthesis: a focused lesson or note that creates a usable model.",
 					"Retrieval: prompts that test whether the model remains available.",
 					"History: a compact record that informs the next learning step.",
@@ -240,15 +236,15 @@ var authorityPages = []authorityPage{
 			{
 				Title: "Let history influence what comes next",
 				Paragraphs: []string{
-					"An archive compounds only when it participates in future learning. Before preparing a new lesson, review what the stream has already covered. Avoid repeating the same introduction unless retrieval shows that reinforcement is needed.",
+					"An archive compounds only when it participates in future learning. Before preparing a new lesson, look at what you have already covered. Avoid repeating the same introduction unless retrieval shows that reinforcement is needed.",
 					"Use history to increase depth, fill prerequisites, compare changed evidence, and revisit important mechanisms with new examples. This is the difference between storing lessons and maintaining a curriculum.",
 				},
 			},
 			{
 				Title: "Review the system, not just the content",
 				Paragraphs: []string{
-					"Once a month, ask which streams produced useful changes in understanding, which sources created signal, and which routines caused friction. Pause streams that no longer serve a real question. Remove noisy inputs. Shorten the lesson format if it is not sustainable.",
-					"Learnloom automates parts of this loop through recurring learning streams, Knowledge Dossiers, Learning History, retrieval practice, and a personal archive. The design principle remains useful even when the workflow is entirely manual: every component should help decide, understand, remember, or return.",
+					"Once a month, ask which subjects produced useful changes in understanding, which sources created signal, and which routines caused friction. Pause subjects that no longer serve a real question. Remove noisy inputs. Shorten the lesson format if it is not sustainable.",
+					"Learnloom does parts of this for you: it finds sources, writes short lessons from them, and asks you about them later. The rule holds without it too. Every part of your system should help you decide, understand, remember, or return.",
 				},
 			},
 		},
@@ -258,125 +254,130 @@ var authorityPages = []authorityPage{
 			"Promote only understood material into the durable archive.",
 			"Use prior learning to select and shape the next lesson.",
 		},
-		Related: []string{"/solutions/build-a-personal-learning-curriculum", "/guides/how-to-remember-what-you-read", "/how-learnloom-works"},
-	},
-	{
-		Path:        "/how-learnloom-works",
-		Category:    "Product transparency",
-		SchemaType:  "Article",
-		Title:       "How Learnloom turns current sources into a learning practice",
-		Description: "A transparent explanation of Learnloom's learning streams, source handling, Knowledge Dossiers, quality checks, history, retrieval, and publishing controls.",
-		Lead:        "Learnloom is designed around a simple responsibility: maintain the loop between what is changing in the world and what one learner is trying to understand over time.",
-		Sections: []authoritySection{
-			{
-				Title: "1. The learner defines the intent",
-				Paragraphs: []string{
-					"A learning stream begins with a topic or question, current level, desired outcome, lesson length, schedule, and source policy. These are instructional constraints, not profile decoration. They determine what material is relevant and how deeply it should be explained.",
-					"When source discovery is available, a topic is enough to begin: Learnloom searches for candidate sources, safely validates readable material, and builds a bounded evidence set. Learners can instead provide only sources they trust or let Learnloom fill gaps around those sources.",
-				},
-			},
-			{
-				Title: "2. Sources remain an explicit boundary",
-				Paragraphs: []string{
-					"A stream can include articles, publications, websites, and RSS or Atom feeds. Learnloom safely fetches public source material, follows bounded redirects, rejects private network targets, and records canonical source information.",
-					"Source provenance remains visible in the finished Dossier. Generated prose is not presented as a replacement for the underlying evidence, and important claims should be checked against the linked material.",
-				},
-			},
-			{
-				Title: "3. A Dossier is prepared as a lesson",
-				Paragraphs: []string{
-					"The system selects a coherent learning opportunity rather than producing an unrelated summary for every item. A Knowledge Dossier can include an objective, central mechanism, prerequisites, synthesis across sources, a worked example, skeptical review, misconception, retrieval questions, and practical application.",
-					"Optional AI Exploration is labeled separately because analogies, deductions, and scenarios can extend beyond sourced claims. The distinction is intended to preserve epistemic clarity without preventing useful speculation.",
-				},
-			},
-			{
-				Title: "4. Quality and failure remain visible",
-				Paragraphs: []string{
-					"Preparation passes through explicit curation, research, teaching, skepticism, practice, and editorial validation stages. The service records generation attempts and classifies failures so work can be retried safely without pretending that every run succeeds.",
-					"Model output can still be wrong. Quality gates, citations, and structured review reduce risk but do not make generated content authoritative. Learnloom is a learning aid, not a substitute for professional judgment or primary evidence.",
-				},
-			},
-			{
-				Title: "5. Completed learning becomes history",
-				Paragraphs: []string{
-					"A completed Dossier contributes a bounded record of concepts, objective, sources, summary, and recall prompts. Later lessons can use that history to avoid repetitive introductions, restore prerequisites, increase depth, or revisit an important idea.",
-					"The product's unit of value is therefore not one generated answer. It is the sequence: a changing information environment becoming a more coherent personal curriculum.",
-				},
-			},
-			{
-				Title: "6. The learner controls delivery and visibility",
-				Paragraphs: []string{
-					"Dossiers live in the authenticated learning archive and can be delivered by email as a prompt. Learners may also claim a personal subdomain and choose whether the site, individual streams, and individual Dossiers are public.",
-					"Private and hidden material is excluded from public reading routes. Empty public archives are kept out of search indexing until they contain a published Dossier.",
-				},
-			},
-		},
-		Takeaways: []string{
-			"The learner controls the intent and source environment.",
-			"Dossiers are structured lessons, not one-click summaries.",
-			"Citations, limitations, and generated exploration remain distinguishable.",
-			"Learning History makes later lessons part of a sequence.",
-		},
-		Related: []string{"/product/ai-learning-assistant", "/product/trusted-source-learning", "/editorial-principles"},
+		Related: []string{"/guides/how-to-remember-what-you-read", "/evidence"},
 	},
 	{
 		Path:        "/editorial-principles",
-		Category:    "Trust and editorial standards",
 		SchemaType:  "Article",
-		Title:       "Learnloom's editorial principles",
-		Description: "The principles Learnloom uses for source provenance, useful synthesis, uncertainty, AI exploration, attention protection, and learner control.",
-		Lead:        "A learning system earns trust by making its boundaries visible. These principles guide how Learnloom selects, explains, qualifies, and publishes generated lessons.",
+		Title:       "How we write lessons, and what they are not",
+		Description: "How Learnloom writes its reading lessons from sources, marks what goes beyond them, and what it cannot promise.",
+		Lead:        "Reading lessons are written by AI from sources you can open. These are the rules we hold them to.",
 		Sections: []authoritySection{
 			{
-				Title: "Preserve provenance",
-				Paragraphs: []string{
-					"Every Dossier should make its source set inspectable. Titles, publishers, and canonical links remain attached so a learner can verify important claims, understand the information boundary, and continue into the original material.",
-				},
+				Title:      "You can check every lesson",
+				Paragraphs: []string{"Each lesson lists the sources it used, and numbers in the text show which source a sentence came from. The original always matters more than our account of it."},
 			},
 			{
-				Title: "Optimize for understanding, not compression",
-				Paragraphs: []string{
-					"Shorter is useful only when the mechanism, evidence, and uncertainty survive. A Dossier should create a usable explanation through context, examples, skepticism, and retrieval rather than merely restating source conclusions in fewer words.",
-				},
+				Title:      "No lesson is better than a weak one",
+				Paragraphs: []string{"A schedule is not a quota. When your sources say nothing new, or do not support a lesson, we wait and tell you so."},
 			},
 			{
-				Title: "Do not manufacture novelty",
-				Paragraphs: []string{
-					"A schedule is a learning rhythm, not a quota for content. When available material is repetitive, weakly supported, or irrelevant to the learner's intent, protecting attention is more valuable than forcing another lesson.",
-				},
+				Title:      "Doubt stays in",
+				Paragraphs: []string{"Lessons say what the sources do not show and where good accounts disagree. Clear writing is not a sign that something is settled."},
 			},
 			{
-				Title: "Make uncertainty legible",
-				Paragraphs: []string{
-					"Explanations should identify assumptions, limitations, and credible competing accounts. Confidence should follow the evidence. Clear prose must not be mistaken for settled knowledge.",
-				},
+				Title:      "Ideas beyond the sources are marked",
+				Paragraphs: []string{"You can turn on extra ideas, such as comparisons and what-if cases. They are always labelled, because the sources do not back them."},
 			},
 			{
-				Title: "Separate evidence from exploration",
-				Paragraphs: []string{
-					"Analogies, deductions, scenarios, and experiments can support learning, but they may extend beyond cited sources. Learnloom labels optional AI Exploration so learners can distinguish sourced synthesis from synthetic extension.",
-				},
+				Title:      "You decide who sees it",
+				Paragraphs: []string{"Everything is private until you publish it. Publishing one lesson does not publish the others, and your practice answers can never be published."},
 			},
 			{
-				Title: "Respect learner control",
+				Title: "It can still be wrong",
 				Paragraphs: []string{
-					"Learners choose their intent, source policy, delivery, AI Exploration setting, and publication visibility. Private material must remain private, and public visibility should not silently expose hidden streams or Dossiers.",
-				},
-			},
-			{
-				Title: "Treat generated work as fallible",
-				Paragraphs: []string{
-					"Models can omit context, misunderstand sources, and produce incorrect statements. Quality checks and source links reduce but do not remove that risk. Important claims should be verified, and product language should never imply infallibility.",
+					"We check lessons automatically before you see them. That lowers the number of mistakes. It does not remove them. Do not rely on a lesson for medical, legal or financial decisions.",
+					"The practice questions were also written with AI, and no outside expert has reviewed them yet. When we mark your answer wrong, you can tell us you disagree, and a person reads it.",
 				},
 			},
 		},
 		Takeaways: []string{
-			"Sources remain visible.",
-			"Attention is protected from forced output.",
-			"Uncertainty and synthetic exploration are labeled.",
-			"Learners retain control over privacy and publication.",
+			"Sources are listed, so you can check.",
+			"We would rather wait than fill a gap.",
+			"Lessons can be wrong.",
 		},
-		Related: []string{"/how-learnloom-works", "/product/trusted-source-learning", "/compare/ai-summaries"},
+		Related: []string{"/evidence", "/guides"},
+	},
+	{
+		Path:        "/evidence",
+		SchemaType:  "Article",
+		Published:   "2026-12-26",
+		Title:       "The evidence, and where it stops",
+		Description: "The studies behind Learnloom, what each one tested, and what we have not shown yet.",
+		Lead:        "Learnloom is built on four findings. None of them tested Learnloom. Here is what each one shows and what it does not.",
+		Sections: []authoritySection{
+			{
+				Title: "Trying first helps, even when you get it wrong",
+				Paragraphs: []string{
+					"Sinha and Kapur put together 53 studies that compared trying a problem before being taught with being taught first. Trying first came out ahead, by a moderate amount (g = 0.36). That is why we ask before we explain.",
+					"The limit: the effect was weaker, or went the other way, for young children.",
+				},
+			},
+			{
+				Title: "Getting the answer from AI can leave you worse off",
+				Paragraphs: []string{
+					"Bastani and colleagues gave students an ordinary AI chat tool while they practised mathematics. Once it was taken away, those students scored 17% lower than students who never had it. That is why we ask for your own answer before we show ours.",
+					"The limit: this was one school in Turkey, and one subject.",
+				},
+			},
+			{
+				Title: "A tutor built for learning can beat a good class",
+				Paragraphs: []string{
+					"Kestin and colleagues compared an AI tutor, designed around how people learn, with an active class. Students learned more with the tutor, in less time. So AI is not the problem by itself. What it asks you to do matters.",
+					"The limit: 194 students in one physics course at Harvard. The tutor was made for that course, and it was not ours.",
+				},
+			},
+			{
+				Title: "Recalling something on several separate days keeps it",
+				Paragraphs: []string{
+					"Dunlosky and colleagues describe studies where people recalled material until they got it right, then did it again on later days. They still knew more of it weeks afterwards. That is why a skill comes back after 2, 7 and 30 days.",
+					"The limit: most of this work used definitions. Judging a new situation is harder to learn, and we use new problems each time, which those studies mostly did not.",
+				},
+			},
+			{
+				Title: "What we have not shown",
+				Paragraphs: []string{
+					"We do not know yet whether Learnloom is faster than studying the ordinary way. We believe it can be, because it skips what you already know. That is a belief, not a result.",
+					"We measure one thing: how many skills people first got wrong and then solved alone, on a new problem, 30 days later, for each hour they spent. When enough people have done that, we will compare it with ordinary study and publish the answer, including if we lose.",
+				},
+			},
+			{
+				Title: "What we will not tell you",
+				Bullets: []string{
+					"That learning can be effortless. The effort is part of what makes it last.",
+					"That you can skip the days in between.",
+					"That a tutor lifts everyone by two standard deviations. That claim is famous, and later work has not repeated it.",
+				},
+			},
+		},
+		References: []authorityReference{
+			{
+				Title:    "When Problem Solving Followed by Instruction Works",
+				Citation: "Sinha and Kapur, Review of Educational Research, 2021.",
+				URL:      "https://ouci.dntb.gov.ua/works/4KnMgZq7",
+			},
+			{
+				Title:    "Generative AI without guardrails can harm learning",
+				Citation: "Bastani and colleagues, PNAS, 2025.",
+				URL:      "https://ideas.repec.org/a/nas/journl/v122y2025pe2422633122.html",
+			},
+			{
+				Title:    "AI tutoring outperforms in-class active learning",
+				Citation: "Kestin and colleagues, Scientific Reports, 2025.",
+				URL:      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12179260/",
+			},
+			{
+				Title:    "Successive relearning",
+				Citation: "Dunlosky, Greve, Badali, Wissman and Rawson.",
+				URL:      "https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-successive-relearning-dunlosky-greve-badali-wissman-rawson.pdf",
+			},
+		},
+		Takeaways: []string{
+			"The method rests on published studies.",
+			"Each study has limits, listed beside it.",
+			"Our own effect is not proven yet.",
+		},
+		Related: []string{"/guides/how-to-remember-what-you-read", "/editorial-principles"},
 	},
 }
 
@@ -408,18 +409,10 @@ func (s *Server) renderAuthorityPage(
 
 func renderAuthorityDocument(page authorityPage, canonical, appOrigin string) string {
 	var body strings.Builder
-	body.WriteString(`<!doctype html><html lang="en"><head><meta charset="utf-8">`)
-	body.WriteString(`<meta name="viewport" content="width=device-width,initial-scale=1">`)
-	body.WriteString(`<link rel="icon" href="/favicon.svg" type="image/svg+xml">`)
-	body.WriteString(renderAuthorityHead(
-		page,
-		canonical,
-		strings.TrimSuffix(canonical, page.Path),
-	))
-	body.WriteString(`<style>` + seoCSS + authorityCSS + `</style></head><body>`)
-	body.WriteString(renderMarketingNav(appOrigin, page.Path))
-	body.WriteString(`<main><article class="authority-article"><header class="authority-hero"><p class="eyebrow">` + html.EscapeString(page.Category) + `</p><h1>` + html.EscapeString(page.Title) + `</h1><p>` + html.EscapeString(page.Lead) + `</p></header>`)
-	body.WriteString(`<div class="authority-layout"><div class="authority-body">`)
+	head := renderAuthorityHead(page, canonical, strings.TrimSuffix(canonical, page.Path))
+	body.WriteString(renderPublicStart(head, appOrigin, page.Path))
+	body.WriteString(`<main><article class="page"><h1>` + html.EscapeString(page.Title) +
+		`</h1><p class="lead">` + html.EscapeString(page.Lead) + `</p><div class="columns"><div class="text">`)
 	for _, section := range page.Sections {
 		body.WriteString(`<section><h2>` + html.EscapeString(section.Title) + `</h2>`)
 		for _, paragraph := range section.Paragraphs {
@@ -435,7 +428,7 @@ func renderAuthorityDocument(page authorityPage, canonical, appOrigin string) st
 		body.WriteString(`</section>`)
 	}
 	if len(page.References) > 0 {
-		body.WriteString(`<section class="authority-sources"><h2>Research references</h2><ol>`)
+		body.WriteString(`<section><h2>Studies</h2><ol>`)
 		for _, reference := range page.References {
 			body.WriteString(`<li><a href="` + html.EscapeString(reference.URL) +
 				`" rel="external">` + html.EscapeString(reference.Title) +
@@ -443,22 +436,18 @@ func renderAuthorityDocument(page authorityPage, canonical, appOrigin string) st
 		}
 		body.WriteString(`</ol></section>`)
 	}
-	body.WriteString(`</div><aside><p class="eyebrow">Key takeaways</p><ul>`)
+	body.WriteString(`</div><aside class="short"><h2>In short</h2><ul>`)
 	for _, takeaway := range page.Takeaways {
-		body.WriteString(`<li><span>✓</span>` + html.EscapeString(takeaway) + `</li>`)
+		body.WriteString(`<li>` + html.EscapeString(takeaway) + `</li>`)
 	}
-	body.WriteString(`</ul></aside></div></article><section class="seo-section related authority-related"><p class="eyebrow">Continue exploring</p><h2>Put the ideas into practice</h2><div>`)
+	body.WriteString(`</ul></aside></div><nav class="more" aria-label="Read next"><h2>Read next</h2>`)
 	for _, path := range page.Related {
-		title, ok := publicPageTitle(path)
-		if ok {
-			body.WriteString(`<a href="` + html.EscapeString(path) + `"><span>` + html.EscapeString(title) + `</span><b>↗</b></a>`)
+		if related, ok := authorityPageForPath(path); ok {
+			body.WriteString(`<a href="` + html.EscapeString(path) + `">` + html.EscapeString(related.Title) + `</a>`)
 		}
 	}
-	body.WriteString(`</div></section><section class="seo-cta"><p class="eyebrow">A learning system that maintains the loop</p><h2>Turn the method into a practice.</h2><p>Give Learnloom a subject. It can establish the source environment and let each lesson build on the last—or follow only the sources you choose.</p><a class="primary" href="`)
-	body.WriteString(html.EscapeString(strings.TrimRight(appOrigin, "/") + "/sign-up"))
-	body.WriteString(`">Build your learning path <span>↗</span></a></section></main>`)
-	body.WriteString(renderMarketingFooter(appOrigin))
-	body.WriteString(`</body></html>`)
+	body.WriteString(`</nav></article>`)
+	body.WriteString(renderPublicEnd())
 	return body.String()
 }
 
@@ -474,7 +463,7 @@ func renderAuthorityHead(page authorityPage, canonical, apexOrigin string) strin
 		"description":      page.Description,
 		"mainEntityOfPage": canonical,
 		"datePublished":    "2026-07-29",
-		"dateModified":     "2026-07-29",
+		"dateModified":     "2026-12-26",
 		"author": map[string]any{
 			"@type": "Organization",
 			"name":  "Learnloom",
@@ -488,6 +477,9 @@ func renderAuthorityHead(page authorityPage, canonical, apexOrigin string) strin
 	}
 	if len(citations) > 0 {
 		schema["citation"] = citations
+	}
+	if page.Published != "" {
+		schema["datePublished"] = page.Published
 	}
 	encoded, _ := json.Marshal(schema)
 	title := page.Title + " | Learnloom"
@@ -508,30 +500,3 @@ func renderAuthorityHead(page authorityPage, canonical, apexOrigin string) strin
 		`<meta name="twitter:description" content="` + html.EscapeString(page.Description) + `">` +
 		`<script type="application/ld+json">` + string(encoded) + `</script>`
 }
-
-func publicPageTitle(path string) (string, bool) {
-	if page, ok := seoPageForPath(path); ok {
-		return page.Title, true
-	}
-	if page, ok := authorityPageForPath(path); ok {
-		return page.Title, true
-	}
-	return "", false
-}
-
-const authorityCSS = `
-.authority-article{max-width:none;margin:0;padding:0 0 40px}
-.authority-hero{max-width:none;min-height:760px;display:flex;flex-direction:column;justify-content:center;padding:clamp(150px,13vw,190px) max(24px,calc((100vw - 1120px)/2)) 190px;border-bottom:1px solid var(--line);background-image:linear-gradient(90deg,rgba(239,248,250,.9) 0%,rgba(239,248,250,.7) 45%,rgba(239,248,250,.08) 75%),linear-gradient(180deg,rgba(235,246,252,.12),rgba(17,36,24,.15)),url("/assets/marketing/learnloom-landscape.avif");background-position:center bottom;background-size:cover}
-.authority-hero h1{max-width:920px;font-size:clamp(50px,6.4vw,88px);font-weight:520;line-height:.99;letter-spacing:-.06em;margin:0 0 30px}
-.authority-hero>p:not(.eyebrow){max-width:760px;color:#47605a;font-size:20px;line-height:1.7}
-.authority-layout{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,720px) minmax(230px,1fr);gap:clamp(50px,8vw,100px);align-items:start;padding:clamp(70px,8vw,100px) 24px 0}
-.authority-body section{padding:0 0 58px;margin:0 0 58px;border-bottom:1px solid rgba(16,37,33,.13)}
-.authority-body h2{font-family:Georgia,serif;font-size:clamp(32px,4vw,46px);font-weight:500;line-height:1.15;letter-spacing:-.03em;margin:0 0 24px}
-.authority-body p{font-family:Georgia,serif;font-size:19px;line-height:1.82;color:#354f48;margin:0 0 20px}
-.authority-body ul{padding:8px 0 0 25px}.authority-body li{padding:5px 0;color:#354f48;font-size:16px;line-height:1.65}
-.authority-sources ol{padding-left:24px}.authority-sources li{padding:9px 0 13px 6px}.authority-sources a{display:block;color:#1d5d4e;font-weight:750;line-height:1.45}.authority-sources span{display:block;color:#60736e;font-size:14px;line-height:1.5;margin-top:4px}
-.authority-layout aside{position:sticky;top:30px;padding:27px;border:1px solid rgba(16,37,33,.14);border-radius:17px;background:#eef3eb}
-.authority-layout aside ul{list-style:none;margin:0;padding:0}.authority-layout aside li{display:flex;gap:11px;padding:13px 0;border-bottom:1px solid rgba(16,37,33,.11);font-size:14px;line-height:1.5}.authority-layout aside li:last-child{border:0}.authority-layout aside span{color:#397064;font-weight:900}
-.authority-related{padding-top:80px}
-@media(max-width:780px){.authority-hero{min-height:700px;padding:130px 20px 170px;background-image:linear-gradient(180deg,rgba(239,248,250,.76),rgba(239,248,250,.48) 52%,rgba(17,36,24,.18)),url("/assets/marketing/learnloom-landscape-mobile.avif");background-position:center bottom}.authority-layout{grid-template-columns:1fr;padding-top:55px}.authority-layout aside{position:static;grid-row:1}.authority-body p{font-size:18px}.authority-hero h1{font-size:46px}}
-`

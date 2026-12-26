@@ -1,0 +1,50 @@
+.loom-landing { padding-bottom: 0; overflow-x: clip; }
+.loom-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 40px clamp(40px, 6vw, 96px);
+  padding: clamp(20px, 6vh, 72px) 0 clamp(48px, 8vh, 88px);
+}
+.loom-hero h1:not(.loom-question) { font-size: clamp(46px, 6.4vw, 88px); }
+.loom-try { padding: clamp(22px, 2.6vw, 36px); border-radius: 12px; background: var(--sheet); }
+.loom-try:focus { outline: none; }
+.loom-hero:not(.loom-hero-started) .loom-question { font-size: clamp(21px, 1.75vw, 25px); line-height: 1.34; letter-spacing: -0.02em; }
+.loom-hero:not(.loom-hero-started) textarea {
+  min-height: 96px;
+  margin-top: 20px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+  font-size: 20px;
+}
+.loom-hero:not(.loom-hero-started) .loom-sure legend { float: none; margin-bottom: 8px; }
+.loom-hero-started { display: block; }
+.loom-hero-started .loom-try { padding: 0; background: none; }
+.loom-carry { max-width: 44em; margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 21px; color: var(--ink-soft); }
+
+.loom-threads { margin: 0 calc(-1 * clamp(20px, 5vw, 72px)); }
+.loom-story { max-width: 1200px; margin: 0 auto; }
+.loom-story > section { padding: clamp(72px, 12vh, 128px) 0 0; scroll-margin-top: 12px; }
+.loom-story h2 { max-width: 15em; font-size: clamp(32px, 4vw, 52px); font-weight: 400; line-height: 1.08; letter-spacing: -0.04em; text-wrap: balance; }
+.loom-story h3 { width: fit-content; margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.015em; }
+.loom-story h2 + .loom-quiet { margin-top: 36px; }
+.loom-story .loom-cloth { margin-top: 36px; }
+.loom-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 72px; margin: 52px 0 0; padding: 28px 0 0; border-top: 1px solid var(--line); list-style: none; }
+.loom-days li { display: grid; align-content: start; gap: 4px; color: var(--ink-soft); }
+.loom-days b { font-size: 21px; }
+.loom-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 64px 72px; }
+.loom-pair .loom-link { display: inline-block; margin-top: 12px; }
+.loom-foot { max-width: 1200px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; margin: clamp(72px, 12vh, 128px) auto 0; padding: 28px 0 44px; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 16px; }
+.loom-foot nav { display: flex; flex-wrap: wrap; gap: 4px 26px; }
+.loom-foot a { padding: 6px 0; text-decoration: none; }
+.loom-foot a:hover { color: var(--ink); }
+
+@media (max-width: 900px) {
+  .loom-hero, .loom-pair { grid-template-columns: minmax(0, 1fr); }
+  .loom-days { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .loom-landing .loom-wide { display: none; }
+}

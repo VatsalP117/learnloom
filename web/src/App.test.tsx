@@ -34,18 +34,18 @@ describe("primary app routes", () => {
   });
 
   it.each([
-    ["/", "Your learning practice"],
-    ["/streams", "Learning streams"],
-    ["/library", "Your lasting archive"],
-    ["/review", "Spaced retrieval"],
-    ["/publishing", "Share deliberately"],
+    ["/reading", "Read about anything."],
+    ["/streams", "Read about anything."],
+    ["/library", "Read about anything."],
+    ["/review", "Answer from memory"],
+    ["/publishing", "Public site"],
   ])("renders %s without the route-level loader", (pathname, expected) => {
     window.location.pathname = pathname;
 
     const markup = renderToStaticMarkup(<AppGraph />);
 
     expect(markup).toContain(expected);
-    expect(markup).not.toContain("Preparing this space");
+    expect(markup).not.toContain("calm-loader");
   });
 
   it("routes /settings through the lazy Settings chunk fallback", () => {
@@ -55,8 +55,8 @@ describe("primary app routes", () => {
 
     // Server rendering cannot resolve the lazy chunk, so the Suspense
     // fallback stands in; a real browser resolves it and shows the page.
-    expect(markup).toContain("Preparing this space");
-    expect(markup).not.toContain("Prompts & recaps");
+    expect(markup).toContain("Opening…");
+    expect(markup).not.toContain("Free beta");
   });
 
   it("renders the App wrapper fallback while the app graph chunk loads", () => {
@@ -65,7 +65,7 @@ describe("primary app routes", () => {
 
     // The wrapper carries only the lazy import boundary, so server rendering
     // shows the Suspense fallback instead of any authenticated page.
-    expect(markup).toContain("Preparing your workspace");
-    expect(markup).not.toContain("Your learning practice");
+    expect(markup).toContain("Opening Learnloom…");
+    expect(markup).not.toContain("Read about anything.");
   });
 });

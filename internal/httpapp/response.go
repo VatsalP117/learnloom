@@ -172,7 +172,7 @@ func writeStoreError(response http.ResponseWriter, err error) {
 	case errors.Is(err, store.ErrQuotaExceeded):
 		writeProblem(response, http.StatusTooManyRequests, "quota_exceeded", "The Account quota has been reached.")
 	case errors.Is(err, store.ErrEntitlementRequired):
-		writeProblem(response, http.StatusPaymentRequired, "entitlement_required", "Your generation allowance is unavailable. Your existing learning remains accessible.")
+		writeProblem(response, http.StatusPaymentRequired, "entitlement_required", "You have reached a limit of the free beta: 3 subjects, and 60 lessons in 30 days. Everything you already have stays available.")
 	default:
 		writeProblem(response, http.StatusBadRequest, "invalid_request", err.Error())
 	}

@@ -80,7 +80,7 @@ describe("HostedApp authentication routes", () => {
     const markup = renderToStaticMarkup(<HostedApp />);
 
     expect(markup).toContain('class="calm-loader calm-loader-screen"');
-    expect(markup).not.toContain('class="custom-auth-shell"');
+    expect(markup).not.toContain('class="loom auth-page"');
   });
 
   it("keeps the same calm screen while the signed-in profile is loading", () => {
@@ -97,8 +97,8 @@ describe("HostedApp authentication routes", () => {
 
     const markup = renderToStaticMarkup(<HostedApp />);
 
-    expect(markup).toContain("Preparing your workspace");
+    expect(markup).toContain("Opening Learnloom");
     expect(markup).toContain('class="calm-loader calm-loader-screen"');
-    expect(markup).not.toContain('class="custom-auth-shell"');
+    expect(markup).not.toContain('class="loom auth-page"');
   });
 });

@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/VatsalP117/learnloom/internal/source"
@@ -108,25 +109,25 @@ func (s *Server) previewSourcePortfolio(
 func buildResearchPlanPreview(topic, learnerGoal, learnerLevel string) researchPlanPreview {
 	topic = truncatePreviewText(strings.TrimSpace(topic), 90)
 	goal := truncatePreviewText(strings.TrimSpace(learnerGoal), 90)
-	objective := "Explain the core mechanisms, test the evidence, and recognize important limitations."
+	objective := "Explain how it works, check the evidence, and know its limits."
 	switch learnerLevel {
 	case "beginner":
-		objective = "Build a clear vocabulary, explain the basic mechanism, and avoid the most common misconceptions."
+		objective = "Learn the basics, how it works, and the usual mistakes."
 	case "advanced":
-		objective = "Stress-test the dominant model, compare competing evidence, and identify consequential edge cases."
+		objective = "Test the usual explanation, compare the evidence, and find where it fails."
 	}
-	application := "Practical applications and failure modes"
+	application := "Where it is useful and where it fails"
 	if goal != "" {
-		application = "Apply the model to: " + goal
+		application = "Using it to: " + goal
 	}
 	return researchPlanPreview{
 		InitialConcepts: []string{
-			"Foundations and boundaries of " + topic,
-			"Core mechanisms and causal relationships",
-			"Evidence quality and counterarguments",
+			"What it is and what it is not",
+			"How it works",
+			"How good the evidence is, and who disagrees",
 			application,
 		},
-		LikelyFirstTitle: "Build a working model of " + topic,
+		LikelyFirstTitle: upperFirst(topic),
 		Objective:        objective,
 		MinimumMinutes:   5,
 		MaximumMinutes:   15,
@@ -139,4 +140,12 @@ func truncatePreviewText(value string, maximum int) string {
 	}
 	runes := []rune(value)
 	return strings.TrimSpace(string(runes[:maximum-1])) + "…"
+}
+
+func upperFirst(value string) string {
+	first, size := utf8.DecodeRuneInString(value)
+	if size == 0 {
+		return value
+	}
+	return string(unicode.ToUpper(first)) + value[size:]
 }

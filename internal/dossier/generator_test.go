@@ -173,7 +173,7 @@ func TestGeneratorProducesValidatedArtifact(t *testing.T) {
 	}
 	if result.Artifact.Dossier.Date != "2026-07-19" ||
 		result.Artifact.Dossier.Quality.Score < 90 ||
-		!strings.Contains(result.Artifact.Markdown, "## Source Index") ||
+		!strings.Contains(result.Artifact.Markdown, "## Sources") ||
 		!strings.Contains(result.Artifact.HTML, "Retrieval and feedback") {
 		t.Fatalf("unexpected result: %#v", result.Artifact.Dossier)
 	}

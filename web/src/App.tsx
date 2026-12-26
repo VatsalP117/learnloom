@@ -28,7 +28,7 @@ export default function App({
     return <Suspense fallback={null}><PracticeApp /></Suspense>;
   }
   return (
-    <Suspense fallback={<CalmLoader label="Preparing your workspace…" />}>
+    <Suspense fallback={<CalmLoader label="Opening Learnloom…" />}>
       <AppGraph
         capabilities={capabilities}
         site={site}

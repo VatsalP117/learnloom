@@ -4,7 +4,8 @@ import { ClothCanvas } from "./Cloth";
 import {
   confidenceWord, formatDay, formatMinutes, localDay, receiptTitle, splitQuote, weaveLabels, weavesOf,
 } from "./clothData";
-import { Bar, MainNav, Problem } from "./PracticeApp";
+import { Bar, MainNav } from "./Bar";
+import { Problem } from "./PracticeApp";
 import { saveReceiptImage } from "./receiptImage";
 import type { Receipt, ReceiptSide } from "./types";
 
@@ -27,7 +28,7 @@ export default function ReceiptPage({ skillId }: { skillId: string }) {
 
   return (
     <>
-      <Bar><MainNav /></Bar>
+      <Bar><MainNav active="Skills" /></Bar>
       <main className="loom-main loom-session">
         {error ? (
           <Problem title="There is no receipt here yet." message="You get one when you solve a skill with no help at day 30." onRetry={() => { setError(""); load(); }} />

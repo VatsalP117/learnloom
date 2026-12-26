@@ -1,16 +1,3 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  Check,
-  Clock3,
-  Globe,
-  Plus,
-  Sparkles,
-  Target,
-  Trash2,
-  X,
-} from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import LearningShell from "./LearningShell";
 import { apiJSON } from "./api";
@@ -40,9 +27,9 @@ const topicIdeas = [
   "The economics of clean energy",
 ];
 const steps = [
-  { number: 1, label: "Learning intent" },
+  { number: 1, label: "Subject" },
   { number: 2, label: "Sources" },
-  { number: 3, label: "Preview & begin" },
+  { number: 3, label: "Check and start" },
 ];
 
 interface SourceValidation {
@@ -136,7 +123,7 @@ export default function NewsletterCreate({ sourceDiscovery = false }) {
       const restoredStep = Math.max(1, Math.min(3, draft.step));
       setStep(restoredStep);
       setDraftStatus(seeded
-        ? "Started from a public path; this setup stays private until you create it."
+        ? "Started from a shared subject. Nothing is saved to your account until you start it."
         : `Restored setup saved ${formatDraftTime(draft.updatedAt)}.`);
       setDraftReady(true);
       if (restoredStep === 3 && sourceDiscovery && values.sourceMode !== "provided" && values.topic) {
@@ -444,89 +431,88 @@ export default function NewsletterCreate({ sourceDiscovery = false }) {
     } catch {
       // Leaving remains available even if the best-effort discard cannot sync.
     }
-    window.location.assign("/streams");
+    window.location.assign("/reading");
   }
 
   return (
-    <LearningShell active="streams" redesigned>
-      <section className="atelier-page create-page">
+    <LearningShell active="Reading">
+      <section className="loom-page create-page">
         <div className="create-inner">
-          <a className="atelier-back" href="/streams"><ArrowLeft size={14} /> Back to your streams</a>
+          <a className="loom-back" href="/reading">Back to reading</a>
           <section className="create-heading">
-            <p className="atelier-eyebrow">Create a learning stream</p>
-            <h1>{step === 1 ? "What should become clearer?" : step === 2 ? "Where should we learn from?" : "Preview your learning path."}</h1>
+            <h1>{step === 1 ? "What do you want to read about?" : step === 2 ? "Where should it come from?" : "Check it before we start."}</h1>
             <p>
               {step === 1
-                ? "Start with a subject or question. You can be broad; Learnloom will build continuity over time."
+                ? "Name a subject or a question. It can be broad. Each lesson follows on from the last one."
                 : step === 2
-                  ? "Choose the information environment Learnloom should curate for you."
-                  : "See how Learnloom will build the evidence base, then choose how much control you want."}
+                  ? "Every lesson is written from sources you can open. You can let us find them or name your own."
+                  : "This is where we would start. Choose how long the lessons are and when they come."}
             </p>
           </section>
 
           {attribution && !attributionDismissed ? (
             <aside className="starting-path-banner" role="note">
-              <Sparkles size={16} aria-hidden="true" />
+
               <p>
                 Starting from{" "}
                 <a href={attribution.canonicalUrl} target="_blank" rel="noopener noreferrer">
                   {attribution.title}
                 </a>
-                , a public path by {attribution.ownerName}.
+                , shared by {attribution.ownerName}.
               </p>
               <button
                 type="button"
-                aria-label="Dismiss starting path attribution"
+                aria-label="Dismiss this note"
                 onClick={() => setAttributionDismissed(true)}
               >
-                <X size={14} />
+
               </button>
             </aside>
           ) : null}
 
-          <ol className="setup-steps" aria-label="Learning stream setup progress">
+          <ol className="setup-steps" aria-label="Setup progress">
             {steps.map((item) => (
               <li className={`${step === item.number ? "current" : ""} ${step > item.number ? "complete" : ""}`} key={item.number}>
                 <button type="button" disabled={item.number > step} onClick={() => setStep(item.number)}>
-                  <span>{step > item.number ? <Check size={14} /> : item.number}</span>
+                  <span>{item.number}</span>
                   <strong>{item.label}</strong>
                 </button>
               </li>
             ))}
           </ol>
 
-          {draftStatus ? <p className="onboarding-draft-status" role="status"><Check size={13} />{draftStatus}</p> : null}
+          {draftStatus ? <p className="onboarding-draft-status" role="status">{draftStatus}</p> : null}
 
           {error ? <div className="create-error" role="alert">{error}</div> : null}
           <form className="newsletter-form setup-form" onSubmit={submit}>
             {step === 1 ? (
               <fieldset className="setup-panel">
-                <legend className="sr-only">Learning intent</legend>
+                <legend className="sr-only">Subject</legend>
                 <div className="template-picker">
                   <div>
-                    <span className="atelier-eyebrow">Start with a focused path</span>
-                    <p>Choose a ready source environment, then make it yours.</p>
+                    <span className="loom-label">Start from an example</span>
+                    <p>Each one comes with sources already chosen. You can change anything.</p>
                   </div>
                   <div className="template-grid">
                     {streamTemplates.map((template) => (
                       <button type="button" key={template.id} onClick={() => applyTemplate(template)}>
                         <strong>{template.name}</strong>
                         <span>{template.outcome}</span>
-                        <small>{template.sources.length} curated starting sources · {template.lessonMinutes} min</small>
+                        <small>{template.sources.length} sources. {template.lessonMinutes} minutes a lesson</small>
                       </button>
                     ))}
                   </div>
                   {selectedTemplate ? (
                     <article className="template-sample">
-                      <span className="atelier-eyebrow">A sample Dossier direction</span>
+                      <span className="loom-label">What a lesson might cover</span>
                       <strong>{selectedTemplate.sample.objective}</strong>
                       <div>
                         {selectedTemplate.sample.concepts.map((concept) => (
                           <span key={concept}>{concept}</span>
                         ))}
                       </div>
-                      <p><b>Retrieval:</b> {selectedTemplate.sample.retrievalPrompt}</p>
-                      <small>The actual lesson will use current items available when your stream runs.</small>
+                      <p><b>It might ask:</b> {selectedTemplate.sample.retrievalPrompt}</p>
+                      <small>The real lesson depends on what your sources say when it is written.</small>
                     </article>
                   ) : null}
                 </div>
@@ -538,14 +524,14 @@ export default function NewsletterCreate({ sourceDiscovery = false }) {
                     maxLength={400}
                     rows={4}
                     autoFocus
-                    placeholder="What do you want to understand over time?"
+                    placeholder="For example, how vaccines are tested"
                     value={topic}
                     onChange={(event) => setTopic(event.target.value)}
                   />
                   <small>{topic.length}/400</small>
                 </label>
                 <div className="topic-ideas" aria-label="Topic examples">
-                  <span>Try an example</span>
+                  <span>Or try</span>
                   {topicIdeas.map((idea) => (
                     <button type="button" key={idea} onClick={() => setTopic(idea)}>{idea}</button>
                   ))}
@@ -554,18 +540,18 @@ export default function NewsletterCreate({ sourceDiscovery = false }) {
                   <label>
                     <span>Your current level</span>
                     <select name="learnerLevel" value={learnerLevel} onChange={(event) => setLearnerLevel(event.target.value)}>
-                      <option value="beginner">Beginner — build the foundations</option>
-                      <option value="intermediate">Intermediate — connect the pieces</option>
-                      <option value="advanced">Advanced — challenge my model</option>
+                      <option value="beginner">New to it</option>
+                      <option value="intermediate">I know the basics</option>
+                      <option value="advanced">I know it well</option>
                     </select>
                   </label>
                   <label>
-                    <span>What would progress feel like? <em>Optional</em></span>
+                    <span>What do you want to be able to do? <em>Optional</em></span>
                     <textarea
                       name="learnerGoal"
                       maxLength={500}
                       rows={3}
-                      placeholder="e.g. I want to explain the trade-offs clearly and make better decisions."
+                      placeholder="For example, explain the trade-offs and make better decisions."
                       value={learnerGoal}
                       onChange={(event) => setLearnerGoal(event.target.value)}
                     />
@@ -576,30 +562,24 @@ export default function NewsletterCreate({ sourceDiscovery = false }) {
 
             {step === 2 ? (
               <fieldset className="setup-panel">
-                <legend className="sr-only">Source policy</legend>
+                <legend className="sr-only">Sources</legend>
                 <div className={`mode-options mode-options-grid ${busy ? "busy" : ""}`}>
                   {sourceDiscovery ? (
                     <label className={`mode-card ${sourceMode === "discovered" ? "selected" : ""}`}>
                       <input type="radio" name="sourceModeRadio" value="discovered" checked={sourceMode === "discovered"} onChange={() => handleModeChange("discovered")} disabled={busy} />
-                      <span className="mode-icon"><Sparkles size={20} /></span>
-                      <div className="mode-body"><strong>Find strong sources for me</strong><small>Learnloom discovers and validates sources around your learning intent.</small></div>
-                      <span className="mode-check"><Check size={14} /></span>
+                      <div className="mode-body"><strong>Find sources for me</strong><small>We look for good sources on this subject and check that they work.</small></div>
                     </label>
                   ) : null}
                   {!sourceDiscovery || showSpecificSources ? (
                     <label className={`mode-card ${sourceMode === "provided" ? "selected" : ""}`}>
                       <input type="radio" name="sourceModeRadio" value="provided" checked={sourceMode === "provided"} onChange={() => handleModeChange("provided")} disabled={busy} />
-                      <span className="mode-icon"><BookOpen size={20} /></span>
-                      <div className="mode-body"><strong>Use sources I trust</strong><small>Add publications, feeds, organizations, or pages you already value.</small></div>
-                      <span className="mode-check"><Check size={14} /></span>
+                      <div className="mode-body"><strong>Use only my sources</strong><small>Add the publications, feeds or pages you already trust.</small></div>
                     </label>
                   ) : null}
                   {sourceDiscovery && showSpecificSources ? (
                     <label className={`mode-card ${sourceMode === "hybrid" ? "selected" : ""}`}>
                       <input type="radio" name="sourceModeRadio" value="hybrid" checked={sourceMode === "hybrid"} onChange={() => handleModeChange("hybrid")} disabled={busy} />
-                      <span className="mode-icon"><Globe size={20} /></span>
-                      <div className="mode-body"><strong>Start with mine, fill the gaps</strong><small>Your sources stay central; Learnloom adds evidence when coverage is thin.</small></div>
-                      <span className="mode-check"><Check size={14} /></span>
+                      <div className="mode-body"><strong>Use mine and fill the gaps</strong><small>We add others only when yours do not cover something.</small></div>
                     </label>
                   ) : null}
                 </div>
@@ -612,18 +592,18 @@ export default function NewsletterCreate({ sourceDiscovery = false }) {
                       if (showSpecificSources) handleModeChange("discovered");
                       setShowSpecificSources((current) => !current);
                     }}
-                  >{showSpecificSources ? "Let Learnloom choose the evidence base" : "Use specific sources instead"}</button>
+                  >{showSpecificSources ? "Let Learnloom find the sources" : "Name my own sources"}</button>
                 ) : null}
 
                 {!sourceDiscovery ? (
-                  <div className="source-guidance"><BookOpen size={18} /><p><strong>You’re in control of the source list.</strong><span>Add at least one feed, publication, research organization, or article page. You can add and remove sources later.</span></p></div>
+                  <div className="source-guidance"><p><strong>You choose the sources.</strong><span>Add at least one feed, publication or page. You can change them later.</span></p></div>
                 ) : null}
 
                 {showSources ? (
                   <div className="source-section">
                     <div className="source-section-heading">
-                      <div><strong>Your trusted sources</strong><span>One is enough to begin.</span></div>
-                      <button className="add-source" type="button" disabled={busy || sources.length >= 12} onClick={addSource}><Plus size={16} />Add source</button>
+                      <div><strong>Your sources</strong><span>One is enough to start.</span></div>
+                      <button className="add-source" type="button" disabled={busy || sources.length >= 12} onClick={addSource}>Add source</button>
                     </div>
                     <div className="source-editor">
                       {sources.map((source, index) => (
@@ -632,12 +612,12 @@ export default function NewsletterCreate({ sourceDiscovery = false }) {
                             <span className="source-number">{index + 1}</span>
                             <label><span>Source URL</span><input aria-label={`Source ${index + 1} URL`} required type="url" placeholder="https://publication.com or feed.xml" value={source.url} onChange={(event) => updateSource(index, "url", event.target.value)} /></label>
                             <label><span>Label <em>Optional</em></span><input aria-label={`Source ${index + 1} name`} maxLength={120} placeholder="Publication name" value={source.name} onChange={(event) => updateSource(index, "name", event.target.value)} /></label>
-                            <button className="remove-source" type="button" aria-label={`Remove source ${index + 1}`} disabled={busy || sources.length === 1} onClick={() => removeSource(index)}><Trash2 size={16} /></button>
+                            <button className="remove-source" type="button" aria-label={`Remove source ${index + 1}`} disabled={busy || sources.length === 1} onClick={() => removeSource(index)}></button>
                           </div>
                           {sourceValidation[index] ? (
                             <div className={`source-validation ${sourceValidation[index].status}`}>
                               {sourceValidation[index].status === "ready"
-                                ? <><Check size={14} /><span>Ready · {sourceValidation[index].itemCount} recent items found</span></>
+                                ? <><span>Works. {sourceValidation[index].itemCount} recent items found</span></>
                                 : <><span aria-hidden="true">!</span><span>{sourceValidation[index].message}</span></>}
                             </div>
                           ) : null}
@@ -645,7 +625,7 @@ export default function NewsletterCreate({ sourceDiscovery = false }) {
                       ))}
                     </div>
                     <p className="source-validation-note">
-                      Sources are checked safely before creation. Learnloom reads public feed metadata only.
+                      We check each source before we start, and read only what is public.
                     </p>
                   </div>
                 ) : null}
@@ -655,11 +635,11 @@ export default function NewsletterCreate({ sourceDiscovery = false }) {
             {step === 3 ? (
               <div className="review-layout">
                 <fieldset className="setup-panel rhythm-panel">
-                  <legend className="sr-only">Source portfolio and learning rhythm</legend>
+                  <legend className="sr-only">Sources and schedule</legend>
                   <section className="portfolio-preview" aria-labelledby="portfolio-preview-heading">
                     {portfolioPreview?.researchPlan ? (
                       <section className="research-plan-preview" aria-labelledby="research-plan-heading">
-                        <span className="atelier-eyebrow">Initial learning arc</span>
+                        <span className="loom-label">Likely first lesson</span>
                         <h2 id="research-plan-heading">{portfolioPreview.researchPlan.likelyFirstLesson}</h2>
                         <p>{portfolioPreview.researchPlan.objective}</p>
                         <ol>
@@ -668,23 +648,22 @@ export default function NewsletterCreate({ sourceDiscovery = false }) {
                           ))}
                         </ol>
                         <small>
-                          Likely first lesson · {portfolioPreview.researchPlan.minimumPreparationMinutes}–{portfolioPreview.researchPlan.maximumPreparationMinutes} min to prepare. The path will refine as sources are resolved.
+                          It takes {portfolioPreview.researchPlan.minimumPreparationMinutes} to {portfolioPreview.researchPlan.maximumPreparationMinutes} minutes to write. The plan can change once we have read the sources.
                         </small>
                       </section>
                     ) : null}
                     <div className="portfolio-preview-heading">
                       <div>
-                        <span className="atelier-eyebrow">Provisional evidence portfolio</span>
-                        <h2 id="portfolio-preview-heading">What Learnloom will investigate first</h2>
+                        <h2 id="portfolio-preview-heading">Where we would look first</h2>
                       </div>
-                      {sourceMode !== "provided" ? <span>{portfolioPreview?.items.length ?? 0} candidates</span> : null}
+                      {sourceMode !== "provided" ? <span>{portfolioPreview?.items.length ?? 0} found</span> : null}
                     </div>
                     {sourceMode === "provided" ? (
                       <div className="provided-preview-list">
                         {validSources.map((source) => (
                           <article key={source.url}>
-                            <BookOpen size={16} />
-                            <div><strong>{source.name || new URL(source.url).hostname}</strong><small>Your trusted source · validated before creation</small></div>
+
+                            <div><strong>{source.name || new URL(source.url).hostname}</strong><small>Your source, checked and working</small></div>
                           </article>
                         ))}
                       </div>
@@ -694,39 +673,38 @@ export default function NewsletterCreate({ sourceDiscovery = false }) {
                           <article key={`${source.role}:${source.url}`}>
                             <span>{sourceRoleLabel(source.role)}</span>
                             <div><strong>{source.title || source.registrableDomain}</strong><small>{source.selectionReason}</small></div>
-                            <a href={source.url} target="_blank" rel="noreferrer">Inspect</a>
+                            <a href={source.url} target="_blank" rel="noreferrer">Open</a>
                           </article>
                         ))}
                       </div>
                     ) : (
                       <div className="portfolio-preview-unavailable">
-                        <strong>{previewError ? "Preview temporarily unavailable" : "No candidates surfaced yet"}</strong>
-                        <p>{previewError || "Learnloom will run a deeper search after you begin. You can still review the final portfolio before any lesson is written."}</p>
-                        <button type="button" onClick={() => { setStep(2); setPreviewError(""); }}>Adjust sources</button>
+                        <strong>{previewError ? "We could not show a preview" : "Nothing found yet"}</strong>
+                        <p>{previewError || "We search more widely after you start. You can still ask to see the sources before anything is written."}</p>
+                        <button type="button" onClick={() => { setStep(2); setPreviewError(""); }}>Change sources</button>
                       </div>
                     )}
                     {portfolioPreview?.missingRoles.length ? (
                       <p className="portfolio-gap-note">
-                        Coverage is still thin for {portfolioPreview.missingRoles.map(sourceRoleLabel).join(", ")}. Learnloom will keep searching before writing.
+                        We have not found enough of these yet: {portfolioPreview.missingRoles.map(sourceRoleLabel).join(", ")}. We keep looking before writing.
                       </p>
                     ) : null}
-                    <small>These are search candidates, not citations yet. Learnloom resolves, checks, and freezes the exact evidence used in each lesson.</small>
+                    <small>These are places to look, not citations. Each lesson lists exactly what it used.</small>
                   </section>
 
                   <label className="approval-choice">
                     <input type="checkbox" checked={reviewBeforeLesson} onChange={(event) => setReviewBeforeLesson(event.target.checked)} />
-                    <span><strong>Let me approve the sources before lesson one</strong><small>Learnloom will pause after building the final portfolio. You can prefer, block, or replace sources, then approve generation.</small></span>
+                    <span><strong>Show me the sources before the first lesson</strong><small>We stop once the sources are ready. You can block or replace any of them before we write.</small></span>
                   </label>
-
-                  <div className="rhythm-intro"><span><Clock3 size={20} /></span><div><strong>A small, steady practice</strong><p>We’ll prepare one focused lesson each day. Twelve minutes is enough for a mechanism, example, limitation, and active recall.</p></div></div>
+                  <div className="rhythm-intro"><div><strong>One short lesson a day</strong><p>You can slow this down or pause it at any time.</p></div></div>
                   <div className="form-grid">
                     <label>
                       <span>Lesson length</span>
                       <select name="lessonMinutes" value={lessonMinutes} onChange={(event) => setLessonMinutes(Number(event.target.value))}>
-                        <option value="8">8 min — compact lesson</option>
-                        <option value="12">12 min — focused understanding</option>
-                        <option value="15">15 min — fuller example</option>
-                        <option value="25">25 min — extended deep dive</option>
+                        <option value="8">8 minutes</option>
+                        <option value="12">12 minutes</option>
+                        <option value="15">15 minutes</option>
+                        <option value="25">25 minutes</option>
                       </select>
                     </label>
                     <label>
@@ -735,13 +713,11 @@ export default function NewsletterCreate({ sourceDiscovery = false }) {
                     </label>
                   </div>
                   <label className="delivery-choice">
-                    <span className="delivery-choice-icon"><BookOpen size={18} /></span>
-                    <span><strong>Keep lessons in Learnloom</strong><small>Your archive is always available here.</small></span>
+                    <span><strong>Keep them in Learnloom</strong><small>You find them under Reading.</small></span>
                     <input type="radio" name="deliveryChoice" checked={!emailEnabled} onChange={() => setEmailEnabled(false)} />
                   </label>
                   <label className="delivery-choice">
-                    <span className="delivery-choice-icon"><Sparkles size={18} /></span>
-                    <span><strong>Also send them by email</strong><small>A gentle prompt when each lesson is ready.</small></span>
+                    <span><strong>Email them too</strong><small>One email when a lesson is ready.</small></span>
                     <input type="radio" name="deliveryChoice" checked={emailEnabled} onChange={() => setEmailEnabled(true)} />
                   </label>
 
@@ -750,43 +726,42 @@ export default function NewsletterCreate({ sourceDiscovery = false }) {
                   </button>
                   {showAdvanced ? (
                     <div className="optional-settings">
-                      <label><span>Stream name <em>Optional</em></span><input name="name" maxLength={80} placeholder="We’ll generate one from your topic" value={name} onChange={(event) => setName(event.target.value)} /></label>
+                      <label><span>Name <em>Optional</em></span><input name="name" maxLength={80} placeholder="We make one from your subject" value={name} onChange={(event) => setName(event.target.value)} /></label>
                       <label><span>Time zone</span><input name="timeZone" value={timeZone} onChange={(event) => setTimeZone(event.target.value)} /></label>
-                      <label className="switch-row"><span><strong>Active schedule</strong><small>Prepare future lessons automatically.</small></span><input name="active" type="checkbox" checked={active} onChange={(event) => setActive(event.target.checked)} /></label>
-                      <label className="switch-row"><span><strong>AI exploration</strong><small>Allow clearly marked ideas beyond sourced claims.</small></span><input name="aiExplorationEnabled" type="checkbox" checked={aiExplorationEnabled} onChange={(event) => setAIExplorationEnabled(event.target.checked)} /></label>
+                      <label className="switch-row"><span><strong>Write lessons on this schedule</strong><small>Turn this off to ask for each one yourself.</small></span><input name="active" type="checkbox" checked={active} onChange={(event) => setActive(event.target.checked)} /></label>
+                      <label className="switch-row"><span><strong>Add ideas that go beyond the sources</strong><small>They are written by AI and always marked.</small></span><input name="aiExplorationEnabled" type="checkbox" checked={aiExplorationEnabled} onChange={(event) => setAIExplorationEnabled(event.target.checked)} /></label>
                     </div>
                   ) : null}
                 </fieldset>
 
-                <aside className="setup-review" aria-label="Learning stream summary">
-                  <p className="atelier-eyebrow">Ready to begin</p>
-                  <div className="review-icon"><Target size={22} /></div>
+                <aside className="setup-review" aria-label="Summary">
+                  <p className="loom-label">Your subject</p>
                   <h2>{name.trim() || topic.trim()}</h2>
-                  <p>{learnerGoal.trim() || `Build a ${learnerLevel}-level understanding through connected, source-grounded lessons.`}</p>
+                  <p>{learnerGoal.trim() || "Short lessons that follow on from each other."}</p>
                   <dl>
-                    <div><dt>Sources</dt><dd>{sourceMode === "discovered" ? "Curated by Learnloom" : `${validSources.length} trusted source${validSources.length === 1 ? "" : "s"}`}</dd></div>
-                    <div><dt>Before lesson one</dt><dd>{reviewBeforeLesson ? "Wait for my approval" : "Begin automatically"}</dd></div>
-                    <div><dt>Rhythm</dt><dd>Daily at {scheduleTime}</dd></div>
-                    <div><dt>Lesson</dt><dd>{lessonMinutes} minutes</dd></div>
-                    <div><dt>Delivery</dt><dd>{emailEnabled ? "Learnloom + email" : "Learnloom archive"}</dd></div>
+                    <div><dt>Sources</dt><dd>{sourceMode === "discovered" ? "Found by Learnloom" : `${validSources.length} of your own${validSources.length === 1 ? "" : "s"}`}</dd></div>
+                    <div><dt>First lesson</dt><dd>{reviewBeforeLesson ? "Waits for you to check the sources" : "Starts straight away"}</dd></div>
+                    <div><dt>When</dt><dd>Daily at {scheduleTime}</dd></div>
+                    <div><dt>Length</dt><dd>{lessonMinutes} minutes</dd></div>
+                    <div><dt>Sent to</dt><dd>{emailEnabled ? "Learnloom and email" : "Learnloom"}</dd></div>
                   </dl>
                   <small>
-                    Your first lesson is {firstLessonPreparation.shortLabel.toLowerCase()}.
-                    You can leave safely while Learnloom prepares it.
+                    {firstLessonPreparation.shortLabel}.
+                    You can leave while we write it.
                   </small>
                 </aside>
               </div>
             ) : null}
 
             <div className="form-actions setup-actions">
-              {step > 1 ? <button className="create-secondary" type="button" onClick={() => setStep((current) => current - 1)}><ArrowLeft size={15} />Back</button> : <button className="create-secondary" type="button" onClick={discardSetup}>Discard setup</button>}
+              {step > 1 ? <button className="create-secondary" type="button" onClick={() => setStep((current) => current - 1)}>Back</button> : <button className="create-secondary" type="button" onClick={discardSetup}>Discard</button>}
               <span>Step {step} of 3</span>
               {step < 3 ? (
-                <button className="atelier-primary" disabled={!stepReady || validatingSources} type="submit">
-                  {validatingSources ? "Checking sources…" : "Continue"} <ArrowRight size={16} />
+                <button className="loom-button" disabled={!stepReady || validatingSources} type="submit">
+                  {validatingSources ? "Checking sources…" : "Continue"}
                 </button>
               ) : (
-                <button className="atelier-primary create-submit" disabled={busy || !sourceReady} type="submit"><Sparkles size={17} />{busy ? "Building your path…" : "Build my learning path"}</button>
+                <button className="loom-button create-submit" disabled={busy || !sourceReady} type="submit">{busy ? "Starting…" : "Start this subject"}</button>
               )}
             </div>
           </form>
@@ -798,12 +773,12 @@ export default function NewsletterCreate({ sourceDiscovery = false }) {
 
 function sourceRoleLabel(role: string) {
   return ({
-    official_primary: "Official source",
+    official_primary: "Official",
     research: "Research",
     practitioner_explainer: "Practitioner",
-    reporting_context: "Context",
-    counterweight: "Counterpoint",
-  })[role] ?? "Supporting source";
+    reporting_context: "News and background",
+    counterweight: "Another view",
+  })[role] ?? "Other source";
 }
 
 function formatDraftTime(value: string) {

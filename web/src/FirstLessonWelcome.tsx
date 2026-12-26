@@ -1,16 +1,7 @@
-import {
-  ArrowRight,
-  Bell,
-  BookOpen,
-  Check,
-  Clock3,
-  ExternalLink,
-  Sparkles,
-} from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import CalmLoader from "./CalmLoader";
 import LearningShell, { AtelierError } from "./LearningShell";
-import { apiJSON, demoMode } from "./api";
+import { apiJSON } from "./api";
 import { firstLessonPreparation } from "./preparation";
 import type { Newsletter, NewsletterDetailResponse } from "./types";
 
@@ -93,50 +84,48 @@ export default function FirstLessonWelcome({ newsletterId }) {
   }
 
   if (!snapshot && !error) {
-    return <CalmLoader label="Building your learning path…" detail="Opening your first learning orientation." />;
+    return <CalmLoader label="Opening your subject…" detail="" />;
   }
 
   if (!snapshot?.newsletter) {
     return (
-      <LearningShell active="today" redesigned>
-        <section className="atelier-page first-welcome-page"><AtelierError message={error || "This learning path is unavailable."} onRetry={load} /></section>
+      <LearningShell active="Reading">
+        <section className="loom-page first-welcome-page"><AtelierError message={error || "This subject could not be opened."} onRetry={load} /></section>
       </LearningShell>
     );
   }
 
   const newsletter = snapshot.newsletter;
   return (
-    <LearningShell active="today" redesigned>
-      <section className="atelier-page first-welcome-page">
+    <LearningShell active="Reading">
+      <section className="loom-page first-welcome-page">
         {error ? <AtelierError message={error} onRetry={load} /> : null}
         <header className="first-welcome-hero">
-          <span className="atelier-icon"><Sparkles size={19} /></span>
-          <p className="atelier-eyebrow">Your learning path is underway</p>
-          <h1>{generated ? "Your first lesson is ready." : awaitingApproval ? "Your evidence portfolio is ready." : "Start thinking before the lesson arrives."}</h1>
+          <h1>{generated ? "Your first lesson is ready." : awaitingApproval ? "Your sources are ready." : "We are writing your first lesson."}</h1>
           <p>
             {generated
-              ? "Open the lesson when you have a focused few minutes."
+              ? "Read it when you have a few minutes."
               : awaitingApproval
-                ? "You asked to check the sources first. Review the evidence mix, make any changes, then approve it."
+                ? "You asked to see them first. Change any you like, then approve them."
                 : firstLessonPreparation.explanation}
           </p>
           <div className="first-welcome-actions">
             {generated ? (
-              <a className="atelier-primary" href={lessonHref(generated.id)}>Open first lesson <ArrowRight size={15} /></a>
+              <a className="loom-button" href={lessonHref(generated.id)}>Read it </a>
             ) : awaitingApproval ? (
-              <a className="atelier-primary" href={`/newsletters/${encodeURIComponent(newsletter.id)}#source-portfolio`}>Review sources <ArrowRight size={15} /></a>
+              <a className="loom-button" href={`/newsletters/${encodeURIComponent(newsletter.id)}#source-portfolio`}>Check the sources </a>
             ) : (
-              <button className="atelier-primary" type="button" onClick={leaveSafely}>Go to Today—you can leave safely <ArrowRight size={15} /></button>
+              <button className="loom-button" type="button" onClick={leaveSafely}>Leave it running </button>
             )}
-            <a href={`/newsletters/${encodeURIComponent(newsletter.id)}`}>Tune this path <ExternalLink size={14} /></a>
+            <a href={`/newsletters/${encodeURIComponent(newsletter.id)}`}>Change this subject </a>
           </div>
         </header>
 
-        {notice ? <div className="atelier-notice" role="status"><Check size={15} /><span>{notice}</span></div> : null}
+        {notice ? <div className="loom-notice" role="status"><span>{notice}</span></div> : null}
 
         <div className="first-welcome-grid">
-          <article className="welcome-plan-card glass-panel">
-            <p className="atelier-eyebrow">Likely first lesson</p>
+          <article className="welcome-plan-card">
+            <p className="loom-label">What we plan to cover</p>
             <h2>{plan.title}</h2>
             <p>{plan.objective}</p>
             <ol>
@@ -144,46 +133,41 @@ export default function FirstLessonWelcome({ newsletterId }) {
                 <li key={concept}><span>{index + 1}</span><strong>{concept}</strong></li>
               ))}
             </ol>
-            <small>The path will refine as Learnloom resolves the evidence and connects later lessons to what you complete.</small>
+            <small>This can change once we have read the sources.</small>
           </article>
 
-          <aside className="welcome-preflight glass-panel">
-            <p className="atelier-eyebrow">Two-minute preflight</p>
-            <h2>Capture your current model mentally.</h2>
-            <p>Before reading, try answering these without searching:</p>
+          <aside className="welcome-preflight">
+            <h2>{generated ? "Before you read, try these." : "While you wait, try these."}</h2>
+            <p>Answer them without looking anything up. Trying first makes the lesson easier to learn from, even when you get it wrong.</p>
             <ul>
-              <li>What do you currently think is the central mechanism?</li>
-              <li>What evidence would change your mind?</li>
-              <li>Where do you expect the simple explanation to break?</li>
+              <li>How do you think it works?</li>
+              <li>What would change your mind?</li>
+              <li>Where would the simple explanation stop working?</li>
             </ul>
-            <small>You’ll revisit these after the lesson. The contrast is where durable learning starts.</small>
+            <small>Compare your answers with the lesson afterwards.</small>
           </aside>
         </div>
 
-        <section className="welcome-status glass-panel" aria-live="polite">
+        <section className="welcome-status" aria-live="polite">
           <div>
-            <span className={waiting || awaitingApproval || generated ? "complete" : ""}><Check size={13} /></span>
-            <strong>Learning intent</strong>
+            <strong>Subject</strong>
             <small>{newsletter.learnerGoal}</small>
           </div>
           <div>
-            <span className={awaitingApproval || generated ? "complete" : "active"}><BookOpen size={13} /></span>
-            <strong>Evidence portfolio</strong>
-            <small>{awaitingApproval ? "Ready for your review" : generated ? "Resolved and frozen" : "Finding independent roles"}</small>
+            <strong>Sources</strong>
+            <small>{awaitingApproval ? "Ready for you to check" : generated ? "Chosen" : "Being found"}</small>
           </div>
           <div>
-            <span className={generated ? "complete" : ""}><Clock3 size={13} /></span>
             <strong>First lesson</strong>
-            <small>{generated ? "Ready to open" : "Preparing in the background"}</small>
+            <small>{generated ? "Ready" : "Not started yet"}</small>
           </div>
         </section>
 
         {!generated && !newsletter.emailEnabled ? (
-          <section className="welcome-notification glass-panel">
-            <span><Bell size={17} /></span>
-            <div><strong>Want an email when it is ready?</strong><small>This also enables email delivery for future lessons in this path. Your Learnloom library remains the permanent home.</small></div>
+          <section className="welcome-notification">
+            <div><strong>Want an email when it is ready?</strong><small>This also turns on email for later lessons in this subject.</small></div>
             <button type="button" disabled={busy === "email" || !snapshot.resendConfigured} onClick={enableEmail}>
-              {snapshot.resendConfigured ? busy === "email" ? "Enabling…" : "Email me" : "Email unavailable"}
+              {snapshot.resendConfigured ? busy === "email" ? "Enabling…" : "Email me" : "Email is off"}
             </button>
           </section>
         ) : null}
@@ -195,18 +179,18 @@ export default function FirstLessonWelcome({ newsletterId }) {
 export function orientationPlan(newsletter: Newsletter) {
   const topic = boundedOrientationText(newsletter.topic, 90);
   const objective = newsletter.learnerLevel === "beginner"
-    ? "Build clear foundations, explain the basic mechanism, and avoid common misconceptions."
+    ? "Learn the basics, how it works, and the usual mistakes."
     : newsletter.learnerLevel === "advanced"
-      ? "Stress-test the dominant model, compare evidence, and identify consequential edge cases."
-      : "Explain the core mechanisms, test the evidence, and recognize important limitations.";
+      ? "Test the usual explanation, compare the evidence, and find where it fails."
+      : "Explain how it works, check the evidence, and know its limits.";
   return {
-    title: `Build a working model of ${topic}`,
+    title: `${topic.charAt(0).toUpperCase()}${topic.slice(1)}`,
     objective,
     concepts: [
-      `Foundations and boundaries of ${topic}`,
-      "Core mechanisms and causal relationships",
-      "Evidence quality and counterarguments",
-      newsletter.learnerGoal ? `Apply the model to: ${boundedOrientationText(newsletter.learnerGoal, 100)}` : "Practical applications and failure modes",
+      "What it is and what it is not",
+      "How it works",
+      "How good the evidence is, and who disagrees",
+      newsletter.learnerGoal ? `Using it to: ${boundedOrientationText(newsletter.learnerGoal, 100)}` : "Where it is useful and where it fails",
     ],
   };
 }
@@ -220,5 +204,5 @@ function boundedOrientationText(value: string, maximum: number) {
 }
 
 function lessonHref(issueId: string) {
-  return demoMode ? `/?demoIssue=${encodeURIComponent(issueId)}` : `/issues/${encodeURIComponent(issueId)}`;
+  return `/issues/${encodeURIComponent(issueId)}`;
 }

@@ -274,21 +274,21 @@ func projectCapabilities(
 		if concept.CompletedCount == 0 {
 			gaps = append(gaps, CurriculumGap{
 				Key: concept.Key, Label: concept.Label,
-				Reason: "Not yet completed in a lesson",
+				Reason: "You have not read about this yet",
 			})
 			continue
 		}
 		stage := "explained"
-		statement := "Can explain the core idea behind " + concept.Label
+		statement := "You read about " + concept.Label
 		if concept.ReviewAttemptCount > 0 {
 			recall.PracticedConcepts++
 			stage = "retrieved"
-			statement = "Can retrieve " + concept.Label + " with some support"
+			statement = "You tried " + concept.Label + " from memory and it needs another look"
 		}
 		if concept.ReviewAttemptCount > 0 && concept.ConfidenceScore >= 75 {
 			recall.SolidConcepts++
 			stage = "recalled_solidly"
-			statement = "Can recall and explain " + concept.Label
+			statement = "You answered from memory on " + concept.Label
 		}
 		milestones = append(milestones, CapabilityMilestone{
 			Key: concept.Key, Label: concept.Label, Statement: statement,
@@ -299,12 +299,12 @@ func projectCapabilities(
 		if concept.ReviewAttemptCount == 0 {
 			gaps = append(gaps, CurriculumGap{
 				Key: concept.Key, Label: concept.Label,
-				Reason: "Ready for a first recall",
+				Reason: "You have not answered from memory yet",
 			})
 		} else if concept.ConfidenceScore < 60 {
 			gaps = append(gaps, CurriculumGap{
 				Key: concept.Key, Label: concept.Label,
-				Reason: "Needs another retrieval",
+				Reason: "Needs another try from memory",
 			})
 		}
 	}

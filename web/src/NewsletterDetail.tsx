@@ -1,24 +1,7 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  Check,
-  Clock3,
-  ExternalLink,
-  Globe2,
-  Mail,
-  Pause,
-  Play,
-  RefreshCw,
-  RotateCcw,
-  Sparkles,
-  WandSparkles,
-} from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import CalmLoader from "./CalmLoader";
 import LearningShell, { AtelierError, formatShortDate } from "./LearningShell";
-import { apiJSON, demoMode } from "./api";
-import { artworkForStream } from "./todayArtwork";
+import { apiJSON } from "./api";
 import { lessonState, syncLessonProgress } from "./learningState";
 import { invalidateWorkspaceCache } from "./useWorkspace";
 import { firstLessonPreparation } from "./preparation";
@@ -216,7 +199,7 @@ export default function NewsletterDetail({ newsletterId }) {
 
   async function applyBulkPublication(state) {
     if (!selectedLessons.length) return;
-    if (state === "published" && !window.confirm(`Publish ${selectedLessons.length} selected lesson${selectedLessons.length === 1 ? "" : "s"}? Anyone can read them whenever your site and stream are public.`)) return;
+    if (state === "published" && !window.confirm(`Publish ${selectedLessons.length} selected lesson${selectedLessons.length === 1 ? "" : "s"}? Anyone can read them while your site and this subject are public.`)) return;
     await submit(
       `/api/newsletters/${encodeURIComponent(newsletter.id)}/bulk-publication`,
       { issueIds: selectedLessons, state, audienceConfirmed: state === "published" },
@@ -226,7 +209,7 @@ export default function NewsletterDetail({ newsletterId }) {
   }
 
   if (!snapshot && !error) {
-    return <CalmLoader label="Opening this learning stream…" detail="Bringing your stream into focus." />;
+    return <CalmLoader label="Opening this subject…" detail="" />;
   }
 
   const newsletter = snapshot?.newsletter;
@@ -242,17 +225,17 @@ export default function NewsletterDetail({ newsletterId }) {
   const emptyPresentation = streamEmptyPresentation(latest);
 
   return (
-    <LearningShell active="streams" redesigned>
-      <section className="atelier-page stream-overview-page">
+    <LearningShell active="Reading">
+      <section className="loom-page stream-overview-page">
         {error ? <AtelierError message={error} onRetry={load} /> : null}
         {newsletter ? (
           <>
-            <a className="atelier-back" href="/streams"><ArrowLeft size={14} /> All streams</a>
-            <header className="stream-overview-header atelier-page-heading with-actions">
+            <a className="loom-back" href="/reading">All reading</a>
+            <header className="stream-overview-header loom-heading-page with-actions">
               <div>
                 <div className="stream-status-row">
                   <span className={`atelier-status ${newsletter.active ? "active" : ""}`}>
-                    {newsletter.active ? "Active" : "Paused"}
+                    {newsletter.active ? "Lessons are on" : "Paused"}
                   </span>
                   <span className="stream-path-summary">{newsletterPathSummary(newsletter)}</span>
                 </div>
@@ -267,15 +250,15 @@ export default function NewsletterDetail({ newsletterId }) {
                     submit(
                       `/api/newsletters/${encodeURIComponent(newsletter.id)}/active`,
                       { active: !newsletter.active },
-                      newsletter.active ? "Stream paused." : "Stream resumed.",
+                      newsletter.active ? "Paused. No new lessons until you turn it back on." : "Lessons are on again.",
                     )
                   }
                 >
-                  {newsletter.active ? <Pause size={15} /> : <Play size={15} />}
+
                   {newsletter.active ? "Pause" : "Resume"}
                 </button>
                 <button
-                  className="atelier-primary"
+                  className="loom-button"
                   type="button"
                   disabled={Boolean(busy) || Boolean(preparing) || Boolean(awaitingApproval)}
                   onClick={() =>
@@ -286,90 +269,75 @@ export default function NewsletterDetail({ newsletterId }) {
                     )
                   }
                 >
-                  <RefreshCw className={busy.endsWith("/run") ? "spin" : ""} size={15} />
-                  {awaitingApproval ? "Waiting for source approval" : preparing ? "Preparing lesson…" : generated.length ? "Prepare a lesson now" : "Prepare first lesson"}
+
+                  {awaitingApproval ? "Waiting for you to check the sources" : preparing ? "Writing a lesson…" : generated.length ? "Write a lesson now" : "Write the first lesson"}
                 </button>
               </div>
             </header>
 
             {notice ? (
-              <div className="atelier-notice" role="status">
-                <Check size={15} />
+              <div className="loom-notice" role="status">
+
                 <span>{notice}</span>
                 <button type="button" onClick={() => setNotice("")}>Dismiss</button>
               </div>
             ) : null}
 
             {preparing ? (
-              <section className="stream-preparing glass-panel">
+              <section className="stream-preparing">
                 <span className="atelier-spinner" />
                 <div>
-                  <p className="atelier-eyebrow">Quietly working in the background</p>
-                  <h2>Your next lesson is being prepared.</h2>
+                  <h2>Your next lesson is being written.</h2>
                   <p>
-                    Learnloom is selecting useful material, checking evidence, and connecting it
-                    to your learning history. {firstLessonPreparation.explanation}
+                    We are reading the sources and checking what they say. {firstLessonPreparation.explanation}
                   </p>
                 </div>
               </section>
             ) : null}
 
             {awaitingApproval ? (
-              <section className="stream-source-approval glass-panel">
-                <span className="atelier-icon"><Check size={18} /></span>
+              <section className="stream-source-approval">
                 <div>
-                  <p className="atelier-eyebrow">Your source portfolio is ready</p>
-                  <h2>Review the evidence mix before lesson one is written.</h2>
-                  <p>Prefer, block, or replace any source below. Changes rebuild this portfolio; earlier lessons, if any, keep their frozen evidence.</p>
+                  <h2>Check the sources before the first lesson is written.</h2>
+                  <p>You can prefer, block or replace any source below. Lessons already written do not change.</p>
                 </div>
                 <button
-                  className="atelier-primary"
+                  className="loom-button"
                   type="button"
                   disabled={Boolean(busy)}
                   onClick={() => submit(
                     `/api/newsletters/${encodeURIComponent(newsletter.id)}/approve-source-portfolio`,
                     {},
-                    `${firstLessonPreparation.shortLabel}. Your approved sources are now being turned into a lesson.`,
+                    `${firstLessonPreparation.shortLabel}. We are writing from the sources you approved.`,
                   )}
-                >Approve sources & begin</button>
+                >Use these sources</button>
               </section>
             ) : null}
 
             <div className="stream-overview-grid">
               <div className="stream-overview-main">
                 {latestGenerated ? (
-                  <article className="latest-lesson-card glass-panel">
+                  <article className="latest-lesson-card">
                     <div className="latest-lesson-copy">
                       <div className="latest-lesson-heading">
-                        <span className="atelier-chip"><BookOpen size={13} /> Latest lesson</span>
-                        <span><Clock3 size={13} />{newsletter.lessonMinutes} min</span>
+                        <span className="loom-quiet"> Latest lesson</span>
+                        <span>{newsletter.lessonMinutes} min</span>
                       </div>
                       <h2>{latestGenerated.title}</h2>
                       <p>{latestPresentation?.description}</p>
                       <div className="latest-lesson-footer">
                         <span>
-                          {formatShortDate(latestGenerated.createdAt)} · {latestPresentation?.status}
+                          {formatShortDate(latestGenerated.createdAt)}. {latestPresentation?.status}
                         </span>
-                        <a className="atelier-primary" href={lessonHref(latestGenerated.id)}>
+                        <a className="loom-button" href={lessonHref(latestGenerated.id)}>
                           {latestPresentation?.cta}
-                          <ArrowRight size={15} />
+
                         </a>
                       </div>
                     </div>
-                    <div className="latest-lesson-art" aria-hidden="true">
-                      <img
-                        src={artworkForStream(newsletter.id).hero}
-                        srcSet={artworkForStream(newsletter.id).heroSrcSet}
-                        sizes="(min-width: 1100px) 38vw, 100vw"
-                        alt=""
-                        loading="eager"
-                        decoding="async"
-                      />
-                    </div>
                   </article>
                 ) : (
-                  <article className="latest-lesson-card latest-lesson-card-empty glass-panel">
-                    <span className="atelier-icon"><Sparkles size={18} /></span>
+                  <article className="latest-lesson-card latest-lesson-card-empty">
                     <h2>{emptyPresentation.title}</h2>
                     <p>{emptyPresentation.description}</p>
                   </article>
@@ -378,12 +346,10 @@ export default function NewsletterDetail({ newsletterId }) {
                 <section className="stream-history">
                   <div className="section-heading-row">
                     <div>
-                      <p className="atelier-eyebrow">Learning history</p>
-                      <h2>Lessons in this thread</h2>
+                      <h2>Lessons</h2>
                     </div>
-                    <span>Newest first</span>
                   </div>
-                  {issues.some((issue) => issue.status === "generated") ? (
+                  {snapshot.site && issues.some((issue) => issue.status === "generated") ? (
                     <div className="bulk-publication-bar">
                       <button
                         type="button"
@@ -392,7 +358,7 @@ export default function NewsletterDetail({ newsletterId }) {
                             ? []
                             : issues.filter((issue) => issue.status === "generated").map((issue) => issue.id),
                         )}
-                      >{selectedLessons.length ? "Clear selection" : "Select all generated"}</button>
+                      >{selectedLessons.length ? "Clear selection" : "Select all"}</button>
                       <span>{selectedLessons.length} selected</span>
                       <button type="button" disabled={!selectedLessons.length || Boolean(busy)} onClick={() => applyBulkPublication("private")}>Private</button>
                       <button type="button" disabled={!selectedLessons.length || Boolean(busy)} onClick={() => applyBulkPublication("draft")}>Draft</button>
@@ -403,14 +369,14 @@ export default function NewsletterDetail({ newsletterId }) {
                     <div className="stream-lesson-list">
                       {issues.map((issue, index) => {
                         const presentation = lessonPresentation(lessonState(issue.id));
-                        const status = issue.status === "generated" && presentation.status !== "Unread"
+                        const status = issue.status === "generated"
                           ? presentation.status
                           : issue.status === "deferred"
-                            ? "Waiting for stronger evidence"
+                            ? "Waiting for better sources"
                             : humanize(issue.status);
                         return (
-                          <article className="stream-lesson-row glass-panel" key={issue.id}>
-                            {issue.status === "generated" ? (
+                          <article className="stream-lesson-row" key={issue.id}>
+                            {snapshot.site && issue.status === "generated" ? (
                               <label className="lesson-selection">
                                 <input
                                   type="checkbox"
@@ -421,11 +387,11 @@ export default function NewsletterDetail({ newsletterId }) {
                                 />
                                 <span className="sr-only">Select {issue.title}</span>
                               </label>
-                            ) : <span className="stream-lesson-index">{String(index + 1).padStart(2, "0")}</span>}
+                            ) : <span className="stream-lesson-index">{index + 1}</span>}
                             <div>
-                              <span>{formatShortDate(issue.createdAt)} · {status}</span>
+                              <span>{formatShortDate(issue.createdAt)}. {status}</span>
                               <h3>{issue.title ?? issueFallbackTitle(issue.status)}</h3>
-                              {issue.status === "generated" ? (
+                              {snapshot.site && issue.status === "generated" ? (
                                 <p className={`lesson-audience ${issue.publicationState ?? "draft"}`}>
                                   {publicationAudience(issue, snapshot.site, newsletter)}
                                 </p>
@@ -436,19 +402,21 @@ export default function NewsletterDetail({ newsletterId }) {
                               {issue.status === "generated" ? (
                                 <>
                                   <a href={lessonHref(issue.id)}>
-                                    {presentation.historyCta} <ArrowRight size={14} />
+                                    {presentation.historyCta}
                                   </a>
-                                  <button
-                                    type="button"
-                                    disabled={Boolean(busy)}
-                                    onClick={() => changePublication(
-                                      issue,
-                                      issue.publicationState === "published" ? "draft" : "published",
-                                    )}
-                                  >
-                                    {issue.publicationState === "published" ? "Unpublish" : "Review & publish"}
-                                  </button>
-                                  {issue.publicationState === "draft" ? (
+                                  {snapshot.site ? (
+                                    <button
+                                      type="button"
+                                      disabled={Boolean(busy)}
+                                      onClick={() => changePublication(
+                                        issue,
+                                        issue.publicationState === "published" ? "draft" : "published",
+                                      )}
+                                    >
+                                      {issue.publicationState === "published" ? "Unpublish" : "Publish"}
+                                    </button>
+                                  ) : null}
+                                  {snapshot.site && issue.publicationState === "draft" ? (
                                     <button type="button" disabled={Boolean(busy)} onClick={() => changePublication(issue, "private")}>
                                       Keep private
                                     </button>
@@ -463,11 +431,11 @@ export default function NewsletterDetail({ newsletterId }) {
                                     submit(
                                       `/api/issues/${encodeURIComponent(issue.id)}/retry-generation`,
                                       {},
-                                      "Lesson queued for generation again.",
+                                      "We are trying that lesson again.",
                                     )
                                   }
                                 >
-                                  <RotateCcw size={14} /> Retry
+                                   Retry
                                 </button>
                               ) : null}
                               {recoveryAction(issue, newsletter.sourceMode)?.kind === "broaden_sources" ? (
@@ -476,12 +444,12 @@ export default function NewsletterDetail({ newsletterId }) {
                                   disabled={Boolean(busy)}
                                   onClick={() => broadenSourcesAndRetry(issue)}
                                 >
-                                  <WandSparkles size={14} /> Broaden sources and retry
+                                   Add more sources and retry
                                 </button>
                               ) : null}
                               {recoveryAction(issue, newsletter.sourceMode)?.kind === "contact_support" ? (
                                 <a href={supportHref(issue)}>
-                                  Contact support <ArrowRight size={14} />
+                                  Contact support
                                 </a>
                               ) : null}
                             </div>
@@ -492,28 +460,27 @@ export default function NewsletterDetail({ newsletterId }) {
                   ) : (
                     <div className="atelier-state-card">
                       <strong>No lessons yet.</strong>
-                      <p>The archive will grow here as the stream develops.</p>
+                      <p>They appear here once they are written.</p>
                     </div>
                   )}
                 </section>
               </div>
 
               <aside className="stream-overview-side">
-                <article className="stream-blueprint glass-panel">
-                  <p className="atelier-eyebrow">Learning direction</p>
-                  <h2>{newsletter.learnerGoal || "Build a connected understanding over time."}</h2>
+                <article className="stream-blueprint">
+                  <p className="loom-label">What you want from it</p>
+                  <h2>{newsletter.learnerGoal || "Understand it better with each lesson."}</h2>
                   <p>
-                    Designed for {newsletter.learnerLevel}-level learning in about
-                    {" "}{newsletter.lessonMinutes} minutes.
+                    {newsletter.lessonMinutes} minutes a lesson.
                   </p>
                 </article>
 
                 {snapshot.curriculum ? (
-                  <article className="stream-curriculum glass-panel">
-                    <p className="atelier-eyebrow">Your capability path</p>
+                  <article className="stream-curriculum">
+                    <p className="loom-label">What you have covered</p>
                     <h2>{snapshot.curriculum.outcome || newsletter.learnerGoal}</h2>
                     <p className="curriculum-recall-summary">
-                      {snapshot.curriculum.recall?.summary || "Your first capability milestone will appear after a completed lesson."}
+                      {snapshot.curriculum.recall?.summary || "This fills in once you finish a lesson."}
                     </p>
                     {(snapshot.curriculum.milestones ?? []).length ? (
                       <div className="capability-milestones">
@@ -525,11 +492,11 @@ export default function NewsletterDetail({ newsletterId }) {
                         ))}
                       </div>
                     ) : (
-                      <p className="curriculum-empty">Complete the first lesson to establish a capability milestone.</p>
+                      <p className="curriculum-empty">Finish the first lesson to start this list.</p>
                     )}
                     {(snapshot.curriculum.currentGaps ?? []).length ? (
                       <section className="curriculum-gaps">
-                        <p className="atelier-eyebrow">Current gaps</p>
+                        <p className="loom-label">Still missing</p>
                         {(snapshot.curriculum.currentGaps ?? []).slice(0, 5).map((gap) => (
                           <p key={gap.key}><strong>{gap.label}</strong><span>{gap.reason}</span></p>
                         ))}
@@ -537,17 +504,17 @@ export default function NewsletterDetail({ newsletterId }) {
                     ) : null}
                     {snapshot.curriculum.suggestedNextConcepts?.length ? (
                       <section>
-                        <p className="atelier-eyebrow">Likely next directions</p>
-                        <p>{snapshot.curriculum.suggestedNextConcepts.join(" · ")}</p>
+                        <p className="loom-label">Likely next</p>
+                        <p>{snapshot.curriculum.suggestedNextConcepts.join(", ")}</p>
                       </section>
                     ) : null}
                     {snapshot.curriculum.timeline?.length ? (
                       <section className="curriculum-timeline">
-                        <p className="atelier-eyebrow">Capability timeline</p>
+                        <p className="loom-label">Finished lessons</p>
                         {snapshot.curriculum.timeline.slice(0, 5).map((entry) => (
                           <a href={`/issues/${encodeURIComponent(entry.issueId)}`} key={entry.issueId}>
                             <strong>{entry.title}</strong>
-                            <small>{entry.concepts.join(" · ")}</small>
+                            <small>{entry.concepts.join(", ")}</small>
                           </a>
                         ))}
                       </section>
@@ -555,13 +522,13 @@ export default function NewsletterDetail({ newsletterId }) {
                   </article>
                 ) : null}
 
-                <article className="stream-sources glass-panel">
+                <article className="stream-sources">
                   <div className="section-heading-row">
                     <div>
-                      <p className="atelier-eyebrow">Source material</p>
-                      <h2>{snapshot.sourceSummary?.healthy ?? 0} ready</h2>
+                      <p className="loom-label">Sources</p>
+                      <h2>{snapshot.sourceSummary?.healthy ?? 0} working</h2>
                     </div>
-                    <BookOpen size={17} />
+
                   </div>
                   <div className="source-control-list">
                     {(snapshot.sourceCatalog ?? []).map((source) => (
@@ -569,10 +536,10 @@ export default function NewsletterDetail({ newsletterId }) {
                         <i className={`source-health ${source.health}`} />
                         <span>
                           <a href={source.canonicalUrl} target="_blank" rel="noreferrer">
-                            <strong>{source.displayName}</strong><ExternalLink size={12} />
+                            <strong>{source.displayName}</strong>
                           </a>
                           <small>
-                            {sourceRoleLabel(source.role, source.origin)} · {source.kind || source.scope} · {source.health}
+                            {sourceRoleLabel(source.role, source.origin)}. {source.health === "healthy" ? "Working" : humanize(source.health)}
                           </small>
                           {source.discoveryReason ? <em>{source.discoveryReason}</em> : null}
                         </span>
@@ -645,7 +612,7 @@ export default function NewsletterDetail({ newsletterId }) {
                             </label>
                             <div>
                               <button type="button" onClick={() => setReplacement(null)}>Cancel</button>
-                              <button className="atelier-primary" disabled={Boolean(busy)} type="submit">
+                              <button className="loom-button" disabled={Boolean(busy)} type="submit">
                                 {busy === `replace:${source.id}` ? "Checking…" : "Use replacement"}
                               </button>
                             </div>
@@ -655,7 +622,7 @@ export default function NewsletterDetail({ newsletterId }) {
                     ))}
                   </div>
                   <section className="source-policy-controls">
-                    <p className="atelier-eyebrow">Source policy</p>
+                    <p className="loom-label">Where lessons come from</p>
                     <div>
                       <button
                         className={newsletter.sourceMode === "provided" ? "selected" : ""}
@@ -664,9 +631,9 @@ export default function NewsletterDetail({ newsletterId }) {
                         onClick={() => submit(
                           `/api/newsletters/${encodeURIComponent(newsletter.id)}/source-mode`,
                           { mode: "provided" },
-                          "Future lessons will use only sources you chose.",
+                          "Future lessons use only your sources.",
                         )}
-                      >Use only mine</button>
+                      >Only mine</button>
                       <button
                         className={newsletter.sourceMode === "hybrid" ? "selected" : ""}
                         type="button"
@@ -674,9 +641,9 @@ export default function NewsletterDetail({ newsletterId }) {
                         onClick={() => submit(
                           `/api/newsletters/${encodeURIComponent(newsletter.id)}/source-mode`,
                           { mode: "hybrid" },
-                          "Learnloom will keep your sources and fill evidence gaps.",
+                          "We will use your sources and add others when needed.",
                         )}
-                      >Fill gaps</button>
+                      >Mine and others</button>
                       <button
                         className={newsletter.sourceMode === "discovered" ? "selected" : ""}
                         type="button"
@@ -684,7 +651,7 @@ export default function NewsletterDetail({ newsletterId }) {
                         onClick={() => submit(
                           `/api/newsletters/${encodeURIComponent(newsletter.id)}/source-mode`,
                           { mode: "discovered" },
-                          "Learnloom will establish the source portfolio for future lessons.",
+                          "We will find the sources for future lessons.",
                         )}
                       >Find for me</button>
                     </div>
@@ -696,9 +663,9 @@ export default function NewsletterDetail({ newsletterId }) {
                         onClick={() => submit(
                           `/api/newsletters/${encodeURIComponent(newsletter.id)}/source-review-mode`,
                           { mode: "auto" },
-                          "Future source portfolios can proceed automatically.",
+                          "Lessons are written without waiting for you.",
                         )}
-                      >Begin automatically</button>
+                      >Write without asking</button>
                       <button
                         className={newsletter.sourceReviewMode === "review" ? "selected" : ""}
                         type="button"
@@ -706,34 +673,34 @@ export default function NewsletterDetail({ newsletterId }) {
                         onClick={() => submit(
                           `/api/newsletters/${encodeURIComponent(newsletter.id)}/source-review-mode`,
                           { mode: "review" },
-                          "Learnloom will pause after preparing future source portfolios.",
+                          "We will show you the sources before writing.",
                         )}
-                      >Ask before writing</button>
+                      >Show me the sources first</button>
                     </div>
                   </section>
                   {(snapshot.sourceSummary?.needsAttention ?? 0) > 0 ? (
                     <p className="source-warning">
-                      {snapshot.sourceSummary.needsAttention} source needs attention before the next lesson.
+                      {snapshot.sourceSummary.needsAttention} of your sources did not work last time.
                     </p>
                   ) : null}
                 </article>
 
-                <article className="stream-rhythm glass-panel">
-                  <p className="atelier-eyebrow">Rhythm and control</p>
+                <article className="stream-rhythm">
+                  <p className="loom-label">Schedule</p>
                   <dl>
-                    <div><dt><Clock3 size={14} /> Schedule</dt><dd>{rhythmScheduleLabel(newsletter)}</dd></div>
-                    <div><dt><Mail size={14} /> Delivery</dt><dd>{newsletter.emailEnabled ? "Learnloom + email" : "Learnloom only"}</dd></div>
-                    <div><dt><WandSparkles size={14} /> AI Exploration</dt><dd>{newsletter.aiExplorationEnabled ? "Clearly labeled" : "Off"}</dd></div>
-                    <div><dt><Globe2 size={14} /> Personal site</dt><dd>{newsletter.siteVisible ? "Eligible to publish" : "Private"}</dd></div>
+                    <div><dt>When</dt><dd>{rhythmScheduleLabel(newsletter)}</dd></div>
+                    <div><dt>Sent to</dt><dd>{newsletter.emailEnabled ? "Learnloom and email" : "Learnloom"}</dd></div>
+                    <div><dt>Ideas beyond the sources</dt><dd>{newsletter.aiExplorationEnabled ? "On, always marked" : "Off"}</dd></div>
+                    {snapshot.site ? <div><dt>Public site</dt><dd>{newsletter.siteVisible ? "Allowed" : "Private"}</dd></div> : null}
                   </dl>
-                  <section className="rhythm-controls" aria-label="Learning rhythm">
-                    <p>Prepare the next lesson</p>
+                  <section className="rhythm-controls" aria-label="Lesson schedule">
+                    <p>Write the next lesson</p>
                     <div className="rhythm-mode-grid">
                       {([
-                        ["evidence_led", "When evidence changes"],
+                        ["evidence_led", "When there is something new"],
                         ["daily", "Every day"],
-                        ["selected_weekdays", "Selected days"],
-                        ["weekly_synthesis", "Weekly synthesis"],
+                        ["selected_weekdays", "On chosen days"],
+                        ["weekly_synthesis", "Once a week"],
                       ] as const).map(([mode, label]) => (
                         <button
                           className={newsletter.rhythmMode === mode ? "selected" : ""}
@@ -778,7 +745,7 @@ export default function NewsletterDetail({ newsletterId }) {
                           event.target.checked,
                         )}
                       />
-                      <span>Slow down automatically when {newsletter.unopenedLessonLimit ?? 3} lessons are waiting</span>
+                      <span>Slow down when {newsletter.unopenedLessonLimit ?? 3} lessons are waiting to be read</span>
                     </label>
                     {newsletter.rhythmReason ? (
                       <p className={newsletter.rhythmThrottledAt ? "rhythm-reason throttled" : "rhythm-reason"}>
@@ -786,8 +753,8 @@ export default function NewsletterDetail({ newsletterId }) {
                       </p>
                     ) : null}
                   </section>
-                  <section className="publication-default-controls" aria-label="New lesson publishing default">
-                    <p>New completed lessons</p>
+                  {snapshot.site ? <section className="publication-default-controls" aria-label="New lesson publishing default">
+                    <p>New lessons on your public site</p>
                     <div>
                       <button
                         className={newsletter.lessonPublicationDefault !== "published" ? "selected" : ""}
@@ -796,25 +763,25 @@ export default function NewsletterDetail({ newsletterId }) {
                         onClick={() => submit(
                           `/api/newsletters/${encodeURIComponent(newsletter.id)}/publication-default`,
                           { state: "draft", audienceConfirmed: false },
-                          "New lessons will wait as drafts for your review.",
+                          "New lessons stay as drafts until you publish them.",
                         )}
-                      >Keep as drafts <small>Recommended</small></button>
+                      >Keep as drafts</button>
                       <button
                         className={newsletter.lessonPublicationDefault === "published" ? "selected" : ""}
                         type="button"
                         disabled={Boolean(busy)}
                         onClick={() => {
-                          if (window.confirm("Automatically publish every future completed lesson? Anyone can read it whenever your site and this stream are public.")) {
+                          if (window.confirm("Publish every new lesson automatically? Anyone can read them while your site and this subject are public.")) {
                             void submit(
                               `/api/newsletters/${encodeURIComponent(newsletter.id)}/publication-default`,
                               { state: "published", audienceConfirmed: true },
-                              "Future completed lessons will publish automatically while the site and stream remain public.",
+                              "New lessons will be published while your site and this subject are public.",
                             );
                           }
                         }}
                       >Publish automatically</button>
                     </div>
-                  </section>
+                  </section> : null}
                   <button
                     type="button"
                     disabled={Boolean(busy)}
@@ -823,14 +790,14 @@ export default function NewsletterDetail({ newsletterId }) {
                         `/api/newsletters/${encodeURIComponent(newsletter.id)}/content`,
                         { aiExplorationEnabled: !newsletter.aiExplorationEnabled },
                         newsletter.aiExplorationEnabled
-                          ? "Future lessons will remain source-grounded only."
-                          : "Clearly labeled AI Exploration is enabled for future lessons.",
+                          ? "Future lessons use only the sources."
+                          : "Future lessons can include marked ideas that go beyond the sources.",
                       )
                     }
                   >
-                    {newsletter.aiExplorationEnabled ? "Disable AI Exploration" : "Enable AI Exploration"}
+                    {newsletter.aiExplorationEnabled ? "Stop adding ideas beyond the sources" : "Add ideas beyond the sources"}
                   </button>
-                  <button
+                  {snapshot.site ? <button
                     type="button"
                     disabled={Boolean(busy)}
                     onClick={() =>
@@ -838,13 +805,13 @@ export default function NewsletterDetail({ newsletterId }) {
                         `/api/newsletters/${encodeURIComponent(newsletter.id)}/site`,
                         { visible: !newsletter.siteVisible },
                         newsletter.siteVisible
-                          ? "This stream is private on your personal site."
-                          : "This stream can now be published on your personal site.",
+                          ? "This subject is private."
+                          : "This subject can now appear on your public site.",
                       )
                     }
                   >
-                    {newsletter.siteVisible ? "Keep this stream private" : "Allow this stream on my site"}
-                  </button>
+                    {newsletter.siteVisible ? "Keep this subject private" : "Allow this subject on my site"}
+                  </button> : null}
                 </article>
               </aside>
             </div>
@@ -854,21 +821,20 @@ export default function NewsletterDetail({ newsletterId }) {
       {publishReview ? (
         <div className="publish-review-backdrop" role="presentation" onClick={() => setPublishReview(null)}>
           <section className="publish-review-modal" role="dialog" aria-modal="true" aria-labelledby="publish-review-title" onClick={(event) => event.stopPropagation()}>
-            <p className="atelier-eyebrow">First-publish review</p>
             <h2 id="publish-review-title">Who will be able to read this lesson?</h2>
             <div className="publish-audience-preview">
               <strong>{publishReview.title}</strong>
               <p>{publicationAudience({ ...publishReview, publicationState: "published" }, snapshot.site, newsletter)}</p>
             </div>
             <ul>
-              <li>{snapshot.site?.visibility === "public" ? "Your learning site is public." : "Your site is private; publish will be saved but the lesson stays inaccessible until you make the site public."}</li>
-              <li>{newsletter.siteVisible ? "This stream is allowed on the site." : "This stream is private; publish will be saved but the lesson stays inaccessible until you allow the stream."}</li>
-              <li>Search discovery is {snapshot.site?.searchIndexing ? "enabled" : "off"}; this does not change link access.</li>
+              <li>{snapshot.site?.visibility === "public" ? "Your site is public." : "Your site is private. Nobody can open the lesson until you make the site public."}</li>
+              <li>{newsletter.siteVisible ? "This subject is allowed on your site." : "This subject is private. Nobody can open the lesson until you allow the subject."}</li>
+              <li>Search engines {snapshot.site?.searchIndexing ? "may list it" : "are asked not to list it"}. Anyone with the link can still open it.</li>
             </ul>
-            <a href={`/issues/${encodeURIComponent(publishReview.id)}`} target="_blank" rel="noreferrer">Preview the exact lesson <ExternalLink size={13} /></a>
+            <a href={`/issues/${encodeURIComponent(publishReview.id)}`} target="_blank" rel="noreferrer">See the lesson </a>
             <div>
               <button type="button" onClick={() => setPublishReview(null)}>Cancel</button>
-              <button className="atelier-primary" type="button" disabled={Boolean(busy)} onClick={confirmPublish}>Confirm publish</button>
+              <button className="loom-button" type="button" disabled={Boolean(busy)} onClick={confirmPublish}>Publish</button>
             </div>
           </section>
         </div>
@@ -899,21 +865,21 @@ export function rhythmScheduleLabel(newsletter: Newsletter) {
   const time = newsletter.scheduleTime ?? "08:00";
   const weekdays = newsletter.selectedWeekdays ?? [1, 2, 3, 4, 5];
   const mode = newsletter.effectiveRhythmMode ?? newsletter.rhythmMode ?? "daily";
-  if (newsletter.rhythmThrottledAt) return `Slowed to weekly · ${time}`;
-  if (mode === "evidence_led") return `Evidence-led check · ${time}`;
+  if (newsletter.rhythmThrottledAt) return `Slowed to once a week, ${time}`;
+  if (mode === "evidence_led") return `When there is something new, ${time}`;
   if (mode === "weekly_synthesis") {
-    return `${weekdayChoices.find(({ value }) => value === weekdays[0])?.label ?? "Weekly"} · ${time}`;
+    return `${weekdayChoices.find(({ value }) => value === weekdays[0])?.label ?? "Weekly"}, ${time}`;
   }
-  if (mode === "selected_weekdays") return `${weekdays.length} days/week · ${time}`;
-  return `Daily · ${time}`;
+  if (mode === "selected_weekdays") return `${weekdays.length} days a week, ${time}`;
+  return `Daily, ${time}`;
 }
 
 function rhythmConfirmation(mode: string) {
   switch (mode) {
-    case "evidence_led": return "Learnloom will only write when refreshed sources add something worthwhile.";
-    case "selected_weekdays": return "Your selected learning days are saved.";
-    case "weekly_synthesis": return "Learnloom will prepare one connecting synthesis each week.";
-    default: return "Your daily learning rhythm is saved.";
+    case "evidence_led": return "We will write only when your sources have something new.";
+    case "selected_weekdays": return "Your days are saved.";
+    case "weekly_synthesis": return "We will write one lesson a week that ties things together.";
+    default: return "We will write one lesson a day.";
   }
 }
 
@@ -927,10 +893,10 @@ export function sourceRoleLabel(role, origin = "discovered") {
   switch (role) {
     case "official_primary": return "Official or primary";
     case "research": return "Research";
-    case "practitioner_explainer": return "Practitioner explanation";
-    case "reporting_context": return "Reporting and context";
-    case "counterweight": return "Counterweight";
-    default: return "Discovered source";
+    case "practitioner_explainer": return "Practitioner";
+    case "reporting_context": return "News and background";
+    case "counterweight": return "Another view";
+    default: return "Found by Learnloom";
   }
 }
 
@@ -940,58 +906,58 @@ export function capabilityEvidence(milestone: {
   confidenceScore: number;
 }) {
   if (milestone.reviewAttemptCount > 0) {
-    return `${milestone.reviewAttemptCount} retrieval ${milestone.reviewAttemptCount === 1 ? "attempt" : "attempts"} · ${recallConfidenceLabel(milestone.confidenceScore)}`;
+    return `${milestone.reviewAttemptCount} ${milestone.reviewAttemptCount === 1 ? "answer" : "answers"} from memory, ${recallConfidenceLabel(milestone.confidenceScore)}`;
   }
-  return `${milestone.completedCount} completed ${milestone.completedCount === 1 ? "lesson" : "lessons"} · retrieval not attempted yet`;
+  return `${milestone.completedCount} ${milestone.completedCount === 1 ? "lesson" : "lessons"} finished, not yet answered from memory`;
 }
 
 export function newsletterPathSummary(newsletter: Newsletter) {
   const capabilities = newsletter.capabilityCount ?? 0;
   const recalled = newsletter.recalledCapabilityCount ?? 0;
-  if (recalled > 0) return `${recalled} recalled capabilities · ${capabilities} established`;
-  if (capabilities > 0) return `${capabilities} capabilities established`;
-  return "Your first capability milestone is ahead";
+  if (recalled > 0) return `${recalled} of ${capabilities} ideas answered from memory`;
+  if (capabilities > 0) return `${capabilities} ideas covered`;
+  return "No lessons finished yet";
 }
 
 export function publicationAudience(issue, site, newsletter) {
   const state = issue.publicationState ?? "draft";
-  if (state === "private") return "Private · only you can read this lesson";
-  if (state === "draft") return "Draft · only you can read it until you publish";
-  if (site?.visibility !== "public") return "Published, but not visible · your site is private";
-  if (!newsletter.siteVisible) return "Published, but not visible · this stream is private";
+  if (state === "private") return "Private. Only you can read it";
+  if (state === "draft") return "Draft. Only you can read it";
+  if (site?.visibility !== "public") return "Published, but your site is private";
+  if (!newsletter.siteVisible) return "Published, but this subject is private";
   return site.searchIndexing
-    ? "Public · anyone can read it and search engines may index it"
-    : "Public by link · anyone can read it; search discovery is off";
+    ? "Public. Search engines may list it"
+    : "Public. Search engines are asked not to list it";
 }
 
 function recallConfidenceLabel(score: number) {
-  if (score >= 75) return "solid recall";
-  if (score >= 50) return "developing recall";
-  return "recall needs reinforcement";
+  if (score >= 75) return "well remembered";
+  if (score >= 50) return "partly remembered";
+  return "often forgotten";
 }
 
 export function lessonPresentation(state: { progress: number; completed: boolean }) {
   if (state.completed) {
     return {
-      status: "Completed",
-      cta: "Review lesson",
-      historyCta: "Review",
-      description: "You completed this lesson. Revisit it whenever you want to refresh the idea.",
+      status: "Finished",
+      cta: "Read it again",
+      historyCta: "Read again",
+      description: "You have finished this one.",
     };
   }
   if (state.progress > 0) {
     return {
       status: `${Math.round(state.progress)}% read`,
-      cta: "Continue lesson",
-      historyCta: "Continue",
-      description: "Continue this lesson from where you left off.",
+      cta: "Carry on",
+      historyCta: "Carry on",
+      description: "It opens where you left off.",
     };
   }
   return {
-    status: "Unread",
-    cta: "Open lesson",
+    status: "Not read",
+    cta: "Read it",
     historyCta: "Read",
-    description: "Begin a focused lesson grounded in your source library.",
+    description: "Written from the sources on this page.",
   };
 }
 
@@ -1000,28 +966,28 @@ export function streamEmptyPresentation(issue) {
     case "queued":
     case "generating":
       return {
-        title: "Your first lesson is being prepared.",
+        title: "Your first lesson is being written.",
         description: firstLessonPreparation.explanation,
       };
     case "deferred":
       return {
-        title: "Waiting for stronger evidence.",
-        description: issue.error ?? "Learnloom will check again at the next scheduled time.",
+        title: "Waiting for better sources.",
+        description: issue.error ?? "We look again at the next scheduled time.",
       };
     case "awaiting_approval":
       return {
-        title: "Your sources are ready to review.",
-        description: "Check the evidence portfolio below, make any changes, then approve it to begin lesson generation.",
+        title: "Your sources are ready to check.",
+        description: "Look through them below, change any you like, then approve them.",
       };
     case "failed":
       return {
-        title: "Your first lesson needs attention.",
-        description: issue.error ?? "Use the recovery action below to continue.",
+        title: "Your first lesson was not written.",
+        description: issue.error ?? "You can try again below.",
       };
     default:
       return {
-        title: "Your first lesson hasn’t been requested yet.",
-        description: `Prepare it when you are ready. ${firstLessonPreparation.explanation}`,
+        title: "No lessons yet.",
+        description: `Ask for the first one when you are ready. ${firstLessonPreparation.explanation}`,
       };
   }
 }
@@ -1033,7 +999,7 @@ export function latestGeneratedIssue(issues) {
 export function recoveryAction(issue, sourceMode) {
   if (issue?.status !== "failed") return null;
   if (issue.failureCategory === "user_actionable" && sourceMode === "provided") {
-    return { kind: "broaden_sources", label: "Broaden sources and retry" };
+    return { kind: "broaden_sources", label: "Add more sources and retry" };
   }
   if (issue.failureRetryable !== false) {
     return { kind: "retry", label: "Retry lesson" };
@@ -1042,10 +1008,10 @@ export function recoveryAction(issue, sourceMode) {
 }
 
 function issueFallbackTitle(status) {
-  if (status === "awaiting_approval") return "Sources ready for approval";
-  if (status === "deferred") return "No lesson prepared";
-  if (status === "failed") return "Lesson needs attention";
-  if (status === "queued" || status === "generating") return "Lesson being prepared";
+  if (status === "awaiting_approval") return "Sources ready to check";
+  if (status === "deferred") return "No lesson written";
+  if (status === "failed") return "Lesson not written";
+  if (status === "queued" || status === "generating") return "Lesson being written";
   return "Lesson update";
 }
 
@@ -1057,10 +1023,10 @@ function supportHref(issue) {
 function noticeFromLocation() {
   const params = new URLSearchParams(window.location.search);
   return params.has("created")
-    ? `Your stream is ready. ${firstLessonPreparation.shortLabel}; you can safely leave while it is prepared.`
+    ? `Your subject is saved. ${firstLessonPreparation.shortLabel}. You can leave while we write it.`
     : "";
 }
 
 function lessonHref(issueId) {
-  return demoMode ? `/?demoIssue=${encodeURIComponent(issueId)}` : `/issues/${encodeURIComponent(issueId)}`;
+  return `/issues/${encodeURIComponent(issueId)}`;
 }

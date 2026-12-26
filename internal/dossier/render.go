@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/VatsalP117/learnloom/internal/domain"
 )
@@ -17,18 +18,14 @@ var (
 
 func RenderMarkdown(dossier domain.Dossier) string {
 	var output strings.Builder
-	fmt.Fprintf(&output, "# Learning Dossier — %s\n\n", dossier.Date)
-	fmt.Fprintf(
-		&output,
-		"> Generated from %d Source Items through curation, source enrichment, Learning Blueprint, research, skepticism, teaching, practice, and editorial validation.\n\n",
-		len(dossier.Sources),
-	)
+	fmt.Fprintf(&output, "# %s\n\n", firstText(dossier.Title, "Lesson"))
+	fmt.Fprintf(&output, "%s. Written from %s.\n\n", readableDate(dossier.Date), sourceCount(len(dossier.Sources)))
 	for _, section := range []string{dossier.Lesson} {
 		output.WriteString(demoteHeading(section))
 		output.WriteString("\n\n")
 	}
 	if len(dossier.Learning.Limitations) > 0 {
-		output.WriteString("## Limits and verification\n\n")
+		output.WriteString("## What this lesson does not settle\n\n")
 		for _, limitation := range dossier.Learning.Limitations {
 			fmt.Fprintf(&output, "- %s", escapeMarkdown(limitation.Text))
 			for _, sourceID := range limitation.SourceIDs {
@@ -41,17 +38,17 @@ func RenderMarkdown(dossier domain.Dossier) string {
 	output.WriteString(demoteHeading(dossier.Practice))
 	output.WriteString("\n\n")
 	if dossier.Exploration != nil {
-		output.WriteString("## AI Exploration\n\n")
-		output.WriteString("> Opt-in synthetic exploration. These analogies, deductions, and scenarios extend beyond the cited sources and may be speculative.\n\n")
+		output.WriteString("## Beyond the sources\n\n")
+		output.WriteString("> You asked for this part. It goes further than the sources do, and some of it may be wrong.\n\n")
 		output.WriteString(demoteHeading(*dossier.Exploration))
 		output.WriteString("\n\n")
 	}
-	output.WriteString("## Source Index\n\n")
+	output.WriteString("## Sources\n\n")
 	for index, item := range dossier.Sources {
 		sourceID := firstText(item.SourceID, fmt.Sprintf("S%d", index+1))
 		fmt.Fprintf(
 			&output,
-			"%d. **[%s] %s** — %s  \n   %s\n",
+			"%d. **[%s] %s**, %s  \n   %s\n",
 			index+1,
 			sourceID,
 			escapeMarkdown(item.Title),
@@ -59,20 +56,33 @@ func RenderMarkdown(dossier domain.Dossier) string {
 			firstText(item.CanonicalURL, item.URL),
 		)
 	}
-	fmt.Fprintf(
-		&output,
-		"\nEvidence boundary: source-bounded · %d enriched sources · %d retrieval questions\n",
-		dossier.Quality.Metrics["enrichedSources"],
-		dossier.Quality.Metrics["retrievalQuestions"],
-	)
 	output.WriteString("\n---\n\n")
 	fmt.Fprintf(
 		&output,
-		"Generated at %s · Model output can be wrong; verify important claims at the linked sources.\n",
-		dossier.GeneratedAt.Format("2006-01-02T15:04:05Z07:00"),
+		"Written by an AI on %s. It can be wrong, so check anything important in the sources.\n",
+		dossier.GeneratedAt.Format("2 January 2006"),
 	)
 	return output.String()
 }
+
+func readableDate(value string) string {
+	parsed, err := time.Parse(time.DateOnly, value)
+	if err != nil {
+		return value
+	}
+	return parsed.Format("2 January 2006")
+}
+
+func sourceCount(count int) string {
+	if count == 1 {
+		return "1 source"
+	}
+	return fmt.Sprintf("%d sources", count)
+}
+
+// HTMLBodyTag opens every lesson document. Personal sites look for it so they
+// can swap the email styles for the site's own.
+const HTMLBodyTag = `<body style="margin:0;background:#eef1f4;color:#1d2460;font-family:-apple-system,system-ui,'Segoe UI',sans-serif;font-size:16px;line-height:1.65">`
 
 func RenderHTML(dossier domain.Dossier, webURL string) string {
 	sections := []string{
@@ -82,9 +92,9 @@ func RenderHTML(dossier domain.Dossier, webURL string) string {
 	}
 	var exploration string
 	if dossier.Exploration != nil {
-		exploration = `<section style="margin:32px 0 0;padding:28px;border:1px solid rgba(21,23,25,.12);border-radius:3px;background:#fff">
-<p style="margin:0 0 8px;color:#5c626a;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase">AI Exploration · Opt-in</p>
-<p style="margin:0 0 18px;color:#2e3238;font-size:13px;line-height:1.5">Synthetic analogies, deductions, and scenarios that extend beyond cited sources. They may be speculative.</p>` +
+		exploration = `<section style="margin:32px 0 0;padding:28px;border-radius:12px;background:#fbfcfd">
+<p style="margin:0 0 8px;font-weight:600">Beyond the sources</p>
+<p style="margin:0 0 18px;line-height:1.5">You asked for this part. It goes further than the sources do, and some of it may be wrong.</p>` +
 			renderMarkdownFragment(*dossier.Exploration) + `</section>`
 	}
 	var sources strings.Builder
@@ -93,7 +103,7 @@ func RenderHTML(dossier domain.Dossier, webURL string) string {
 		link := safeHTTPURL(firstText(item.CanonicalURL, item.URL))
 		fmt.Fprintf(
 			&sources,
-			`<li style="margin:0 0 10px"><strong>[%s] %s</strong> — %s`,
+			`<li style="margin:0 0 10px"><strong>[%s] %s</strong>, %s`,
 			html.EscapeString(sourceID),
 			html.EscapeString(item.Title),
 			html.EscapeString(item.Source),
@@ -101,7 +111,7 @@ func RenderHTML(dossier domain.Dossier, webURL string) string {
 		if link != "" {
 			fmt.Fprintf(
 				&sources,
-				`<br><a href="%s" style="color:#151719">%s</a>`,
+				`<br><a href="%s" style="color:#1d2460">%s</a>`,
 				html.EscapeString(link),
 				html.EscapeString(link),
 			)
@@ -111,7 +121,7 @@ func RenderHTML(dossier domain.Dossier, webURL string) string {
 	var webLink string
 	if link := safeHTTPURL(webURL); link != "" {
 		webLink = fmt.Sprintf(
-			`<p style="margin:0 0 28px"><a href="%s" style="display:inline-block;min-height:44px;padding:11px 18px;border:1px solid #151719;border-radius:3px;background:#151719;color:#fff;font-weight:700;text-decoration:none">Read on the web</a></p>`,
+			`<p style="margin:0 0 28px"><a href="%s" style="display:inline-block;padding:11px 18px;border-radius:8px;background:#1d2460;color:#fbfcfd;font-weight:500;text-decoration:none">Read on the web</a></p>`,
 			html.EscapeString(link),
 		)
 	}
@@ -119,20 +129,20 @@ func RenderHTML(dossier domain.Dossier, webURL string) string {
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>` +
 		html.EscapeString(dossier.Title) + `</title></head>
-<body style="margin:0;background:#fff;color:#2e3238;font-family:-apple-system,system-ui,'Segoe UI',sans-serif;font-size:16px;line-height:1.65">
+` + HTMLBodyTag + `
 <main style="max-width:760px;margin:0 auto;padding:32px 20px;box-sizing:border-box">
-<div style="background:#fff;border:0;padding:12px 0 32px">
-<p style="margin:0 0 8px;color:#5c626a;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase">Learnloom · ` +
-		html.EscapeString(dossier.Date) + `</p>
-<h1 style="margin:0 0 28px;font-size:30px;line-height:36px;font-weight:700">` +
+<div style="padding:12px 0 32px">
+<p style="margin:0 0 8px;color:#5a6090">` +
+		html.EscapeString(readableDate(dossier.Date)) + `</p>
+<h1 style="margin:0 0 28px;font-size:30px;line-height:36px;font-weight:500">` +
 		html.EscapeString(dossier.Title) + `</h1>` +
 		webLink +
-		strings.Join(sections, `<hr style="border:0;border-top:1px solid rgba(21,23,25,.12);margin:32px 0">`) +
+		strings.Join(sections, `<hr style="border:0;border-top:1px solid #cfd5e1;margin:32px 0">`) +
 		exploration +
-		`<hr style="border:0;border-top:1px solid rgba(21,23,25,.12);margin:32px 0">
-<h2 style="font-size:20px">Sources</h2><ol style="padding-left:22px">` +
+		`<hr style="border:0;border-top:1px solid #cfd5e1;margin:32px 0">
+<h2 style="margin:0 0 10px;font-size:18.72px;line-height:1.4">Sources</h2><ol style="padding-left:22px">` +
 		sources.String() + `</ol>
-<p style="margin-top:28px;color:#5c626a;font-size:12px">Model output can be wrong. Verify important claims at linked sources.</p>
+<p style="margin-top:28px;color:#5a6090;font-size:14px">An AI wrote this lesson. It can be wrong, so check anything important in the sources.</p>
 </div></main></body></html>`
 }
 
@@ -141,7 +151,7 @@ func renderLimitationsHTML(limitations []domain.EvidenceClaim) string {
 		return ""
 	}
 	var output strings.Builder
-	output.WriteString(`<section><h2>Limits and verification</h2><ul>`)
+	output.WriteString(`<section><h2 style="margin:0 0 10px;font-size:18.72px;line-height:1.4">What this lesson does not settle</h2><ul style="padding-left:24px">`)
 	for _, limitation := range limitations {
 		output.WriteString("<li>")
 		output.WriteString(html.EscapeString(limitation.Text))
@@ -245,7 +255,7 @@ func formatInline(value string) string {
 	value = strongPattern.ReplaceAllString(value, "<strong>$1</strong>")
 	return codePattern.ReplaceAllString(
 		value,
-		`<code style="background:rgba(21,23,25,.06);padding:1px 4px;border-radius:3px">$1</code>`,
+		`<code style="background:#fbfcfd;padding:1px 4px;border-radius:4px">$1</code>`,
 	)
 }
 

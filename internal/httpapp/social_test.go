@@ -170,10 +170,10 @@ func assertSocialPreviewMetadata(t *testing.T, document string) {
 		`property="og:image:type" content="image/png"`,
 		`property="og:image:width" content="1200"`,
 		`property="og:image:height" content="630"`,
-		`property="og:image:alt" content="Learnloom — give us a topic, and we’ll build the learning path."`,
+		`property="og:image:alt" content="Everything got faster. Except learning. Learnloom finds the one thing you have wrong and fixes only that."`,
 		`name="twitter:card" content="summary_large_image"`,
 		`name="twitter:image" content="https://learnloom.blog/social-preview.png"`,
-		`name="twitter:image:alt" content="Learnloom — give us a topic, and we’ll build the learning path."`,
+		`name="twitter:image:alt" content="Everything got faster. Except learning. Learnloom finds the one thing you have wrong and fixes only that."`,
 	} {
 		if !strings.Contains(document, expected) {
 			t.Fatalf("social preview metadata missing %q", expected)

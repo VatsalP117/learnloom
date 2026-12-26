@@ -41,7 +41,7 @@ well, so it waits until we know what good looks like.
 | [1. Trustworthy diagnosis](#phase-1-trustworthy-diagnosis) | We can find the break in a written answer, and measure how often we are right | Built and measured, awaiting human review |
 | [2. The first session](#phase-2-the-first-session) | A signed-in learner completes attempt, mend and new case | Built, awaiting five people |
 | [3. The return](#phase-3-the-return) | Days 2, 7 and 30 work, ending in a receipt | Built, exit gate passed in tests |
-| [4. The new face](#phase-4-the-new-face) | New landing page and app; the free beta opens | Not started |
+| [4. The new face](#phase-4-the-new-face) | New landing page and app; the free beta opens | Built, ready to invite people |
 | [5. Proof](#phase-5-proof) | A randomized test of whether the loop works | Not started |
 | [6. Any topic](#phase-6-any-topic) | Learners bring their own subject | Not started |
 | [7. Signature experiences](#phase-7-signature-experiences) | Wrong Twin, Read Only the Gap, Sabotaged Expert | Not started |
@@ -146,7 +146,7 @@ A due return comes before anything else on the home page. Emails go out between
 date, and can be turned off in settings. Sharing a receipt saves an image that is
 drawn on the learner's device; there is no public page.
 
-The new home is at `/`. The old Today page moved to `/reading` until Phase 4.
+The new home is at `/`. Reading is at `/reading`.
 
 Exit gate: a learner can go from first attempt to receipt in a time-shifted
 test, and the receipt numbers match the stored attempts.
@@ -155,17 +155,29 @@ test, and the receipt numbers match the stored attempts.
 
 Goal: everything a visitor or learner sees tells the same story.
 
-- [ ] Landing page with a real question that works before sign-up, with strict
+- [x] Landing page with a real question that works before sign-up, with strict
       rate limits. An answer carries over into the new account.
-- [ ] Navigation reduced to Today, Skills and Reading.
-- [ ] Lessons become reference reading, offered after an attempt.
-- [ ] Personal sites and publishing move into settings.
-- [ ] Remove the mountains, the 3D artwork, "Dossier", "Stream" and "Digital
+- [x] Navigation reduced to Today, Skills and Reading.
+- [x] Lessons become reference reading, offered after an attempt.
+- [x] Personal sites and publishing move into settings.
+- [x] Remove the mountains, the 3D artwork, "Dossier", "Stream" and "Digital
       atelier" from the interface.
-- [ ] A page that explains the evidence, including its limits.
-- [ ] Free beta: billing hidden, usage limits per person, clear privacy text for
+- [x] A page that explains the evidence, including its limits.
+- [x] Free beta: billing hidden, usage limits per person, clear privacy text for
       stored answers.
-- [ ] Accessibility and phone review of every new screen.
+- [x] Accessibility and phone review of every new screen.
+
+How the question before sign-up works: the page makes a random code and keeps it
+in the browser. We store the answer under a one-way hash of that code. Signing up
+moves the answer into the new account, and answers nobody claims are deleted after
+7 days. One address can send 20 answers an hour, and everyone together 2,000 a
+day.
+
+The eight old marketing pages now redirect to pages that still exist. Lessons ask
+their first question before showing the text. The review covered every page at
+360, 390 and 1440 pixels wide: labels, headings, contrast, focus, tap size and
+sideways scrolling. It was done with a script and by eye, not with a screen
+reader.
 
 Exit gate: open the beta to a small invited group, then publicly.
 
@@ -185,8 +197,8 @@ What would prove us wrong: no difference at day 30, a gain only on questions
 that look like the practice, or a gain only among those who stayed while more
 people left.
 
-This needs three reviewed subjects, so two more packs are written alongside
-Phase 4.
+This needs three reviewed subjects. We have one, so writing two more packs is the
+first job of this phase.
 
 ## Phase 6: Any topic
 
@@ -236,4 +248,4 @@ Ship one at a time. Keep it only if day 30 results or return visits improve.
 | Answers take too long | Direct calls outside the lesson worker, measured in Phase 1 |
 | Learners do not return | Phase 3 before marketing; return rate reported with every result |
 | Free use is abused | Limits per account and per address, and the daily model budget |
-| One subject is too narrow to attract people | Two more reviewed packs during Phase 4 |
+| One subject is too narrow to attract people | Two more reviewed packs at the start of Phase 5 |

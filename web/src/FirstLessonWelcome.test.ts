@@ -10,8 +10,8 @@ describe("first lesson orientation", () => {
       learnerLevel: "advanced",
       learnerGoal: "evaluate product claims",
     });
-    expect(plan.title).toContain("how AI systems learn and fail");
-    expect(plan.objective).toContain("Stress-test");
+    expect(plan.title).toBe("How AI systems learn and fail");
+    expect(plan.objective).toContain("find where it fails");
     expect(plan.concepts).toHaveLength(4);
     expect(plan.concepts[3]).toContain("evaluate product claims");
   });

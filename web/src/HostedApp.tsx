@@ -17,6 +17,7 @@ import {
   pendingSourceDossierReturnURL,
   rememberSourceDossierIntent,
 } from "./startingPath";
+import { claimTrial, rememberTrial } from "./practice/claim";
 import { isPracticePath } from "./practice/path";
 import type { Profile } from "./types";
 import { preloadWorkspace } from "./useWorkspace";
@@ -24,6 +25,9 @@ import { preloadWorkspace } from "./useWorkspace";
 // The authenticated app graph stays out of the signed-out /sign-in and
 // /sign-up critical path; it loads only once a session is confirmed.
 const App = lazy(() => import("./App"));
+
+// Before anything redirects, because the redirect would drop it.
+if (typeof window !== "undefined") rememberTrial();
 
 export default function HostedApp() {
   const path = window.location.pathname;
@@ -38,7 +42,7 @@ export default function HostedApp() {
   }
   return (
     <>
-      <ClerkLoading><CalmLoader label="Returning to your learning space…" /></ClerkLoading>
+      <ClerkLoading><CalmLoader label="Opening Learnloom…" /></ClerkLoading>
       <ClerkFailed><AuthPage status="Authentication could not be loaded." /></ClerkFailed>
       <Show when="signed-out"><RedirectToSignIn /></Show>
       <Show when="signed-in"><OnboardingGate /></Show>
@@ -51,7 +55,7 @@ function SSOCallbackRoute() {
     <>
       <AuthPage
         status="Finishing your secure sign-in…"
-        statusDetail="Google has confirmed your identity. We’re opening your learning space."
+        statusDetail="This only takes a moment."
       />
       <AuthenticateWithRedirectCallback
         signInUrl="/sign-in"
@@ -93,7 +97,7 @@ function AuthenticatedRedirect() {
   return (
     <AuthPage
       status="You’re already signed in."
-      statusDetail="Opening your learning workspace…"
+      statusDetail="Opening Learnloom…"
     />
   );
 }
@@ -119,8 +123,12 @@ function OnboardingGate() {
       });
     }
     apiJSON<Profile>("/api/me", { signal: controller.signal })
-      .then((body) => {
+      .then(async (body) => {
         setCSRFToken(body.csrfToken);
+        if (window.location.pathname === "/") {
+          const session = await claimTrial();
+          if (session) window.history.replaceState(null, "", `/practice/${session.id}`);
+        }
         setProfile(body);
         import("./performance")
           .then(({ startWebVitals }) => startWebVitals())
@@ -136,14 +144,13 @@ function OnboardingGate() {
   if (!profile) {
     return (
       <CalmLoader
-        label="Preparing your workspace…"
-        detail="Restoring your streams and recent lessons."
+        label="Opening Learnloom…"
       />
     );
   }
   return (
     <SessionActionsProvider onSignOut={() => clerk.signOut({ redirectUrl: "/sign-in" })}>
-      <Suspense fallback={<CalmLoader label="Preparing your workspace…" />}>
+      <Suspense fallback={<CalmLoader label="Opening Learnloom…" />}>
         <App
           capabilities={profile.capabilities ?? {}}
           site={profile.site}

@@ -1,22 +1,3 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  Check,
-  CheckCircle2,
-  Clock3,
-  Copy,
-  Download,
-  ExternalLink,
-  Highlighter,
-  Lightbulb,
-  Map,
-  MessageCircleQuestion,
-  NotebookPen,
-  ShieldCheck,
-  Sparkles,
-  Trash2,
-} from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import CalmLoader from "./CalmLoader";
 import { AtelierError } from "./LearningShell";
@@ -152,6 +133,8 @@ export default function IssueDetail({ issueId }) {
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
+        // Scrolling the question before the lesson is not reading it.
+        if (!document.getElementById("retrieval")) return;
         const available = document.documentElement.scrollHeight - window.innerHeight;
         if (available <= 0) return;
         const next = Math.round(
@@ -187,10 +170,10 @@ export default function IssueDetail({ issueId }) {
   }, [issueId, progress]);
 
   if (!snapshot && !error) {
-    return <CalmLoader label="Opening your lesson…" detail="Bringing you back to the page." />;
+    return <CalmLoader label="Opening your lesson…" detail="" />;
   }
   if (error) {
-    return <div className="reader-loading"><AtelierError message={error} /></div>;
+    return <div className="loom loom-page reader-loading-page"><div className="reader-loading"><AtelierError message={error} /></div></div>;
   }
 
   return (
@@ -262,13 +245,21 @@ function LessonReader({
   const [completing, setCompleting] = useState(false);
   const [notes, setNotes] = useState(initialNotes);
   const [noteDraft, setNoteDraft] = useState<NoteDraft | null>(null);
+  const questions = dossier.retrievalItems?.length ? dossier.retrievalItems : dossier.retrieval;
+  const [retrievals, setRetrievals] = useState(initialRetrievals);
+  const [reading, setReading] = useState(() => !askBeforeReading({
+    questions,
+    completed,
+    answered: initialRetrievals.length > 0,
+    progress: Math.max(lessonProgress?.progress ?? 0, lessonState(issue.id).progress ?? 0),
+  }));
   const lessonType = dossier.lessonType
     ? `${dossier.lessonType.replace("_", " ")} lesson`
-    : "Today’s lesson";
+    : "Lesson";
 
   return (
-    <div className="focus-reader">
-      <div className="reader-progress" aria-label={`${Math.round(progress)}% read`}>
+    <div className="loom loom-page focus-reader">
+      <div className="reader-progress" aria-hidden="true">
         <i style={{ width: `${progress}%` }} />
       </div>
       <header className="reader-toolbar">
@@ -279,34 +270,42 @@ function LessonReader({
         <span>{Math.round(progress)}% read</span>
         <div>
           <LessonExportButton issueId={issue.id} />
-          <a href="/library">Library <BookOpen size={14} /></a>
         </div>
       </header>
 
       <article className="reader-paper">
         <header className="reader-hero">
           <div className="reader-meta">
-            <span><BookOpen size={14} /> {lessonType}</span>
-            <span><Clock3 size={14} />{dossier.readTime} min</span>
+            <span> {lessonType}</span>
+            <span>{dossier.readTime} min</span>
             <span>{formatDate(issue.createdAt)}</span>
           </div>
-          <p className="atelier-eyebrow">{newsletter.name}</p>
+          <p className="loom-label">{newsletter.name}</p>
           <h1>{issue.title}</h1>
           <p className="reader-deck">{dossier.deck}</p>
           <div className="reader-grounding">
-            <span><Check size={13} /> {dossier.evidenceStatus === "source_bounded" ? "Source-bounded evidence" : "Source-grounded"}</span>
-            <span>Prepared from {sources.length} trusted sources</span>
-            <span>{newsletter.learnerLevel} level</span>
-            <span>{readerAudienceLabel(issue, newsletter, site)}</span>
+            <span> {dossier.evidenceStatus === "source_bounded" ? "Uses only its sources" : "Written from its sources"}</span>
+            <span>{sources.length} source{sources.length === 1 ? "" : "s"}</span>
+            <span>For {({ beginner: "someone new to it", intermediate: "someone who knows the basics", advanced: "someone who knows it well" })[newsletter.learnerLevel] ?? "any level"}</span>
+            {site ? <span>{readerAudienceLabel(issue, newsletter, site)}</span> : null}
           </div>
         </header>
 
-        <div className="reader-layout">
+        {!reading ? (
+          <BeforeReading
+            issueId={issue.id}
+            question={retrievalItem(questions[0], 0)}
+            onRead={(saved) => {
+              if (saved) setRetrievals([saved]);
+              setReading(true);
+              window.scrollTo({ top: 0 });
+            }}
+          />
+        ) : <div className="reader-layout">
           <main className="reader-content">
             <section className="reader-objective">
-              <span><Lightbulb size={19} /></span>
               <div>
-                <p className="atelier-eyebrow">Learning objective</p>
+                <p className="loom-label">After this you should be able to</p>
                 <p>{dossier.objective}</p>
               </div>
             </section>
@@ -315,19 +314,19 @@ function LessonReader({
               <section className="reader-orientation">
                 {dossier.whyNow ? (
                   <div>
-                    <p className="atelier-eyebrow">Why this lesson now</p>
+                    <p className="loom-label">Why now</p>
                     <p>{dossier.whyNow}</p>
                   </div>
                 ) : null}
                 {dossier.continuityBridge ? (
                   <div>
-                    <p className="atelier-eyebrow">Connection to prior learning</p>
+                    <p className="loom-label">How it follows on</p>
                     <p>{dossier.continuityBridge}</p>
                   </div>
                 ) : null}
                 {dossier.concepts?.length ? (
                   <div className="reader-concepts">
-                    <p className="atelier-eyebrow">Concepts in this lesson</p>
+                    <p className="loom-label">What it covers</p>
                     <p>{dossier.concepts.map((concept) => <span key={concept}>{concept}</span>)}</p>
                   </div>
                 ) : null}
@@ -336,7 +335,7 @@ function LessonReader({
 
             {dossier.sections.map((section, index) => (
               <section className="reader-section" id={`section-${index + 1}`} key={section.heading}>
-                <p className="atelier-eyebrow">{String(index + 1).padStart(2, "0")} · {section.label}</p>
+                <p className="loom-label">{section.label}</p>
                 <h2>{section.heading}</h2>
                 {section.paragraphs.map((paragraph, paragraphIndex) => {
                   const value = typeof paragraph === "string"
@@ -370,13 +369,11 @@ function LessonReader({
             {dossier.claims?.length ? (
               <details className="reader-evidence-appendix">
                 <summary>
-                  <span><ShieldCheck size={16} /></span>
-                  <span><strong>Deeper evidence appendix</strong><small>Inspect claim mappings, limitations, and source notes.</small></span>
-                  <ArrowRight size={14} />
+                  <span><strong>Check the evidence</strong><small>Each claim, where it came from, and what it does not show.</small></span>
+
                 </summary>
                 <section className="reader-claims">
-                <p className="atelier-eyebrow">Evidence map</p>
-                <h2>Claims you can inspect</h2>
+                <h2>What it claims</h2>
                 <div>
                   {dossier.claims.map((claim) => {
                     const claimSources = claim.sourceIds
@@ -408,7 +405,7 @@ function LessonReader({
                               body: "",
                             })}
                           >
-                            <MessageCircleQuestion size={13} /> Question this claim
+                             Ask about this
                           </button>
                         </footer>
                       </article>
@@ -417,19 +414,19 @@ function LessonReader({
                 </div>
                 {dossier.limitations?.length ? (
                   <div className="reader-appendix-limits">
-                    <p className="atelier-eyebrow">Important limitations</p>
+                    <p className="loom-label">What it does not show</p>
                     {dossier.limitations.map((limitation) => (
                       <p key={limitation.id}>{limitation.text}</p>
                     ))}
                   </div>
                 ) : null}
                 <div className="reader-appendix-sources">
-                  <p className="atelier-eyebrow">Source notes</p>
+                  <p className="loom-label">Source notes</p>
                   {sources.map((source, index) => (
                     <article key={source.id ?? source.url}>
                       <strong>[{index + 1}] {source.name}</strong>
-                      {source.summary ? <p>{source.summary}</p> : <p>No deeper source note was stored.</p>}
-                      <a href={source.url} target="_blank" rel="noreferrer">Open source <ExternalLink size={12} /></a>
+                      {source.summary ? <p>{source.summary}</p> : <p>No note was kept for this source.</p>}
+                      <a href={source.url} target="_blank" rel="noreferrer">Open source </a>
                     </article>
                   ))}
                 </div>
@@ -439,48 +436,45 @@ function LessonReader({
 
             <RetrievalSection
               issueId={issue.id}
-              questions={dossier.retrievalItems?.length
-                ? dossier.retrievalItems
-                : dossier.retrieval}
-              initialResponses={initialRetrievals}
+              questions={questions}
+              initialResponses={retrievals}
             />
 
             <section className="reader-application">
-              <p className="atelier-eyebrow"><Sparkles size={14} /> Try this in the world</p>
+              <p className="loom-label"> Try it</p>
               <p>{dossier.application}</p>
             </section>
 
             <LessonFeedbackPanel issueId={issue.id} initialFeedback={feedback} />
 
             <section className="reader-complete">
-              <span><CheckCircle2 size={23} /></span>
-              <h2>{completed ? "Lesson complete." : "Close the loop."}</h2>
+              <h2>{completed ? "Finished." : "Finished reading?"}</h2>
               <p>
                 {completed
-                  ? "This lesson is now part of your learning history."
-                  : "Mark this lesson complete when you have finished the recall prompts or reflected on the central idea."}
+                  ? "You will be asked about it again in a few days."
+                  : "Mark it finished and we will ask you about it again in a few days."}
               </p>
               {completed ? (
                 <div className="reader-capability">
                   <div>
-                    <p className="atelier-eyebrow">Capability gained</p>
-                    <strong>{dossier.objective || "Explain the lesson’s central mechanism and its evidence boundary."}</strong>
+                    <p className="loom-label">What it was for</p>
+                    <strong>{dossier.objective || "Explain the main idea and where it stops working."}</strong>
                   </div>
                   <div>
-                    <p className="atelier-eyebrow">Likely next direction</p>
-                    <strong>{dossier.nextConcepts?.[0] || "Apply the model in a new context."}</strong>
+                    <p className="loom-label">Likely next</p>
+                    <strong>{dossier.nextConcepts?.[0] || "Try the idea somewhere new."}</strong>
                   </div>
                   <div>
-                    <p className="atelier-eyebrow">Next review</p>
+                    <p className="loom-label">Asked again</p>
                     <strong>{navigation.nextReviewAt
                       ? formatRelativeReview(navigation.nextReviewAt)
-                      : "Ready now in Review"}</strong>
+                      : "Now"}</strong>
                   </div>
                 </div>
               ) : null}
               {!completed ? (
                 <button
-                  className="atelier-primary"
+                  className="loom-button"
                   type="button"
                   disabled={completing}
                   onClick={async () => {
@@ -492,22 +486,22 @@ function LessonReader({
                     setCompleted(true);
                   }}
                 >
-                  {completing ? "Saving…" : "Mark lesson complete"} <Check size={15} />
+                  {completing ? "Saving…" : "Mark as finished"}
                 </button>
               ) : null}
               {completionError ? <p role="alert">{completionError}</p> : null}
               <a href={`/newsletters/${encodeURIComponent(newsletter.id)}`}>
-                Return to this learning stream <ArrowRight size={15} />
+                Back to {newsletter.name}
               </a>
               <div className="reader-adjacent">
                 {navigation.previous ? (
                   <a href={`/issues/${encodeURIComponent(navigation.previous.issueId)}`}>
-                    <ArrowLeft size={14} /><span><small>Previous lesson</small>{navigation.previous.title}</span>
+                    <span><small>Previous lesson</small>{navigation.previous.title}</span>
                   </a>
                 ) : <span />}
                 {navigation.next ? (
                   <a href={`/issues/${encodeURIComponent(navigation.next.issueId)}`}>
-                    <span><small>Next lesson</small>{navigation.next.title}</span><ArrowRight size={14} />
+                    <span><small>Next lesson</small>{navigation.next.title}</span>
                   </a>
                 ) : <span />}
               </div>
@@ -516,16 +510,16 @@ function LessonReader({
 
           <aside className="reader-aside">
             <nav>
-              <p className="atelier-eyebrow"><Map size={14} /> Lesson map</p>
+              <p className="loom-label"> In this lesson</p>
               {dossier.sections.map((section, index) => (
                 <a href={`#section-${index + 1}`} key={section.heading}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>{section.heading}
+                  {section.heading}
                 </a>
               ))}
-              <a href="#retrieval"><span>R</span>Pause and retrieve</a>
+              <a href="#retrieval">Answer from memory</a>
             </nav>
             <div className="reader-sources">
-              <p className="atelier-eyebrow">Sources consulted</p>
+              <p className="loom-label">Sources</p>
               {sources.map((source, index) => (
                 <div id={`source-${source.id ?? `S${index + 1}`}`} key={`${source.id}-${source.name}`}>
                   <a
@@ -534,7 +528,7 @@ function LessonReader({
                     rel="noreferrer"
                   >
                     <span><i>{index + 1}</i>{source.name}</span>
-                    <ExternalLink size={13} />
+
                   </a>
                   <CopyButton
                     text={`${source.name}. ${source.url}`}
@@ -544,8 +538,7 @@ function LessonReader({
                 </div>
               ))}
               <p>
-                These sources informed the lesson. Claim-level citation mapping is
-                shown only when it is available in the generated artifact.
+                Numbers in the text show which source a sentence came from.
               </p>
             </div>
             <LessonNotes
@@ -555,9 +548,9 @@ function LessonReader({
               draft={noteDraft}
               setDraft={setNoteDraft}
             />
-            <PublisherTrustPanel issue={issue} />
+            {site ? <PublisherTrustPanel issue={issue} /> : null}
           </aside>
-        </div>
+        </div>}
       </article>
     </div>
   );
@@ -577,17 +570,17 @@ export function ReaderReturnLink({ href, label }: { href: string; label: string 
         handleReaderReturnClick(event, window.history.state);
       }}
     >
-      <ArrowLeft size={15} /> Back to {label}
+       Back to {label}
     </a>
   );
 }
 
 export function readerAudienceLabel(issue, newsletter, site) {
-  if (issue.publicationState === "private") return "Audience: only you";
-  if (issue.publicationState !== "published") return "Audience: draft, only you";
-  if (site?.visibility !== "public") return "Audience: not visible, site private";
-  if (!newsletter.siteVisible) return "Audience: not visible, stream private";
-  return site.searchIndexing ? "Audience: public + search" : "Audience: public by link";
+  if (issue.publicationState === "private") return "Only you can read this";
+  if (issue.publicationState !== "published") return "Draft. Only you can read this";
+  if (site?.visibility !== "public") return "Published, but your site is private";
+  if (!newsletter.siteVisible) return "Published, but this subject is private";
+  return site.searchIndexing ? "Public" : "Public, not listed in search";
 }
 
 function PublisherTrustPanel({ issue }) {
@@ -613,8 +606,8 @@ function PublisherTrustPanel({ issue }) {
   if (!moderation) {
     return (
       <section className="reader-trust">
-        <p className="atelier-eyebrow"><ShieldCheck size={13} /> Publishing trust</p>
-        <small>{status || "Loading publishing controls…"}</small>
+        <p className="loom-label"> Public page</p>
+        <small>{status || "Loading…"}</small>
       </section>
     );
   }
@@ -646,7 +639,7 @@ function PublisherTrustPanel({ issue }) {
         },
       });
       await refresh();
-      setStatus(state === "held" ? "Public page held." : "Public page cleared.");
+      setStatus(state === "held" ? "The public page is down." : "The public page is back.");
     } catch (requestError) {
       setStatus(requestError.message);
     }
@@ -655,7 +648,7 @@ function PublisherTrustPanel({ issue }) {
   async function resolveReport(report, nextStatus) {
     const reason = (resolutionReasons[report.id] ?? "").trim();
     if (!reason) {
-      setStatus("Add a resolution reason first.");
+      setStatus("Write a reason first.");
       return;
     }
     setStatus("");
@@ -673,20 +666,20 @@ function PublisherTrustPanel({ issue }) {
 
   return (
     <section className="reader-trust">
-      <p className="atelier-eyebrow"><ShieldCheck size={13} /> Publishing trust</p>
+      <p className="loom-label"> Public page</p>
       <p>
         {moderation.state === "held"
-          ? "This page is held from public reading and search."
+          ? "You have taken this page down."
           : issue.publicationState === "published"
-            ? "This lesson is public and eligible for reading."
-            : "Publish this lesson before sharing corrections publicly."}
+            ? "This lesson is published."
+            : "This lesson is not published."}
       </p>
       <label>
-        Moderation reason
+        Reason for taking it down
         <textarea
           maxLength={1000}
           rows={3}
-          placeholder="Why should this page be held?"
+          placeholder="What is wrong with it?"
           value={holdReason}
           onChange={(event) => setHoldReason(event.target.value)}
         />
@@ -694,7 +687,7 @@ function PublisherTrustPanel({ issue }) {
       <div className="reader-trust-actions">
         {moderation.state === "held" ? (
           <button type="button" onClick={() => setModerationState("clear")}>
-            Clear hold
+            Put it back
           </button>
         ) : (
           <button
@@ -702,7 +695,7 @@ function PublisherTrustPanel({ issue }) {
             disabled={!holdReason.trim()}
             onClick={() => setModerationState("held")}
           >
-            Hold public page
+            Take it down
           </button>
         )}
       </div>
@@ -713,7 +706,7 @@ function PublisherTrustPanel({ issue }) {
           <textarea
             maxLength={2000}
             rows={4}
-            placeholder="State what changed and what readers should know."
+            placeholder="What changed, and what readers should know."
             value={correction}
             onChange={(event) => setCorrection(event.target.value)}
           />
@@ -730,7 +723,7 @@ function PublisherTrustPanel({ issue }) {
                 method: "DELETE",
               });
               await refresh();
-              setStatus("Correction retracted.");
+              setStatus("Correction removed.");
             }}
           >
             Retract
@@ -746,7 +739,7 @@ function PublisherTrustPanel({ issue }) {
             aria-label={`Resolution reason for ${report.category} report`}
             maxLength={1000}
             rows={3}
-            placeholder="Record what you checked and decided."
+            placeholder="What you checked and decided."
             value={resolutionReasons[report.id] ?? ""}
             onChange={(event) => setResolutionReasons((current) => ({
               ...current,
@@ -793,7 +786,7 @@ function LessonExportButton({ issueId }) {
         }
       }}
     >
-      <Download size={13} /> {busy ? "Exporting…" : "Export"}
+       {busy ? "Exporting…" : "Export"}
     </button>
   );
 }
@@ -815,8 +808,8 @@ function CopyButton({ text, label, compact = false }) {
         }
       }}
     >
-      {copied ? <Check size={13} /> : <Copy size={13} />}
-      {compact ? null : copied ? "Copied" : label}
+
+      {copied ? "Copied" : compact ? "Copy" : label}
     </button>
   );
 }
@@ -887,10 +880,10 @@ function LessonNotes({ issueId, notes, setNotes, draft, setDraft }) {
 
   return (
     <section className="reader-notes" id="lesson-notes">
-      <p className="atelier-eyebrow"><NotebookPen size={13} /> Your notes</p>
+      <p className="loom-label"> Your notes</p>
       <div className="reader-note-actions">
-        <button type="button" onClick={startNote}><NotebookPen size={13} /> Add note</button>
-        <button type="button" onClick={startHighlight}><Highlighter size={13} /> Save selection</button>
+        <button type="button" onClick={startNote}> Add note</button>
+        <button type="button" onClick={startHighlight}> Save selected text</button>
       </div>
       {draft ? (
         <div className="reader-note-composer">
@@ -900,10 +893,10 @@ function LessonNotes({ issueId, notes, setNotes, draft, setDraft }) {
             maxLength={4000}
             rows={4}
             placeholder={draft.kind === "question"
-              ? "What do you want to verify or connect?"
+              ? "What do you want to check?"
               : draft.kind === "highlight"
-                ? "Why is this passage worth keeping?"
-                : "Capture an idea in your own words…"}
+                ? "Why keep this?"
+                : "Put it in your own words"}
             value={draft.body}
             onChange={(event) => setDraft({ ...draft, body: event.target.value })}
           />
@@ -921,12 +914,10 @@ function LessonNotes({ issueId, notes, setNotes, draft, setDraft }) {
             <span>{note.kind}</span>
             {note.quotedText ? <blockquote>{note.quotedText}</blockquote> : null}
             <p>{note.body}</p>
-            <button type="button" aria-label="Delete note" onClick={() => remove(note.id)}>
-              <Trash2 size={12} />
-            </button>
+            <button type="button" aria-label="Delete note" onClick={() => remove(note.id)}>Delete</button>
           </article>
         ))}
-        {!notes.length && !draft ? <small>No notes yet. Keep only what will help you think later.</small> : null}
+        {!notes.length && !draft ? <small>No notes yet.</small> : null}
       </div>
       {error ? <p role="alert">{error}</p> : null}
     </section>
@@ -955,12 +946,12 @@ export function LessonFeedbackPanel({ issueId, initialFeedback }) {
           recallConfidence: values.recallConfidence || undefined,
         },
       });
-      setStatus("Saved to your learning history.");
+      setStatus("Saved.");
     } catch (requestError) {
       setStatus(
         requestError instanceof Error
           ? requestError.message
-          : "Your reflection could not be saved.",
+          : "That could not be saved.",
       );
     } finally {
       setSaving(false);
@@ -969,9 +960,8 @@ export function LessonFeedbackPanel({ issueId, initialFeedback }) {
 
   return (
     <section className="reader-feedback">
-      <p className="atelier-eyebrow">Shape what comes next</p>
-      <h2>How did this lesson fit you?</h2>
-      <p>These signals are private and record how the lesson fit you.</p>
+      <h2>How was this lesson?</h2>
+      <p>This is private and helps us write the next one.</p>
       <FeedbackChoice
         label="Difficulty"
         value={values.difficulty}
@@ -983,28 +973,28 @@ export function LessonFeedbackPanel({ issueId, initialFeedback }) {
         onChange={(difficulty) => setValues((current) => ({ ...current, difficulty }))}
       />
       <FeedbackChoice
-        label="Relevance"
+        label="Useful to you"
         value={values.relevance}
         options={[
-          ["not_relevant", "Not relevant"],
+          ["not_relevant", "No"],
           ["somewhat_relevant", "Somewhat"],
-          ["very_relevant", "Very relevant"],
+          ["very_relevant", "Very"],
         ]}
         onChange={(relevance) => setValues((current) => ({ ...current, relevance }))}
       />
       <FeedbackChoice
-        label="Recall confidence"
+        label="How much would you remember?"
         value={values.recallConfidence}
         options={[
-          ["low", "Needs work"],
-          ["medium", "Partial"],
-          ["high", "Solid"],
+          ["low", "Little"],
+          ["medium", "Some"],
+          ["high", "Most of it"],
         ]}
         onChange={(recallConfidence) =>
           setValues((current) => ({ ...current, recallConfidence }))}
       />
       <button
-        className="atelier-primary"
+        className="loom-button"
         type="button"
         disabled={
           saving ||
@@ -1012,7 +1002,7 @@ export function LessonFeedbackPanel({ issueId, initialFeedback }) {
         }
         onClick={save}
       >
-        {saving ? "Saving…" : "Save reflection"}
+        {saving ? "Saving…" : "Save"}
       </button>
       {status ? <span role="status">{status}</span> : null}
     </section>
@@ -1037,6 +1027,67 @@ function FeedbackChoice({ label, value, options, onChange }) {
         ))}
       </div>
     </fieldset>
+  );
+}
+
+function retrievalItem(question, index: number) {
+  return typeof question === "string"
+    ? { id: `question-${index + 1}`, prompt: question }
+    : question;
+}
+
+/** Trying first helps even when the answer is wrong, so a new lesson opens with its question. */
+export function askBeforeReading({ questions, completed, answered, progress }: {
+  questions?: unknown[];
+  completed: boolean;
+  answered: boolean;
+  progress: number;
+}) {
+  return Boolean(questions?.length) && !completed && !answered && progress < 5;
+}
+
+function BeforeReading({ issueId, question, onRead }) {
+  const [answer, setAnswer] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const response = answer.trim();
+
+  async function save() {
+    setBusy(true);
+    setError("");
+    try {
+      onRead(await apiJSON<LessonRetrievalResponse>(
+        `/api/issues/${encodeURIComponent(issueId)}/retrievals/${encodeURIComponent(question.id)}`,
+        { method: "PUT", body: { response, skipped: false } },
+      ));
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Your answer could not be saved.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="reader-before">
+      <h2>Try this before you read</h2>
+      <p>You are not expected to know it. Having a go first makes the lesson easier to learn from, even when the answer is wrong.</p>
+      <label className="reader-before-question" htmlFor="before-reading">{question.prompt}</label>
+      <div className="loom-answer">
+        <textarea
+          id="before-reading"
+          maxLength={2000}
+          placeholder="What do you think?"
+          value={answer}
+          onChange={(event) => setAnswer(event.target.value)}
+        />
+        {error ? <p className="loom-error" role="alert">{error}</p> : null}
+        <div className="loom-actions">
+          <button className="loom-button" type="button" disabled={busy || !canRevealRetrieval(answer)} onClick={() => void save()}>
+            {busy ? "Saving…" : "Now show me the lesson"}
+          </button>
+          <button className="loom-link" type="button" disabled={busy} onClick={() => onRead(null)}>Read it without trying</button>
+        </div>
+      </div>
+    </main>
   );
 }
 
@@ -1134,18 +1185,14 @@ function RetrievalSection({ issueId, questions, initialResponses = [] }) {
 
   return (
     <section className="reader-retrieval" id="retrieval">
-      <p className="atelier-eyebrow">Pause and retrieve</p>
-      <h2>Can you explain it without looking back?</h2>
-      <p>Write what you remember before revealing the reflection. Your answer resumes on any device; skipping never counts against you.</p>
+      <h2>Answer from memory</h2>
+      <p>Write what you remember before you look. Your answers are saved as you go.</p>
       <div>
         {questions.map((question, index) => {
-          const item = typeof question === "string"
-            ? { id: `question-${index + 1}`, prompt: question }
-            : question;
+          const item = retrievalItem(question, index);
           const state = responses[item.id] ?? emptyRetrievalResponse;
           return (
           <article key={item.id ?? item.prompt}>
-            <span>{String(index + 1).padStart(2, "0")}</span>
             <p>{item.prompt}</p>
             {!state.revealed ? (
               <div className="retrieval-response">
@@ -1160,7 +1207,7 @@ function RetrievalSection({ issueId, questions, initialResponses = [] }) {
                       scheduleDraft(item.id, event.target.value);
                     }}
                     onBlur={(event) => void saveDraft(item.id, event.target.value)}
-                    placeholder="A few words are enough. Name the mechanism and an important limit."
+                    placeholder="A few words are enough"
                   />
                 </label>
                 <div>
@@ -1169,28 +1216,28 @@ function RetrievalSection({ issueId, questions, initialResponses = [] }) {
                     disabled={state.busy || state.saving || !canRevealRetrieval(state.response)}
                     onClick={() => void reveal(item, false)}
                   >
-                    {state.busy ? "Saving…" : "Save and reveal"}
+                    {state.busy ? "Saving…" : "Compare my answer"}
                   </button>
                   <button
                     type="button"
                     disabled={state.busy || state.saving}
                     onClick={() => void reveal(item, true)}
                   >
-                    Skip for now
+                    Show me
                   </button>
                 </div>
-                {state.saving ? <small>Saving draft…</small> : null}
+                {state.saving ? <small>Saving…</small> : null}
                 {state.error ? <small role="alert">{state.error}</small> : null}
               </div>
             ) : (
               <div className="retrieval-reveal">
                 {state.skipped
-                  ? <p>Skipped without penalty.</p>
+                  ? <p>You looked at the answer.</p>
                   : <p><strong>Your answer:</strong> {state.response}</p>}
                 <small>
-                  <strong>Reflection:</strong>{" "}
+                  <strong>A good answer:</strong>{" "}
                 {item.answerRubric || item.correctiveExplanation ||
-                  "Return to the mechanism and evidence above. If your explanation names both the cause and its limits, you have the useful shape of the idea."}
+                  "Look back at the text above. A good answer gives the cause and says where it stops working."}
                 </small>
               </div>
             )}
@@ -1213,7 +1260,7 @@ function formatDate(value) {
 function formatRelativeReview(value) {
   const due = new Date(value);
   const days = Math.max(0, Math.ceil((due.getTime() - Date.now()) / 86_400_000));
-  if (days === 0) return "Ready now in Review";
+  if (days === 0) return "Now";
   if (days === 1) return "Tomorrow";
   return `In ${days} days`;
 }

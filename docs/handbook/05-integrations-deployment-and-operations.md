@@ -18,7 +18,7 @@
 Primary Go libraries: readability extracts article content; `x/net` supports
 HTML/network behavior; `x/sync/errgroup` provides bounded parallel composition;
 UUID identifies all domain/claim/incident objects; Svix verifies Clerk
-webhooks. React/lucide/fontsource are UI runtime dependencies. Vite/TypeScript/
+webhooks. React and fontsource are UI runtime dependencies. Vite/TypeScript/
 ESLint/Vitest and Go test/vet/staticcheck are development/build dependencies.
 No dependency was found whose runtime purpose is unjustified. `go.sum`/lockfiles
 pin transitive versions; GitHub scanner commands marked `latest` are exceptions.

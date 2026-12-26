@@ -74,75 +74,35 @@ describe("redesigned Review page render", () => {
     useWorkspaceMock.mockReturnValue(defaultWorkspace);
   });
 
-  it("renders the redesigned shell and heading scaffold", () => {
+  it("asks before it shows the answer", () => {
     const markup = renderToStaticMarkup(<ReviewPage />);
 
-    expect(markup).toContain('class="atelier-app atelier-today"');
-    expect(markup).toContain("Strengthen the thread");
-    expect(markup).toContain("<h1>Spaced retrieval</h1>");
-    expect(markup).toContain(
-      "Recall an idea before looking back. Honest effort matters more than a perfect answer.",
-    );
-  });
-
-  it("keeps the active-recall card as the focus with a clear reveal action", () => {
-    const markup = renderToStaticMarkup(<ReviewPage />);
-
-    expect(markup).toContain("Active recall");
-    expect(markup).toContain("2 prompts due");
+    expect(markup).toContain("<h1>Answer from memory</h1>");
     expect(markup).toContain("Hero Stream");
     expect(markup).toContain("Name the mechanism.");
-    expect(markup).toContain(
-      "Explain it aloud or in your own notes. Then reveal the lesson context and rate your recall.",
-    );
-    expect(markup).toContain("Reveal lesson context");
-    // Context, rubric, and assessment stay behind the reveal by default.
-    expect(markup).not.toContain("Learning objective");
-    expect(markup).not.toContain("Useful answer");
-  });
-
-  it("shows the real due count and no invented activity chart", () => {
-    const markup = renderToStaticMarkup(<ReviewPage />);
-
-    expect(markup).toContain("This session");
     expect(markup).toContain("2 due now");
-    expect(markup).not.toContain("Learning rhythm");
-    expect(markup).not.toContain("Recent review activity");
+    expect(markup).toContain("Show the answer");
+    expect(markup).not.toContain("Accurate mechanism.");
+    expect(markup).not.toContain("A good answer");
   });
 
-  it("keeps the clear-queue state prominent with the library return link", () => {
-    useWorkspaceMock.mockReturnValue({
-      ...defaultWorkspace,
-      reviews: [],
-    });
-
+  it("says when nothing is due", () => {
+    useWorkspaceMock.mockReturnValue({ ...defaultWorkspace, reviews: [] });
     const markup = renderToStaticMarkup(<ReviewPage />);
 
-    expect(markup).toContain("Your review queue is clear.");
-    expect(markup).toContain("New prompts will appear as you complete more lessons.");
-    expect(markup).toContain("Return to your library");
-    expect(markup).toContain('href="/library"');
-    expect(markup).not.toContain("Reveal lesson context");
+    expect(markup).toContain("Nothing to answer today.");
+    expect(markup).toContain('href="/reading"');
+    expect(markup).not.toContain("Show the answer");
   });
 
-  it("preserves the loading and error states", () => {
-    useWorkspaceMock.mockReturnValue({
-      ...defaultWorkspace,
-      loading: true,
-      reviews: [],
-    });
-    const loadingMarkup = renderToStaticMarkup(<ReviewPage />);
-    expect(loadingMarkup).toContain("Preparing your review queue…");
+  it("shows loading and errors", () => {
+    useWorkspaceMock.mockReturnValue({ ...defaultWorkspace, loading: true, reviews: [] });
+    expect(renderToStaticMarkup(<ReviewPage />)).toContain("Finding your questions…");
 
-    useWorkspaceMock.mockReturnValue({
-      ...defaultWorkspace,
-      loading: false,
-      error: "The review queue is unreachable.",
-      reviews: [],
-    });
-    const errorMarkup = renderToStaticMarkup(<ReviewPage />);
-    expect(errorMarkup).toContain("We couldn’t load this part of your learning home.");
-    expect(errorMarkup).toContain("The review queue is unreachable.");
-    expect(errorMarkup).toContain("Try again");
+    useWorkspaceMock.mockReturnValue({ ...defaultWorkspace, error: "The questions are unreachable.", reviews: [] });
+    const markup = renderToStaticMarkup(<ReviewPage />);
+    expect(markup).toContain("The questions are unreachable.");
+    expect(markup).toContain("Try again");
+    expect(markup).not.toContain("Nothing to answer today.");
   });
 });

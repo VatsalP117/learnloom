@@ -342,7 +342,7 @@ func (s *Store) DispatchDue(
 					skipDispatch = true
 					issueID = nil
 					decision = "entitlement_deferred"
-					reason = "Your learned content remains available. New lessons are paused until generation allowance renews or billing is updated."
+					reason = "Your learned content remains available. New lessons start again when this month's free limit renews."
 				} else {
 					return 0, err
 				}

@@ -1,24 +1,10 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  Eye,
-  EyeOff,
-  Leaf,
-  LoaderCircle,
-} from "lucide-react";
 import { useState, useEffect } from "react";
 import { useSignIn, useSignUp } from "@clerk/react";
-// Only the Manrope/Bricolage weights the auth pages actually resolve
-// (550/650/750 requests match 600/700); the full product set stays with the
-// authenticated dashboard graph.
-import "@fontsource/manrope/latin-400.css";
-import "@fontsource/manrope/latin-600.css";
-import "@fontsource/manrope/latin-700.css";
-import "@fontsource/bricolage-grotesque/latin-500.css";
-import "@fontsource/bricolage-grotesque/latin-600.css";
-import "@fontsource/bricolage-grotesque/latin-700.css";
-import BrandMark from "./BrandMark";
+import "@fontsource-variable/geist/index.css";
+import "./practice/loom.css";
+import { pendingTrial } from "./practice/claim";
 import CalmLoader from "./CalmLoader";
+import { apexOrigin } from "./config";
 import {
   pendingSourceDossierReturnURL,
   rememberSourceDossierIntent,
@@ -27,17 +13,15 @@ import "./auth.css";
 
 const AUTH_COPY = {
   "sign-in": {
-    eyebrow: "Welcome back",
-    title: "Return to your learning.",
-    description: "Your streams, lessons, and ideas are right where you left them.",
+    title: "Welcome back.",
+    description: "",
     alternate: "New to Learnloom?",
     alternateAction: "Create an account",
     alternateHref: "/sign-up",
   },
   "sign-up": {
-    eyebrow: "Begin your practice",
-    title: "Make space for what matters.",
-    description: "Create a calm, personal rhythm for learning things deeply.",
+    title: "Make a free account.",
+    description: "Free while in beta. No card.",
     alternate: "Already have an account?",
     alternateAction: "Sign in",
     alternateHref: "/sign-in",
@@ -81,60 +65,33 @@ export default function AuthPage({
   const copy = AUTH_COPY[mode] ?? AUTH_COPY["sign-in"];
 
   return (
-    <main className="custom-auth-shell">
-      <section className="auth-visual" aria-label="A quiet mountain landscape">
-        <div className="auth-visual-shade" />
-        <a className="auth-visual-brand" href="/marketing" aria-label="Learnloom home">
-          <span><BrandMark /></span>
-          <strong>Learnloom</strong>
-        </a>
-        <div className="auth-visual-copy">
-          <span className="auth-visual-kicker"><Leaf size={13} /> A quieter place to learn</span>
-          <blockquote>
-            Go deep on what matters. Let the rest stay quiet.
-          </blockquote>
-          <p>Build understanding, one thoughtful lesson at a time.</p>
-        </div>
-        <span className="auth-visual-index">01 / Learn at your own rhythm</span>
-      </section>
-
-      <section className="auth-panel">
-        <a className="auth-mobile-brand" href="/marketing">
-          <span><BrandMark /></span>
-          Learnloom
-        </a>
-        <div className="auth-panel-inner">
-          {status ? (
-            <AuthStatus message={status} detail={statusDetail} kind={statusKind} />
-          ) : mode === "sign-up" ? (
-            <SignUpFlow />
-          ) : (
-            <SignInFlow />
-          )}
-
-          {!status && (
+    <div className="loom auth-page">
+      <header className="loom-bar">
+        <a className="loom-logo" href={apexOrigin}>Learnloom</a>
+      </header>
+      <main className="auth-panel">
+        {status ? (
+          <AuthStatus message={status} detail={statusDetail} kind={statusKind} />
+        ) : (
+          <>
             <div className="auth-heading">
-              <span>{copy.eyebrow}</span>
               <h1>{copy.title}</h1>
-              <p>{copy.description}</p>
+              <p>{pendingTrial() ? "Your answer comes with you, and you go on from there." : copy.description}</p>
             </div>
-          )}
-        </div>
-
-        {!status && (
-          <p className="auth-switch">
-            {copy.alternate} <a href={copy.alternateHref}>{copy.alternateAction}</a>
-          </p>
+            {mode === "sign-up" ? <SignUpFlow /> : <SignInFlow />}
+            <p className="auth-switch">
+              {copy.alternate} <a href={copy.alternateHref}>{copy.alternateAction}</a>
+            </p>
+          </>
         )}
-      </section>
-    </main>
+      </main>
+    </div>
   );
 }
 
 function AuthStatus({ message, detail, kind }) {
   return (
     <div className={`auth-status auth-status-${kind}`} role={kind === "error" ? "alert" : "status"}>
-      {kind === "loading" && <LoaderCircle className="auth-spin" size={24} />}
       <strong>{message}</strong>
       <p>{detail}</p>
     </div>
@@ -334,7 +291,7 @@ function SignInFlow() {
     return (
       <AuthForm
         title="Choose a new password."
-        description="Make it memorable, secure, and at least eight characters long."
+        description="Use at least eight characters."
         onSubmit={saveNewPassword}
         error={error}
         busy={busy}
@@ -453,7 +410,7 @@ function SignUpFlow() {
         onSubmit={verifyEmail}
         error={error}
         busy={busy}
-        submitLabel="Create my space"
+        submitLabel="Create account"
         onBack={() => { setStep("details"); setCode(""); setError(""); }}
       >
         <TextField
@@ -480,7 +437,7 @@ function SignUpFlow() {
         autoComplete="name"
         value={name}
         onChange={setName}
-        placeholder="How should we greet you?"
+        placeholder="What should we call you?"
       />
       <TextField
         label="Email address"
@@ -501,7 +458,7 @@ function SignUpFlow() {
       <FormError message={error} />
       <SubmitButton busy={busy}>Create account</SubmitButton>
       <p className="auth-terms">
-        Your learning space is private by default. By continuing, you agree to
+        Your answers are private. By continuing, you agree to
         our <a href="/terms">Terms</a> and acknowledge our{" "}
         <a href="/privacy">Privacy Policy</a>.
       </p>
@@ -519,7 +476,6 @@ function GoogleAuthButton({ busy, onClick, children }) {
     >
       <GoogleMark />
       <span>{busy ? "Opening Google…" : children}</span>
-      <ArrowRight size={15} />
     </button>
   );
 }
@@ -560,7 +516,7 @@ function AuthForm({
   return (
     <div className="auth-subflow">
       <button className="auth-back" type="button" onClick={onBack}>
-        <ArrowLeft size={15} /> Back
+        Back
       </button>
       <div className="auth-subflow-heading">
         <h1>{title}</h1>
@@ -619,7 +575,7 @@ function PasswordField({
           onClick={() => setVisible((current) => !current)}
           aria-label={visible ? "Hide password" : "Show password"}
         >
-          {visible ? <EyeOff size={17} /> : <Eye size={17} />}
+          {visible ? "Hide" : "Show"}
         </button>
       </span>
       {hint && <small>{hint}</small>}
@@ -636,7 +592,6 @@ function SubmitButton({ busy, children }) {
   return (
     <button className="auth-submit" type="submit" disabled={busy}>
       <span>{busy ? "Just a moment…" : children}</span>
-      {busy ? <LoaderCircle className="auth-spin" size={17} /> : <ArrowRight size={17} />}
     </button>
   );
 }

@@ -1,9 +1,3 @@
-import {
-  ArrowRight,
-  BrainCircuit,
-  Check,
-  RotateCcw,
-} from "lucide-react";
 import { useMemo, useState } from "react";
 import LearningShell, { AtelierError, AtelierLoading } from "./LearningShell";
 import { apiJSON } from "./api";
@@ -54,7 +48,7 @@ export default function ReviewPage() {
       setAssessmentError(
         requestError instanceof Error
           ? requestError.message
-          : "The review could not be saved.",
+          : "That could not be saved.",
       );
     } finally {
       setBusy(false);
@@ -62,67 +56,60 @@ export default function ReviewPage() {
   }
 
   return (
-    <LearningShell active="review" redesigned>
-      <section className="atelier-page review-page">
-        <header className="atelier-page-heading">
-          <p className="atelier-eyebrow">Strengthen the thread</p>
-          <h1>Spaced retrieval</h1>
-          <p>Recall an idea before looking back. Honest effort matters more than a perfect answer.</p>
+    <LearningShell active="Reading">
+      <section className="loom-page review-page">
+        <header className="loom-heading-page">
+          <h1>Answer from memory</h1>
+          <p>These come from lessons you have finished. Answer before you look back.</p>
         </header>
 
-        {workspace.loading ? <AtelierLoading label="Preparing your review queue…" /> : null}
+        {workspace.loading ? <AtelierLoading label="Finding your questions…" /> : null}
         {workspace.error ? <AtelierError message={workspace.error} onRetry={workspace.reload} /> : null}
 
-        {!workspace.loading && !active ? (
-          <section className="review-complete glass-panel">
-            <span><Check size={22} /></span>
-            <h2>Your review queue is clear.</h2>
-            <p>New prompts will appear as you complete more lessons.</p>
-            <a href="/library">Return to your library <ArrowRight size={15} /></a>
+        {!workspace.loading && !workspace.error && !active ? (
+          <section className="review-complete">
+            <h2>Nothing to answer today.</h2>
+            <p>Questions come back a few days after you finish a lesson.</p>
+            <a href="/reading">Back to reading </a>
           </section>
         ) : null}
 
         {active ? (
           <div className="review-layout">
-            <article className="review-card glass-panel">
-              <div className="review-card-top">
-                <span className="atelier-chip"><BrainCircuit size={13} /> Active recall</span>
-                <span>{due.length} prompt{due.length === 1 ? "" : "s"} due</span>
-              </div>
-              <p className="atelier-eyebrow">{active.newsletter?.name ?? "Recent lesson"}</p>
+            <article className="review-card">
+              <p className="loom-label">{active.newsletter?.name ?? "Recent lesson"}</p>
               <h2>{active.prompt}</h2>
               <p className="review-instruction">
-                Explain it aloud or in your own notes. Then reveal the lesson context
-                and rate your recall.
+                Say it out loud or write it down. Then look at the answer and say how close you were.
               </p>
               {!contextOpen ? (
                 <button
-                  className="atelier-primary"
+                  className="loom-button"
                   type="button"
                   onClick={() => setContextOpen(true)}
                 >
-                  Reveal lesson context
+                  Show the answer
                 </button>
               ) : (
                 <div className="review-context">
-                  <span>Learning objective</span>
+                  <span>What it was about</span>
                   <p>{active.objective}</p>
                   <div className="review-rubric">
-                    <span>Useful answer</span>
+                    <span>A good answer</span>
                     <p>{active.answerRubric}</p>
                   </div>
                   <a href={`/issues/${encodeURIComponent(active.issueId)}`}>
-                    Reopen the lesson <ArrowRight size={14} />
+                    Open the lesson
                   </a>
                   <div className="review-assessment">
                     <button type="button" disabled={busy} onClick={() => assess("needs_work")}>
-                      <RotateCcw size={14} /> Needs another pass
+                       Missed it
                     </button>
                     <button type="button" disabled={busy} onClick={() => assess("partial")}>
-                      Partial
+                      Part of it
                     </button>
                     <button type="button" disabled={busy} onClick={() => assess("solid")}>
-                      <Check size={14} /> Recalled solidly
+                       Got it
                     </button>
                   </div>
                   {assessmentError ? <p role="alert">{assessmentError}</p> : null}
@@ -131,10 +118,9 @@ export default function ReviewPage() {
             </article>
 
             <aside className="review-summary">
-              <article className="glass-panel">
-                <p className="atelier-eyebrow">This session</p>
+              <article>
                 <strong>{due.length} due now</strong>
-                <span>Each answer schedules its own next review.</span>
+                <span>Your choice decides when each one comes back.</span>
               </article>
             </aside>
           </div>

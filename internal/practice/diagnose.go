@@ -43,7 +43,7 @@ type Diagnosis struct {
 	Usage               dossier.ModelUsage
 	// Causes explains an unsure outcome to operators. It may contain provider
 	// detail and must not be shown to learners or stored with their answer.
-	Causes []error
+	Causes []error `json:"-"`
 }
 
 // Diagnoser grades answers with two independent readings of each one.
