@@ -172,3 +172,13 @@ body {
   color: #667068;
   line-height: 1.6;
 }
+
+/* Loading screens on pages that use the new design. */
+[data-design="loom"] body,
+[data-design="loom"] .calm-loader-screen {
+  background: #eef1f4;
+}
+
+[data-design="loom"] .calm-loader-screen::before {
+  content: none;
+}

@@ -20,6 +20,7 @@ import ReviewPage from "./ReviewPage";
 import StreamsPage from "./StreamsPage";
 import TodayPage from "./TodayPage";
 import type { NotificationPreferences, Site } from "./types";
+import { isPracticePath } from "./practice/path";
 import { readerNavigationState } from "./readerReturn";
 
 const IssueDetail = lazy(() => import("./IssueDetail"));
@@ -69,6 +70,7 @@ export default function AppGraph({
       if (
         next.origin !== window.location.origin ||
         !["http:", "https:"].includes(next.protocol) ||
+        isPracticePath(next.pathname) ||
         (next.pathname === window.location.pathname &&
           next.search === window.location.search &&
           next.hash)

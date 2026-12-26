@@ -86,7 +86,7 @@ function PrivacyContent() {
       </LegalSection>
 
       <LegalSection title="3. AI processing and source retrieval">
-        <p>Learnloom sends relevant learning instructions, source material, and prior-learning context to configured AI model providers to generate Dossiers. Source URLs may also be requested from third-party websites or search services. Do not submit confidential information that you do not want processed for these purposes.</p>
+        <p>Learnloom sends relevant learning instructions, source material, and prior-learning context to configured AI model providers to generate Dossiers. When you use Practice, the answers you write are sent to them so we can check your reasoning. If you tell us you disagree with a result, a person at Learnloom reads that answer and your note. Source URLs may also be requested from third-party websites or search services. Do not submit confidential information that you do not want processed for these purposes.</p>
         <p>Learnloom may retrieve publicly accessible pages when a site does not publish a robots.txt file. We do not bypass authentication, paywalls, CAPTCHA challenges, or other technical access controls. Public availability does not give Learnloom ownership of source material or permission to republish it without limit.</p>
         <p>Generated material can be incomplete or incorrect. You should review important claims and follow the attached sources.</p>
       </LegalSection>

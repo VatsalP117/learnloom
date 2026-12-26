@@ -23,13 +23,15 @@ type Config struct {
 	Database                     Database
 	ObjectStore                  ObjectStore
 	Model                        Model
-	Clerk                        Clerk
-	Resend                       Resend
-	DodoPayments                 DodoPayments
-	Worker                       Worker
-	Limits                       Limits
-	SourceIntelligence           SourceIntelligence
-	Sentry                       SentryConfig
+	// PracticeDailyBudgetMicroUSD caps model spend on reading learner answers.
+	PracticeDailyBudgetMicroUSD int64
+	Clerk                       Clerk
+	Resend                      Resend
+	DodoPayments                DodoPayments
+	Worker                      Worker
+	Limits                      Limits
+	SourceIntelligence          SourceIntelligence
+	Sentry                      SentryConfig
 }
 
 // SentryConfig optionally enables error capture to Sentry. With an empty DSN
@@ -196,6 +198,10 @@ func Load() (Config, error) {
 				1_000_000,
 			),
 		},
+		PracticeDailyBudgetMicroUSD: envInt64(
+			"PRACTICE_DAILY_MODEL_BUDGET_MICRO_USD",
+			5_000_000,
+		),
 		Clerk: Clerk{
 			SecretKey:      os.Getenv("CLERK_SECRET_KEY"),
 			PublishableKey: os.Getenv("CLERK_PUBLISHABLE_KEY"),

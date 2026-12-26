@@ -21,6 +21,7 @@ import (
 
 	"github.com/VatsalP117/learnloom/internal/artifact"
 	"github.com/VatsalP117/learnloom/internal/domain"
+	"github.com/VatsalP117/learnloom/internal/practice"
 	"github.com/VatsalP117/learnloom/internal/store"
 	"github.com/VatsalP117/learnloom/internal/telemetry"
 	"github.com/clerk/clerk-sdk-go/v2"
@@ -72,6 +73,7 @@ type Server struct {
 	readiness        []Readiness
 	metrics          requestMetrics
 	portfolioPlanner PortfolioPlanner
+	practice         *practice.Service
 }
 
 type requestMetrics struct {

@@ -17,6 +17,7 @@ import {
   pendingSourceDossierReturnURL,
   rememberSourceDossierIntent,
 } from "./startingPath";
+import { isPracticePath } from "./practice/path";
 import type { Profile } from "./types";
 import { preloadWorkspace } from "./useWorkspace";
 
@@ -109,10 +110,14 @@ function OnboardingGate() {
     // Start the authenticated app chunks in parallel with the profile fetch;
     // lazy() reuses the same module promises, so no duplicate network request.
     void import("./App");
-    void import("./AppGraph");
-    preloadWorkspace().catch(() => {
-      // useWorkspace owns the learner-facing retry and error state.
-    });
+    if (isPracticePath(window.location.pathname)) {
+      void import("./practice/PracticeApp");
+    } else {
+      void import("./AppGraph");
+      preloadWorkspace().catch(() => {
+        // useWorkspace owns the learner-facing retry and error state.
+      });
+    }
     apiJSON<Profile>("/api/me", { signal: controller.signal })
       .then((body) => {
         setCSRFToken(body.csrfToken);

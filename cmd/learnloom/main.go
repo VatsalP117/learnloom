@@ -21,6 +21,7 @@ import (
 	"github.com/VatsalP117/learnloom/internal/dossier"
 	"github.com/VatsalP117/learnloom/internal/execution"
 	"github.com/VatsalP117/learnloom/internal/httpapp"
+	"github.com/VatsalP117/learnloom/internal/practice"
 	"github.com/VatsalP117/learnloom/internal/source"
 	"github.com/VatsalP117/learnloom/internal/store"
 	"github.com/VatsalP117/learnloom/internal/telemetry"
@@ -184,6 +185,11 @@ func runWeb(
 			)
 		})
 	}
+	practiceService, err := newPracticeService(cfg, database, logger)
+	if err != nil {
+		return err
+	}
+	handler.SetPractice(practiceService)
 	server := &http.Server{
 		Addr:              cfg.HTTP.Address,
 		Handler:           handler,
@@ -203,6 +209,43 @@ func runWeb(
 		MaxHeaderBytes:    16 << 10,
 	}
 	return runWebServers(ctx, server, operations, logger)
+}
+
+// newPracticeService reads answers with its own model client. A learner is
+// waiting, so it has a much shorter limit than Dossier generation.
+func newPracticeService(
+	cfg config.Config,
+	database *store.Store,
+	logger *slog.Logger,
+) (*practice.Service, error) {
+	var reader practice.AnswerReader
+	if cfg.Model.APIKey == "" {
+		logger.Warn("MODEL_API_KEY is not set; practice answers are saved but not judged")
+	} else {
+		model, err := dossier.NewOpenAIModel(dossier.ModelConfig{
+			BaseURL: cfg.Model.BaseURL, APIKey: cfg.Model.APIKey,
+			Model: cfg.Model.Name, StructuredOutput: cfg.Model.StructuredOutput,
+			MaxTokens: 4096, Timeout: 12 * time.Second, Retries: 1,
+			MaxConcurrency:                 32,
+			InputMicroUSDPerMillionTokens:  cfg.Model.InputMicroUSDPerMillionTokens,
+			OutputMicroUSDPerMillionTokens: cfg.Model.OutputMicroUSDPerMillionTokens,
+		})
+		if err != nil {
+			return nil, err
+		}
+		diagnoser, err := practice.NewDiagnoser(model)
+		if err != nil {
+			return nil, err
+		}
+		reader = diagnoser
+	}
+	return practice.NewService(database, reader, practice.ServiceConfig{
+		Deadline:            20 * time.Second,
+		DailyBudgetMicroUSD: cfg.PracticeDailyBudgetMicroUSD,
+		OnUnavailable: func(ctx context.Context, causes []error) {
+			logger.WarnContext(ctx, "practice answer was not checked", "error", errors.Join(causes...))
+		},
+	})
 }
 
 func runWebServers(

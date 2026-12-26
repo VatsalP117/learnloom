@@ -78,6 +78,7 @@ jobs:
           psql "$DATABASE_URL" -X -f scripts/product-baseline.sql >/dev/null
           psql "$DATABASE_URL" -X -f scripts/design-partner-beta-report.sql >/dev/null
           psql "$DATABASE_URL" -X -f scripts/billing-economics.sql >/dev/null
+          psql "$DATABASE_URL" -X -f scripts/practice-disputes.sql >/dev/null
       - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./cmd/... ./internal/...
       - run: npm audit --audit-level=high
       - run: docker build --build-arg VITE_CLERK_PUBLISHABLE_KEY=pk_test_placeholder .
