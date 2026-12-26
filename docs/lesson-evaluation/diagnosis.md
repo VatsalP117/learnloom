@@ -8,6 +8,12 @@ some are wrong but well written, and four try to instruct the grader.
 The answers were written for this set; they do not come from learners. Labels
 are `product_labeled` until a named person reviews them.
 
+`diagnosis-hard-v1` adds 40 harder answers: right conclusions for the wrong
+reason, correct answers that quote the mistake, answers that sound corrected but
+are not, skipped steps, jargon, French and Spanish. Pass it with
+`-answers internal/practice/testdata/diagnosis-hard-v1.json`. Judge a model on
+both sets.
+
 ## Check the files
 
 ```bash

@@ -38,7 +38,7 @@ well, so it waits until we know what good looks like.
 
 | Phase | Outcome | Status |
 | --- | --- | --- |
-| [1. Trustworthy diagnosis](#phase-1-trustworthy-diagnosis) | We can find the break in a written answer, and measure how often we are right | In progress |
+| [1. Trustworthy diagnosis](#phase-1-trustworthy-diagnosis) | We can find the break in a written answer, and measure how often we are right | Built and measured, awaiting human review |
 | [2. The first session](#phase-2-the-first-session) | A signed-in learner completes attempt, mend and new case | Not started |
 | [3. The return](#phase-3-the-return) | Days 2, 7 and 30 work, ending in a receipt | Not started |
 | [4. The new face](#phase-4-the-new-face) | New landing page and app; the free beta opens | Not started |
@@ -67,7 +67,9 @@ not.
 - [x] A labeled set of realistic answers, and a report on accuracy, wrongful
       failures, wrongful passes, unsure rate and response time.
 - [x] Remove the hard-coded "Learning rhythm" chart from the review page.
-- [ ] Run the report against the production model and record the result.
+- [x] Run the report against the production model and record the result
+      ([26 December 2026](../release-evidence/2026-12-26-diagnosis-accuracy.md),
+      all measured gates passed).
 - [ ] A person reviews the pack and the labels.
 
 Exit gate, measured on the labeled set with the production model:
