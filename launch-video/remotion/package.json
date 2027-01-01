@@ -19,13 +19,13 @@
     "capture": "node scripts/capture-product.mjs"
   },
   "dependencies": {
-    "@remotion/cli": "4.0.496",
-    "@remotion/google-fonts": "4.0.496",
-    "@remotion/media": "4.0.496",
-    "@remotion/transitions": "4.0.496",
+    "@remotion/cli": "4.0.551",
+    "@remotion/google-fonts": "4.0.551",
+    "@remotion/media": "4.0.551",
+    "@remotion/transitions": "4.0.551",
     "react": "19.2.7",
     "react-dom": "19.2.7",
-    "remotion": "4.0.496"
+    "remotion": "4.0.551"
   },
   "devDependencies": {
     "playwright-core": "1.62.1"
