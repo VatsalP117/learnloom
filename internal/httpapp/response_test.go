@@ -42,6 +42,22 @@ func TestAppCSPKeepsFontsAndStylesOnOurOwnHost(t *testing.T) {
 	}
 }
 
+func TestAppCSPAllowsVisitStatisticsConnectionsOnly(t *testing.T) {
+	t.Parallel()
+	server := &Server{}
+	response := httptest.NewRecorder()
+
+	server.applyAppCSP(response)
+
+	policy := response.Header().Get("Content-Security-Policy")
+	if !strings.Contains(policy, "connect-src 'self' "+irisOrigin+";") {
+		t.Fatalf("CSP blocks visit statistics: %q", policy)
+	}
+	if strings.Count(policy, irisOrigin) != 1 {
+		t.Fatalf("CSP allows the statistics host outside connect-src: %q", policy)
+	}
+}
+
 func TestPrivateCacheableJSONSupportsConditionalRequests(t *testing.T) {
 	t.Parallel()
 	firstRequest := httptest.NewRequest(http.MethodGet, "/api/workspace", nil)
