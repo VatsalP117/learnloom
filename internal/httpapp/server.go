@@ -665,6 +665,9 @@ func (s *Server) applyAppCSP(response http.ResponseWriter) {
 	response.Header().Set("Content-Security-Policy", s.appCSP())
 }
 
+// irisOrigin receives visit statistics from the public front page.
+const irisOrigin = "https://app.iris-analytics.site"
+
 func (s *Server) appCSP() string {
 	clerkOrigin := strings.TrimRight(s.cfg.ClerkFrontendOrigin, "/")
 	sources := "'self'"
@@ -673,7 +676,7 @@ func (s *Server) appCSP() string {
 	}
 	return "default-src 'self'; script-src " + sources +
 		" https://challenges.cloudflare.com; connect-src " + sources +
-		"; img-src 'self' data: https://img.clerk.com; style-src 'self' 'unsafe-inline'; " +
+		" " + irisOrigin + "; img-src 'self' data: https://img.clerk.com; style-src 'self' 'unsafe-inline'; " +
 		"font-src 'self'; worker-src 'self' blob:; " +
 		"frame-src https://challenges.cloudflare.com; " +
 		"base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"

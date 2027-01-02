@@ -4,7 +4,7 @@ import { appOrigin } from "./config";
 import "./practice/loom.css";
 import "./legal.css";
 
-const EFFECTIVE_DATE = "December 26, 2026";
+const EFFECTIVE_DATE = "January 2, 2027";
 
 export default function LegalPage() {
   const isTerms = window.location.pathname === "/terms";
@@ -49,6 +49,7 @@ function PrivacyContent() {
           <li><strong>Reading information:</strong> topics, questions, source URLs, learning preferences, schedules, lesson progress, retrieval responses, and publishing choices.</li>
           <li><strong>Content:</strong> generated lessons, public-site information, and messages you send to support.</li>
           <li><strong>Technical information:</strong> IP address, browser and device information, request logs, security events, and service-performance data.</li>
+          <li><strong>Front page visits:</strong> the page address, the site that sent you, screen width, page speed, and random visitor and session codes kept in your browser. The visitor code changes every day. We record these with Iris, an analytics tool we run ourselves, without cookies, and only on our front page.</li>
           <li><strong>Delivery information:</strong> email-delivery status and related diagnostics when you choose email delivery.</li>
         </ul>
       </LegalSection>
